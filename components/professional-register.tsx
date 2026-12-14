@@ -22,6 +22,7 @@ import {
   UploadCloud,
 } from 'lucide-react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import OtpBoxes from '@/components/professional-otp'
 import { proMono, proSans } from '@/lib/pro-fonts'
@@ -186,6 +187,11 @@ function ageFromDob(v: string): number {
 }
 
 export default function ProfessionalRegisterPage() {
+  const router = useRouter()
+  const [hydrating, setHydrating] = useState(true)
+  const [resumedStage, setResumedStage] = useState<string | null>(null)
+  const [reviewerFeedback, setReviewerFeedback] = useState<string | null>(null)
+  const [copiedId, setCopiedId] = useState(false)
   const [step, setStep] = useState(0)
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
@@ -240,6 +246,7 @@ export default function ProfessionalRegisterPage() {
   const [showOtherFocusArea, setShowOtherFocusArea] = useState(false)
   const [otherFocusArea, setOtherFocusArea] = useState('')
   const [modality, setModality] = useState<'online_chat_audio' | 'online_video' | 'in_person' | 'hybrid'>('online_chat_audio')
+  const [sessionFeeInr, setSessionFeeInr] = useState('0')
 
   const [therapeuticApproaches, setTherapeuticApproaches] = useState<string[]>([])
   const [optInTalkNow, setOptInTalkNow] = useState(true)
@@ -274,6 +281,150 @@ export default function ProfessionalRegisterPage() {
 
   const statutory = resolveStatutoryRequirement(category, isStudent)
   const hasInPersonComponent = modality === 'in_person' || modality === 'hybrid'
+
+  // Hydrate existing draft or changes_requested application on mount;
+  // redirect already-submitted/verified practitioners straight to their workspace.
+  useEffect(() => {
+    let cancelled = false
+    async function hydrateFromServer() {
+      try {
+        const draft = await professionalRegistrationApi.getDraft()
+        if (cancelled) return
+
+        if (['submitted', 'in_review', 'onboarding_call', 'verified'].includes(draft.verificationStage)) {
+          router.replace('/professional/dashboard')
+          return
+        }
+
+        setResumedStage(draft.verificationStage)
+        if (draft.latestFeedback) setReviewerFeedback(draft.latestFeedback)
+
+        if (draft.personal) {
+          setName(draft.personal.fullName || '')
+          setDob(draft.personal.dob || '')
+          setGender(draft.personal.gender || '')
+          setStateName(draft.personal.state || '')
+          setCity(draft.personal.city || '')
+          if (draft.personal.email) setEmail(draft.personal.email)
+          if (draft.personal.phone) setPhone(draft.personal.phone)
+          setPublicAlias(draft.personal.publicAlias || '')
+          setLinkedinUrl(draft.personal.linkedinOrProfileUrl || '')
+          if (draft.personal.geoLat != null && draft.personal.geoLng != null) {
+            setGeoChip(`${draft.personal.geoLat}, ${draft.personal.geoLng}`)
+          }
+        }
+
+        setEmailVerified(Boolean(draft.verification?.emailVerified))
+        setPhoneVerified(Boolean(draft.verification?.phoneVerified))
+
+        if (draft.practice) {
+          setIsStudent(Boolean(draft.practice.isStudent))
+          setCategory(draft.practice.category || '')
+          setOtherCategory(draft.practice.otherCategory || '')
+          setQualification(draft.practice.qualification || '')
+          setOtherQualification(draft.practice.otherQualification || '')
+          setUniversity(draft.practice.university || '')
+          setQualifyingYear(draft.practice.qualifyingYear || '')
+          setDegreeMode(draft.practice.degreeMode || 'regular')
+          setExperience(String(draft.practice.experienceYears ?? 0))
+          setLicenseNo(draft.practice.licenseNo || '')
+          setStateMedicalCouncil(draft.practice.stateMedicalCouncil || '')
+          setLicenseYear(draft.practice.licenseYear || '')
+          setLicenseValidUntil(draft.practice.licenseValidUntil || '')
+          setSupervisorName(draft.practice.supervisorName || '')
+          setSupervisorCredential(draft.practice.supervisorCredential || '')
+          const knownLangs = draft.practice.languages.filter((l) => LANGUAGES.includes(l))
+          const customLangs = draft.practice.languages.filter((l) => !LANGUAGES.includes(l))
+          setLanguages(knownLangs)
+          if (customLangs.length > 0) {
+            setShowOtherLanguage(true)
+            setOtherLanguage(customLangs.join(', '))
+          }
+          const knownFocus = draft.practice.focusAreas.filter((f) => FOCUS_AREAS.includes(f))
+          const customFocus = draft.practice.focusAreas.filter((f) => !FOCUS_AREAS.includes(f))
+          setFocusAreas(knownFocus)
+          if (customFocus.length > 0) {
+            setShowOtherFocusArea(true)
+            setOtherFocusArea(customFocus.join(', '))
+          }
+          setTherapeuticApproaches(draft.practice.therapeuticApproaches || [])
+          setModality(draft.practice.modality || 'online_chat_audio')
+          setSessionFeeInr(String(draft.practice.sessionFeeInr ?? 0))
+          setOptInTalkNow(draft.practice.optInTalkNowFreeQueue ?? true)
+          setAssociationMembership(draft.practice.associationMembership || '')
+          setHasIndemnity(Boolean(draft.practice.hasIndemnityInsurance))
+          setIndemnityPolicyNo(draft.practice.indemnityPolicyNo || '')
+          setBio(draft.practice.shortBio || '')
+        }
+
+        if (draft.addresses) {
+          setPracticeSetting(draft.addresses.practiceSetting || 'online_home')
+          setSameAddress(Boolean(draft.addresses.sameAsResidential))
+          setClinicName(draft.addresses.clinicName || '')
+          if (draft.addresses.residentialAddress) {
+            setResAddr({
+              line1: draft.addresses.residentialAddress.line1 || '',
+              line2: draft.addresses.residentialAddress.line2 || '',
+              city: draft.addresses.residentialAddress.city || '',
+              state: draft.addresses.residentialAddress.state || '',
+              pincode: draft.addresses.residentialAddress.pincode || '',
+            })
+          }
+          if (draft.addresses.practiceAddress) {
+            setProfAddr({
+              line1: draft.addresses.practiceAddress.line1 || '',
+              line2: draft.addresses.practiceAddress.line2 || '',
+              city: draft.addresses.practiceAddress.city || '',
+              state: draft.addresses.practiceAddress.state || '',
+              pincode: draft.addresses.practiceAddress.pincode || '',
+            })
+          }
+          setPayoutUpi(draft.addresses.payoutUpiOrBankNote || '')
+        }
+
+        if (Array.isArray(draft.documents) && draft.documents.length > 0) {
+          const restored: Record<DocKind, UploadedDocMeta | null> = {
+            govt_id: null,
+            degree: null,
+            license: null,
+            signature: null,
+            clinic_proof: null,
+            supporting_doc: null,
+          }
+          for (const d of draft.documents) {
+            if (d.processingStatus === 'stored' && d.kind in restored) {
+              restored[d.kind] = {
+                id: d.id,
+                kind: d.kind,
+                name: d.originalFilename,
+                size: d.sizeBytes,
+                mimeType: d.mimeType,
+                remoteKey: d.storageAddress || undefined,
+                sha256Preview: d.sha256Checksum ? d.sha256Checksum.slice(0, 12) : undefined,
+                processingStatus: d.processingStatus,
+              }
+            }
+          }
+          setDocs(restored)
+        }
+
+        if (draft.verificationStage === 'draft' && draft.personal?.email) {
+          setStep(draft.verification?.emailVerified ? 2 : 1)
+        } else if (draft.verificationStage === 'changes_requested') {
+          setStep(4)
+        }
+      } catch {
+        // Fresh visitor with no draft/session cookie — stay on Step 1
+      } finally {
+        if (!cancelled) setHydrating(false)
+      }
+    }
+
+    void hydrateFromServer()
+    return () => {
+      cancelled = true
+    }
+  }, [router])
 
   useEffect(() => {
     if (resendIn <= 0) return
@@ -530,6 +681,11 @@ export default function ProfessionalRegisterPage() {
     if (finalFocusAreas.length < 1) return setErr('Select at least 1 primary clinical focus area.')
     if (finalFocusAreas.length > 8) return setErr('Select at most 8 primary clinical focus areas.')
 
+    const feeNum = parseInt(sessionFeeInr || '0', 10)
+    if (isNaN(feeNum) || feeNum < 0 || feeNum > 20000) {
+      return setErr('Session fee must be between ₹0 and ₹20,000.')
+    }
+
     setErr('')
     setStep(3)
   }
@@ -652,7 +808,7 @@ export default function ProfessionalRegisterPage() {
           ]),
         ],
         modality,
-        sessionFeeInr: 0,
+        sessionFeeInr: Math.max(0, Math.min(20000, parseInt(sessionFeeInr || '0', 10) || 0)),
         therapeuticApproaches,
         optInTalkNowFreeQueue: optInTalkNow,
         associationMembership: associationMembership.trim() || undefined,
@@ -718,22 +874,34 @@ export default function ProfessionalRegisterPage() {
             ? 'Continue to documents'
             : 'Submit for verification'
 
+  if (hydrating) {
+    return (
+      <div className={`${proSans.className} min-h-screen bg-[#F6F8FA] text-[#0A2540] grid place-items-center px-4`}>
+        <div className="flex items-center gap-2 text-sm text-[#475569]">
+          <Loader2 className="size-4 animate-spin text-[#0F5257]" />
+          <span>Loading your registration progress…</span>
+        </div>
+      </div>
+    )
+  }
+
   // ==========================================================================
   // STEP 6: SUBMITTED RECEIPT (Stripe / Zocdoc clean light verification summary)
   // ==========================================================================
   if (step === 5 && receipt) {
+    const tempId = receipt.temporaryLoginId || receipt.provisionalWorkspaceId
     return (
       <div className={`${proSans.className} min-h-screen bg-[#F6F8FA] text-[#0A2540]`}>
         <header className="border-b border-[#E2E8F0] bg-white">
           <div className="mx-auto flex h-15 max-w-5xl items-center justify-between px-4 sm:px-6">
-            <Link href="/" className="flex items-center gap-2.5 text-[#0A2540] no-underline">
+            <Link href="/?portal=1" className="flex items-center gap-2.5 text-[#0A2540] no-underline">
               <span className="grid size-8 place-items-center rounded-lg bg-[#0F5257] text-xs font-bold text-white">
                 PB
               </span>
               <span className="text-sm font-semibold tracking-tight">psycBridge · Practitioner Portal</span>
             </Link>
-            <Link href="/professional/login" className="text-xs font-medium text-[#0F5257] hover:underline">
-              Sign in →
+            <Link href="/professional/dashboard" className="text-xs font-semibold text-[#0F5257] hover:underline no-underline">
+              Open Workspace →
             </Link>
           </div>
         </header>
@@ -766,8 +934,21 @@ export default function ProfessionalRegisterPage() {
                     App ID: <strong>{receipt.applicationId}</strong>
                   </span>
                   <span className={`${proMono.className} rounded-md border border-[#A7F3D0] bg-[#ECFDF5] px-2.5 py-1 text-[#047857]`}>
-                    Temporary Login ID: <strong>{receipt.temporaryLoginId || receipt.provisionalWorkspaceId}</strong>
+                    Temporary Login ID: <strong>{tempId}</strong>
                   </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (typeof navigator !== 'undefined' && navigator.clipboard) {
+                        void navigator.clipboard.writeText(tempId)
+                        setCopiedId(true)
+                        setTimeout(() => setCopiedId(false), 2000)
+                      }
+                    }}
+                    className="rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs font-medium text-[#0A2540] hover:bg-[#F8FAFC]"
+                  >
+                    {copiedId ? 'Copied ✓' : 'Copy ID'}
+                  </button>
                 </div>
                 {receipt.loginHint && (
                   <p className="mt-2.5 text-xs text-[#475569]">{receipt.loginHint}</p>
@@ -839,31 +1020,17 @@ export default function ProfessionalRegisterPage() {
             </div>
 
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] pt-5">
-              <button
-                type="button"
-                onClick={() => setStep(0)}
-                className="text-xs font-medium text-[#475569] hover:text-[#0A2540] underline"
-              >
-                Review submitted details
-              </button>
-              <div className="flex flex-wrap gap-2.5">
-                <Link href="/professional/login">
-                  <button
-                    type="button"
-                    className="h-10 rounded-lg border border-[#CBD5E1] bg-white px-4 text-sm font-medium text-[#0A2540] hover:bg-[#F8FAFC]"
-                  >
-                    Practitioner Sign-In
-                  </button>
-                </Link>
-                <Link href="/professional/dashboard">
-                  <button
-                    type="button"
-                    className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#0F5257] px-4 text-sm font-medium text-white hover:bg-[#0B3F43]"
-                  >
-                    Open Workspace <ArrowRight className="size-4" />
-                  </button>
-                </Link>
-              </div>
+              <p className="text-xs text-[#64748B]">
+                You are already signed in. Save your Temporary Login ID for future sign-ins.
+              </p>
+              <Link href="/professional/dashboard" className="no-underline">
+                <button
+                  type="button"
+                  className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#0F5257] px-5 text-sm font-medium text-white hover:bg-[#0B3F43]"
+                >
+                  Open Your Workspace <ArrowRight className="size-4" />
+                </button>
+              </Link>
             </div>
           </div>
         </main>
@@ -876,7 +1043,7 @@ export default function ProfessionalRegisterPage() {
       {/* Clean Top Bar */}
       <header className="sticky top-0 z-20 border-b border-[#E2E8F0] bg-white">
         <div className="mx-auto flex h-15 max-w-3xl items-center justify-between gap-3 px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5 text-[#0A2540] no-underline">
+          <Link href="/?portal=1" className="flex items-center gap-2.5 text-[#0A2540] no-underline">
             <span className="grid size-8 place-items-center rounded-lg bg-[#0F5257] text-xs font-bold text-white">
               PB
             </span>
@@ -967,6 +1134,19 @@ export default function ProfessionalRegisterPage() {
             <span>{STEPS[step].sub}</span>
           </div>
         </nav>
+
+        {/* Reviewer feedback banner when editing a changes_requested application */}
+        {resumedStage === 'changes_requested' && (
+          <div className="mb-5 rounded-xl border border-[#FED7AA] bg-[#FFF7ED] px-4 py-3.5 text-xs text-[#9A3412] space-y-1">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <strong className="font-semibold text-[#C2410C]">Reviewer Requested Changes — Resubmit Updated Application</strong>
+              <Link href="/professional/dashboard" className="font-semibold text-[#C2410C] underline">
+                Back to Workspace
+              </Link>
+            </div>
+            {reviewerFeedback && <p className="leading-relaxed">Feedback: {reviewerFeedback}</p>}
+          </div>
+        )}
 
         {/* Main Centered Form Card */}
         <main className="rounded-xl border border-[#E2E8F0] bg-white shadow-[0_1px_3px_rgba(10,37,64,0.06)]">
@@ -1652,24 +1832,41 @@ export default function ProfessionalRegisterPage() {
                       )}
                     </div>
 
-                    {/* Consultation Mode (session fee decided later) */}
-                    <div>
-                      <FieldLabel>Consultation mode</FieldLabel>
-                      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-                        {MODALITIES.map((m) => (
-                          <button
-                            key={m.key}
-                            type="button"
-                            onClick={() => setModality(m.key)}
-                            className={`rounded-lg border px-2.5 py-2 text-xs font-medium transition-all ${
-                              modality === m.key
-                                ? 'border-2 border-[#0F5257] bg-[#F0FDFA] text-[#0A2540]'
-                                : 'border-[#CBD5E1] bg-white text-[#475569] hover:border-[#94A3B8]'
-                            }`}
-                          >
-                            {m.label}
-                          </button>
-                        ))}
+                    {/* Consultation Mode & Session Fee */}
+                    <div className="grid gap-4 sm:grid-cols-3">
+                      <div className="sm:col-span-2">
+                        <FieldLabel>Consultation mode</FieldLabel>
+                        <div className="grid grid-cols-2 gap-1.5">
+                          {MODALITIES.map((m) => (
+                            <button
+                              key={m.key}
+                              type="button"
+                              onClick={() => setModality(m.key)}
+                              className={`rounded-lg border px-2.5 py-2 text-xs font-medium transition-all ${
+                                modality === m.key
+                                  ? 'border-2 border-[#0F5257] bg-[#F0FDFA] text-[#0A2540]'
+                                  : 'border-[#CBD5E1] bg-white text-[#475569] hover:border-[#94A3B8]'
+                              }`}
+                            >
+                              {m.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <div>
+                        <FieldLabel htmlFor="pf-fee" optional>
+                          Session fee (₹ INR)
+                        </FieldLabel>
+                        <input
+                          id="pf-fee"
+                          inputMode="numeric"
+                          maxLength={5}
+                          className={`${INPUT} ${proMono.className}`}
+                          placeholder="0 (decide later)"
+                          value={sessionFeeInr}
+                          onChange={(e) => setSessionFeeInr(e.target.value.replace(/\D/g, '').slice(0, 5))}
+                        />
+                        <p className="mt-1 text-[11px] text-[#64748B]">₹0 for pro-bono / configure later (max ₹20,000)</p>
                       </div>
                     </div>
 

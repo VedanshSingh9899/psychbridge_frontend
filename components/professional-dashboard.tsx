@@ -2,13 +2,18 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import {
   AlertCircle,
   AlertTriangle,
+  Ban,
   Calendar,
+  CalendarClock,
   CheckCircle2,
   ClipboardList,
+  Clock3,
   FileText,
+  Loader2,
   Lock,
   LogOut,
   RefreshCw,
@@ -29,30 +34,61 @@ const SAMPLE_SLOTS = [
   { time: '05:30 PM', name: 'Consultation Slot 2', detail: 'Audio Follow-Up · Ready when live' },
 ]
 
+const WORKFLOW_STAGES = [
+  { key: 'submitted', label: 'Submitted' },
+  { key: 'in_review', label: 'Clinical Review' },
+  { key: 'onboarding_call', label: 'Onboarding Call' },
+  { key: 'verified', label: 'Verified & Live' },
+] as const
+
+function stageIndexOf(stage: PractitionerMeResponse['verificationStage']): number {
+  if (stage === 'verified') return 3
+  if (stage === 'onboarding_call') return 2
+  if (stage === 'in_review' || stage === 'changes_requested') return 1
+  if (stage === 'submitted') return 0
+  return -1
+}
+
+type AvailMode = 'scheduled_only' | 'available' | 'offline'
+
+function normalizeAvail(raw: string | undefined): AvailMode {
+  if (raw === 'available') return 'available'
+  if (raw === 'scheduled_only') return 'scheduled_only'
+  return 'offline'
+}
+
 export default function ProfessionalDashboard() {
+  const router = useRouter()
   const [me, setMe] = useState<PractitionerMeResponse | null>(null)
   const [loading, setLoading] = useState(true)
-  const [authError, setAuthError] = useState('')
-  const [availability, setAvailability] = useState<'scheduled' | 'walkin' | 'offduty'>('scheduled')
+  const [redirecting, setRedirecting] = useState(false)
+  const [availability, setAvailability] = useState<AvailMode>('offline')
+  const [availSaving, setAvailSaving] = useState(false)
   const [soapNote, setSoapNote] = useState(
     'S: Client reports improved sleep latency (4 nights/wk).\nO: Calm affect, good insight.\nA: Responding well to CBT sleep hygiene routine.\nP: Continue stimulus control + review in 7 days.',
   )
-  const [statusMsg, setStatusMsg] = useState('')
+  const [statusMsg, setStatusMsg] = useState<{ kind: 'info' | 'ok' | 'err'; text: string } | null>(null)
   const [reuploadingKind, setReuploadingKind] = useState<string | null>(null)
 
   const loadProfile = useCallback(async () => {
     setLoading(true)
-    setAuthError('')
     try {
       const data = await professionalRegistrationApi.getMe()
+      if (data.verificationStage === 'draft') {
+        setRedirecting(true)
+        router.replace('/professional/register')
+        return
+      }
       setMe(data)
-    } catch (e) {
+      setAvailability(normalizeAvail(data.availabilityMode))
+    } catch {
       setMe(null)
-      setAuthError((e as Error).message)
+      setRedirecting(true)
+      router.replace('/professional/login?reason=session_required')
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [router])
 
   useEffect(() => {
     void loadProfile()
@@ -64,7 +100,7 @@ export default function ProfessionalDashboard() {
     } catch {
       /* ignore */
     }
-    window.location.href = '/professional/login'
+    router.replace('/professional/login')
   }
 
   async function handleReuploadDoc(
@@ -73,13 +109,16 @@ export default function ProfessionalDashboard() {
   ) {
     if (!file) return
     setReuploadingKind(kind)
-    setStatusMsg('')
+    setStatusMsg(null)
     try {
       await professionalRegistrationApi.uploadDocument(kind, file)
-      setStatusMsg(`Replacement file uploaded for "${kind}" and queued for admin re-review.`)
+      setStatusMsg({
+        kind: 'ok',
+        text: `Replacement file uploaded for "${kind.toUpperCase()}" and queued for clinical review.`,
+      })
       await loadProfile()
     } catch (e) {
-      setStatusMsg((e as Error).message)
+      setStatusMsg({ kind: 'err', text: (e as Error).message })
     } finally {
       setReuploadingKind(null)
     }
@@ -88,60 +127,74 @@ export default function ProfessionalDashboard() {
   if (loading && !me) {
     return (
       <div className="min-h-screen bg-[#F6F8FA] text-[#0A2540] grid place-items-center px-4">
-        <p className="text-sm text-[#475569]">Loading your clinician workspace…</p>
+        <div className="flex items-center gap-2 text-sm text-[#475569]">
+          <Loader2 className="size-4 animate-spin text-[#0F5257]" />
+          <span>{redirecting ? 'Redirecting…' : 'Loading your clinician workspace…'}</span>
+        </div>
       </div>
     )
   }
 
   if (!me) {
     return (
-      <div className="min-h-screen bg-[#F6F8FA] text-[#0A2540] flex flex-col justify-center px-4">
-        <div className="mx-auto w-full max-w-md rounded-xl border border-[#E2E8F0] bg-white p-6 sm:p-8 shadow-[0_1px_3px_rgba(10,37,64,0.06)] space-y-4">
-          <div className="flex items-center gap-2 text-[#0F5257]">
-            <Lock className="size-5" />
-            <span className="font-pro-mono text-xs font-semibold uppercase tracking-wider">Practitioner Session Required</span>
-          </div>
-          <h1 className="text-xl font-semibold text-[#0A2540]">Sign in to open your workspace</h1>
-          <p className="text-sm text-[#475569]">
-            {authError || 'Sign in using your Temporary Login ID (PB-PROV-XXXXXX), email, or mobile number.'}
-          </p>
-          <div className="flex flex-wrap gap-2.5 pt-2">
-            <Link href="/professional/login" className="no-underline">
-              <button
-                type="button"
-                className="h-10 rounded-lg bg-[#0F5257] px-4 text-sm font-medium text-white hover:bg-[#0B3F43]"
-              >
-                Sign in with OTP →
-              </button>
-            </Link>
-            <Link href="/professional/register" className="no-underline">
-              <button
-                type="button"
-                className="h-10 rounded-lg border border-[#CBD5E1] bg-white px-4 text-sm font-medium text-[#0A2540] hover:bg-[#F8FAFC]"
-              >
-                Register Practice
-              </button>
-            </Link>
-          </div>
+      <div className="min-h-screen bg-[#F6F8FA] text-[#0A2540] grid place-items-center px-4">
+        <div className="flex items-center gap-2 text-sm text-[#475569]">
+          <Loader2 className="size-4 animate-spin text-[#0F5257]" />
+          <span>Redirecting to Practitioner Sign-In…</span>
         </div>
       </div>
     )
   }
 
+  const isSuspended = me.accountStatus === 'suspended' || me.accountStatus === 'deactivated'
   const isVerified = me.verificationStage === 'verified' && me.accountStatus === 'active'
   const isRejected = me.verificationStage === 'rejected'
+  const isExpiredLicense = me.verificationStage === 'expired_license'
   const isChangesRequested = me.verificationStage === 'changes_requested'
+  const isOnboardingCall = me.verificationStage === 'onboarding_call'
+  const isInReview = me.verificationStage === 'in_review'
   const provisional = !isVerified
   const latestFeedback = me.reviews.find((r) => r.applicant_feedback)?.applicant_feedback || null
+  const currentStageIdx = stageIndexOf(me.verificationStage)
 
-  function handleAvailabilityChange(value: 'scheduled' | 'walkin' | 'offduty') {
-    if (provisional && value === 'walkin') {
-      setStatusMsg('Walk-in pool is locked until an Admin approves your verification in /admin.')
-      setAvailability('scheduled')
+  const hasRejectedDocs = me.documents.some((d) => d.reviewStatus === 'rejected')
+  const storedDocsCount = me.documents.filter((d) => d.processingStatus === 'stored').length
+  const checklistDone =
+    (me.contact.emailVerified ? 1 : 0) +
+    (storedDocsCount >= 3 && !hasRejectedDocs ? 1 : 0) +
+    (me.applicationId ? 1 : 0) +
+    (isVerified ? 1 : 0)
+
+  async function handleAvailabilityChange(value: AvailMode) {
+    if (provisional && value === 'available') {
+      setStatusMsg({
+        kind: 'info',
+        text: 'Walk-in Talk Now availability unlocks automatically once your verification is approved.',
+      })
       return
     }
+    const prev = availability
     setAvailability(value)
-    setStatusMsg('')
+    setAvailSaving(true)
+    setStatusMsg(null)
+    try {
+      const res = await professionalRegistrationApi.updateAvailability(value)
+      setAvailability(normalizeAvail(res.availabilityMode))
+      setStatusMsg({
+        kind: 'ok',
+        text:
+          value === 'available'
+            ? 'You are now Online for live walk-in matching.'
+            : value === 'scheduled_only'
+              ? 'Availability saved: Scheduled consultations only.'
+              : 'Availability saved: Off duty.',
+      })
+    } catch (e) {
+      setAvailability(prev)
+      setStatusMsg({ kind: 'err', text: (e as Error).message })
+    } finally {
+      setAvailSaving(false)
+    }
   }
 
   return (
@@ -149,7 +202,7 @@ export default function ProfessionalDashboard() {
       {/* Top Header */}
       <header className="sticky top-0 z-20 border-b border-[#E2E8F0] bg-white px-4 sm:px-6">
         <div className="mx-auto flex h-15 max-w-6xl items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-2.5 text-[#0A2540] no-underline">
+          <Link href="/?portal=1" className="flex items-center gap-2.5 text-[#0A2540] no-underline">
             <span className="grid size-8 place-items-center rounded-lg bg-[#0F5257] text-xs font-bold text-white">
               PB
             </span>
@@ -168,13 +221,15 @@ export default function ProfessionalDashboard() {
               <RefreshCw className={`size-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh status
             </button>
             <select
+              aria-label="Availability status"
+              disabled={availSaving || isSuspended || isRejected}
               value={availability}
-              onChange={(e) => handleAvailabilityChange(e.target.value as 'scheduled' | 'walkin' | 'offduty')}
-              className="h-8.5 rounded-lg border border-[#CBD5E1] bg-white px-2.5 text-xs font-medium text-[#0A2540] outline-none"
+              onChange={(e) => void handleAvailabilityChange(e.target.value as AvailMode)}
+              className="h-8.5 rounded-lg border border-[#CBD5E1] bg-white px-2.5 text-xs font-medium text-[#0A2540] outline-none disabled:opacity-50"
             >
-              <option value="scheduled">Scheduled Only</option>
-              <option value="walkin">Available for Walk-Ins</option>
-              <option value="offduty">Off Duty</option>
+              <option value="scheduled_only">Scheduled Only</option>
+              <option value="available">Available for Walk-Ins{provisional ? ' (Verified only)' : ''}</option>
+              <option value="offline">Off Duty</option>
             </select>
             <button
               type="button"
@@ -194,7 +249,9 @@ export default function ProfessionalDashboard() {
             <span className="flex items-center gap-2">
               <ShieldCheck className="size-4 shrink-0 text-[#059669]" />
               <span>
-                <strong>Verified &amp; Active Clinician ({me.temporaryLoginId || me.applicationId}):</strong> Admin approved your verification. Live consultations, Talk Now matching, public directory listing, referrals, and payouts are now unlocked.
+                <strong>Verified &amp; Active Clinician ({me.temporaryLoginId || me.applicationId}):</strong> Your
+                credentials are verified. Live consultations, Talk Now matching, public directory listing, referrals,
+                and payouts are unlocked.
               </span>
             </span>
             <span className="font-pro-mono font-semibold text-[#059669]">STATUS: LIVE VERIFIED</span>
@@ -210,7 +267,33 @@ export default function ProfessionalDashboard() {
                 {latestFeedback || 'Contact support@psycbridge.in for details.'}
               </span>
             </span>
-            <span className="font-pro-mono font-semibold">STATUS: REJECTED</span>
+            <span className="font-pro-mono font-semibold">STATUS: DECLINED</span>
+          </div>
+        </div>
+      ) : isSuspended ? (
+        <div className="border-b border-[#FECACA] bg-[#FEF2F2] px-4 py-2.5 text-xs text-[#991B1B]">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
+            <span className="flex items-center gap-2">
+              <Ban className="size-4 shrink-0" />
+              <span>
+                <strong>Account Suspended ({me.applicationId || me.temporaryLoginId}):</strong>{' '}
+                {latestFeedback || 'Your account is temporarily suspended. Contact support@psycbridge.in.'}
+              </span>
+            </span>
+            <span className="font-pro-mono font-semibold uppercase">STATUS: {me.accountStatus}</span>
+          </div>
+        </div>
+      ) : isExpiredLicense ? (
+        <div className="border-b border-[#FECACA] bg-[#FEF2F2] px-4 py-2.5 text-xs text-[#991B1B]">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
+            <span className="flex items-center gap-2">
+              <AlertTriangle className="size-4 shrink-0" />
+              <span>
+                <strong>License Renewal Required:</strong> Upload your renewed council certificate below to restore live
+                directory status.
+              </span>
+            </span>
+            <span className="font-pro-mono font-semibold">EXPIRED LICENSE</span>
           </div>
         </div>
       ) : isChangesRequested ? (
@@ -224,17 +307,42 @@ export default function ProfessionalDashboard() {
               </span>
             </span>
             <Link href="/professional/register" className="font-semibold underline text-[#C2410C]">
-              Update Application →
+              Update &amp; Resubmit Application →
             </Link>
+          </div>
+        </div>
+      ) : isOnboardingCall ? (
+        <div className="border-b border-[#DDD6FE] bg-[#F5F3FF] px-4 py-2.5 text-xs text-[#5B21B6]">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
+            <span className="flex items-center gap-2">
+              <CalendarClock className="size-4 shrink-0 text-[#6D28D9]" />
+              <span>
+                <strong>Clinical Onboarding Call Scheduled ({me.applicationId}):</strong>{' '}
+                {latestFeedback || 'Check your registered email for your 15-minute clinical onboarding call details.'}
+              </span>
+            </span>
+            <span className="font-pro-mono font-semibold">ONBOARDING CALL</span>
+          </div>
+        </div>
+      ) : isInReview ? (
+        <div className="border-b border-[#FDE68A] bg-[#FFFBEB] px-4 py-2.5 text-xs text-[#92400E]">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
+            <span className="flex items-center gap-2">
+              <Clock3 className="size-4 shrink-0 text-[#D97706]" />
+              <span>
+                <strong>Under Clinical Review ({me.temporaryLoginId || me.applicationId}):</strong> Our Clinical Quality
+                Board is verifying your documents and statutory registry record.
+              </span>
+            </span>
+            <span className="font-pro-mono font-semibold">IN REVIEW</span>
           </div>
         </div>
       ) : (
         <div className="border-b border-[#FDE68A] bg-[#FFFBEB] px-4 py-2.5 text-xs text-[#92400E]">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
             <span>
-              <strong>Provisional Setup Mode ({me.temporaryLoginId || 'Pending'}):</strong> Stage is{' '}
-              <code className="font-pro-mono font-semibold">{me.verificationStage}</code>. Once accepted by an Admin in{' '}
-              <code className="font-pro-mono">/admin</code>, click <strong>Refresh status</strong> above to unlock live clients and payouts.
+              <strong>Provisional Setup Mode ({me.temporaryLoginId || 'Pending'}):</strong> Your application is queued
+              for Clinical Quality Board review (typically 24–48 business hours). We will email you on approval.
             </span>
             <span className="font-pro-mono font-semibold uppercase">{me.verificationStage}</span>
           </div>
@@ -243,9 +351,17 @@ export default function ProfessionalDashboard() {
 
       <main className="mx-auto max-w-6xl px-4 py-7 sm:px-6 space-y-6">
         {statusMsg && (
-          <div className="flex items-center gap-2 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-4 py-3 text-xs text-[#92400E]">
+          <div
+            className={`flex items-center gap-2 rounded-lg border px-4 py-3 text-xs ${
+              statusMsg.kind === 'ok'
+                ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#065F46]'
+                : statusMsg.kind === 'err'
+                  ? 'border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]'
+                  : 'border-[#FDE68A] bg-[#FFFBEB] text-[#92400E]'
+            }`}
+          >
             <AlertCircle className="size-4 shrink-0" />
-            <span>{statusMsg}</span>
+            <span>{statusMsg.text}</span>
           </div>
         )}
 
@@ -279,10 +395,55 @@ export default function ProfessionalDashboard() {
             </div>
             <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2 text-center">
               <span className="block text-[11px] text-[#64748B]">KYC Docs</span>
-              <strong className="font-pro-mono text-sm font-semibold text-[#0A2540]">{me.documents.length}</strong>
+              <strong className="font-pro-mono text-sm font-semibold text-[#0A2540]">{storedDocsCount}</strong>
             </div>
           </div>
         </div>
+
+        {/* Verification Progress Stepper */}
+        {!isRejected && !isSuspended && (
+          <section className="rounded-xl border border-[#E2E8F0] bg-white px-5 py-4">
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+                Verification Workflow Progress
+              </h2>
+              <span className="font-pro-mono text-[11px] text-[#0F5257] font-medium">
+                {me.applicationId || 'Pending ID'}
+              </span>
+            </div>
+            <ol className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {WORKFLOW_STAGES.map((st, idx) => {
+                const done = currentStageIdx > idx || (isVerified && idx === 3)
+                const active = currentStageIdx === idx && !done
+                return (
+                  <li
+                    key={st.key}
+                    className={`flex items-center gap-2.5 rounded-lg border px-3 py-2 text-xs ${
+                      done
+                        ? 'border-[#A7F3D0] bg-[#ECFDF5]/70 text-[#065F46]'
+                        : active
+                          ? 'border-[#0F5257] bg-[#F0FDFA] text-[#0A2540] font-semibold'
+                          : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]'
+                    }`}
+                  >
+                    <span
+                      className={`grid size-5 shrink-0 place-items-center rounded-full text-[11px] font-semibold ${
+                        done
+                          ? 'bg-[#059669] text-white'
+                          : active
+                            ? 'bg-[#0F5257] text-white'
+                            : 'bg-[#E2E8F0] text-[#475569]'
+                      }`}
+                    >
+                      {done ? '✓' : idx + 1}
+                    </span>
+                    <span>{st.label}</span>
+                  </li>
+                )
+              })}
+            </ol>
+          </section>
+        )}
 
         <div className="grid gap-6 lg:grid-cols-12 items-start">
           {/* Left Column */}
@@ -311,7 +472,9 @@ export default function ProfessionalDashboard() {
                     <button
                       type="button"
                       disabled={provisional}
-                      onClick={() => setStatusMsg(`Encrypted consultation room ready for ${a.time}.`)}
+                      onClick={() =>
+                        setStatusMsg({ kind: 'ok', text: `Encrypted consultation room ready for ${a.time}.` })
+                      }
                       className="inline-flex h-8.5 items-center gap-1.5 rounded-lg bg-[#0F5257] px-3 text-xs font-medium text-white hover:bg-[#0B3F43] disabled:bg-[#E2E8F0] disabled:text-[#64748B]"
                     >
                       <Video className="size-3.5" />
@@ -328,17 +491,27 @@ export default function ProfessionalDashboard() {
                     <div>
                       <strong className="block text-sm font-medium text-[#0A2540]">Walk-in distress matching pool</strong>
                       <span className="text-xs text-[#64748B]">
-                        {provisional ? 'Locked until Admin verification approves your account' : 'Active — ready for incoming seekers'}
+                        {provisional
+                          ? 'Locked until Clinical Quality Board approves your credentials'
+                          : availability === 'available'
+                            ? 'Online — visible for incoming walk-in seekers'
+                            : 'Ready — click Go Online to enter walk-in routing'}
                       </span>
                     </div>
                   </div>
                   <button
                     type="button"
-                    disabled={provisional}
-                    onClick={() => setStatusMsg('Walk-in matching pool enabled for your verified profile.')}
-                    className="h-8.5 rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs font-medium text-[#0A2540] hover:bg-[#F1F5F9] disabled:opacity-50"
+                    disabled={provisional || availSaving}
+                    onClick={() =>
+                      void handleAvailabilityChange(availability === 'available' ? 'scheduled_only' : 'available')
+                    }
+                    className={`h-8.5 rounded-lg border px-3 text-xs font-medium disabled:opacity-50 ${
+                      availability === 'available' && !provisional
+                        ? 'border-[#059669] bg-[#ECFDF5] text-[#047857]'
+                        : 'border-[#CBD5E1] bg-white text-[#0A2540] hover:bg-[#F1F5F9]'
+                    }`}
                   >
-                    {provisional ? 'Locked' : 'Go Online'}
+                    {provisional ? 'Locked' : availability === 'available' ? 'Online ✓ (Pause)' : 'Go Online'}
                   </button>
                 </div>
               </div>
@@ -369,75 +542,97 @@ export default function ProfessionalDashboard() {
               <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
                 <h2 className="text-sm font-semibold text-[#0A2540]">Verification Checklist</h2>
                 <span className="font-pro-mono text-xs font-semibold text-[#0F5257]">
-                  {isVerified ? '4 / 4' : '3 / 4'}
+                  {checklistDone} / 4
                 </span>
               </div>
               <ul className="space-y-2.5 text-xs text-[#334155]">
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="size-4 text-[#059669]" /> Email verified via live OTP / link
+                  {me.contact.emailVerified ? (
+                    <CheckCircle2 className="size-4 text-[#059669]" />
+                  ) : (
+                    <AlertCircle className="size-4 text-[#D97706]" />
+                  )}
+                  Email {me.contact.emailVerified ? 'verified via live OTP / link' : 'not yet verified'}
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="size-4 text-[#059669]" /> {me.documents.length} KYC document(s) stored in private vault
+                  {storedDocsCount >= 3 && !hasRejectedDocs ? (
+                    <CheckCircle2 className="size-4 text-[#059669]" />
+                  ) : (
+                    <AlertTriangle className="size-4 text-[#C2410C]" />
+                  )}
+                  {storedDocsCount} KYC document(s) stored in private vault
+                  {hasRejectedDocs ? ' (action needed on rejected doc)' : ''}
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="size-4 text-[#059669]" /> MHCA 2017 &amp; DPDP 2023 declarations signed
+                  {me.applicationId ? (
+                    <CheckCircle2 className="size-4 text-[#059669]" />
+                  ) : (
+                    <Lock className="size-4 text-[#64748B]" />
+                  )}
+                  MHCA 2017 &amp; DPDP 2023 declarations signed
                 </li>
                 <li className="flex items-center gap-2">
                   {isVerified ? (
                     <ShieldCheck className="size-4 text-[#059669]" />
+                  ) : isRejected || isSuspended ? (
+                    <XCircle className="size-4 text-[#DC2626]" />
                   ) : (
                     <Lock className="size-4 text-[#B45309]" />
                   )}
-                  Admin Verification ({isVerified ? 'Approved ✓' : me.verificationStage})
+                  Clinical Quality Board ({isVerified ? 'Approved ✓' : me.verificationStage})
                 </li>
               </ul>
             </section>
 
             <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 space-y-3">
               <h2 className="text-sm font-semibold text-[#0A2540]">Stored KYC Documents</h2>
-              <div className="divide-y divide-[#E2E8F0] text-xs">
-                {me.documents.map((d) => (
-                  <div key={d.id} className="py-2.5 space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="flex items-center gap-2 min-w-0">
-                        <FileText className="size-3.5 shrink-0 text-[#0F5257]" />
-                        <span className="truncate text-[#334155]">
-                          <strong className="uppercase font-pro-mono text-[11px]">{d.kind}</strong> · {d.originalFilename}
+              {me.documents.length === 0 ? (
+                <p className="text-xs text-[#64748B]">No documents uploaded yet.</p>
+              ) : (
+                <div className="divide-y divide-[#E2E8F0] text-xs">
+                  {me.documents.map((d) => (
+                    <div key={d.id} className="py-2.5 space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="flex items-center gap-2 min-w-0">
+                          <FileText className="size-3.5 shrink-0 text-[#0F5257]" />
+                          <span className="truncate text-[#334155]">
+                            <strong className="uppercase font-pro-mono text-[11px]">{d.kind}</strong> · {d.originalFilename}
+                          </span>
                         </span>
-                      </span>
-                      <span
-                        className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
-                          d.reviewStatus === 'approved'
-                            ? 'bg-[#ECFDF5] text-[#047857]'
-                            : d.reviewStatus === 'rejected'
-                              ? 'bg-[#FEF2F2] text-[#B91C1C]'
-                              : 'bg-[#F1F5F9] text-[#475569]'
-                        }`}
-                      >
-                        {d.reviewStatus}
-                      </span>
-                    </div>
-                    {d.reviewStatus === 'rejected' && (
-                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#FECACA] bg-[#FEF2F2] px-2.5 py-1.5 text-[11px] text-[#991B1B]">
-                        <span>{d.rejectionNote || 'Document rejected — upload a clearer replacement.'}</span>
-                        <label className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#CBD5E1] bg-white px-2 py-0.5 font-medium text-[#0A2540] hover:bg-[#F8FAFC]">
-                          <UploadCloud className="size-3 text-[#0F5257]" />
-                          {reuploadingKind === d.kind ? 'Uploading…' : 'Re-upload'}
-                          <input
-                            type="file"
-                            accept={d.kind === 'signature' ? 'image/png,image/jpeg' : '.pdf,image/png,image/jpeg'}
-                            className="hidden"
-                            onChange={(e) => {
-                              void handleReuploadDoc(d.kind, e.target.files?.[0] ?? null)
-                              e.target.value = ''
-                            }}
-                          />
-                        </label>
+                        <span
+                          className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                            d.reviewStatus === 'approved'
+                              ? 'bg-[#ECFDF5] text-[#047857]'
+                              : d.reviewStatus === 'rejected'
+                                ? 'bg-[#FEF2F2] text-[#B91C1C]'
+                                : 'bg-[#F1F5F9] text-[#475569]'
+                          }`}
+                        >
+                          {d.reviewStatus}
+                        </span>
                       </div>
-                    )}
-                  </div>
-                ))}
-              </div>
+                      {d.reviewStatus === 'rejected' && (
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#FECACA] bg-[#FEF2F2] px-2.5 py-1.5 text-[11px] text-[#991B1B]">
+                          <span>{d.rejectionNote || 'Document rejected — upload a clearer replacement.'}</span>
+                          <label className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#CBD5E1] bg-white px-2 py-0.5 font-medium text-[#0A2540] hover:bg-[#F8FAFC]">
+                            <UploadCloud className="size-3 text-[#0F5257]" />
+                            {reuploadingKind === d.kind ? 'Uploading…' : 'Re-upload'}
+                            <input
+                              type="file"
+                              accept={d.kind === 'signature' ? 'image/png,image/jpeg' : '.pdf,image/png,image/jpeg'}
+                              className="hidden"
+                              onChange={(e) => {
+                                void handleReuploadDoc(d.kind, e.target.files?.[0] ?? null)
+                                e.target.value = ''
+                              }}
+                            />
+                          </label>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
             </section>
 
             <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 space-y-3">

@@ -1,13 +1,17 @@
 'use client'
 
-import { AlertCircle, ArrowRight, Headphones, KeyRound, Loader2, Mail, ShieldCheck } from 'lucide-react'
+import { AlertCircle, ArrowRight, KeyRound, Loader2, Mail, ShieldCheck } from 'lucide-react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import OtpBoxes from '@/components/professional-otp'
 import { proMono, proSans } from '@/lib/pro-fonts'
 import { professionalRegistrationApi } from '@/lib/professional-registration-api'
 
 export default function ProfessionalLoginPage() {
+  const router = useRouter()
+  const [checkingSession, setCheckingSession] = useState(true)
+  const [notice, setNotice] = useState('')
   const [identifier, setIdentifier] = useState('')
   const [stage, setStage] = useState<'identifier' | 'otp' | 'granted'>('identifier')
   const [maskedTarget, setMaskedTarget] = useState('')
@@ -17,6 +21,29 @@ export default function ProfessionalLoginPage() {
   const [err, setErr] = useState('')
   const [resendIn, setResendIn] = useState(0)
   const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('reason') === 'session_required') {
+      setNotice('Please sign in to access your practitioner workspace.')
+    }
+
+    professionalRegistrationApi
+      .getMe()
+      .then((me) => {
+        if (!cancelled && me) {
+          router.replace(me.verificationStage === 'draft' ? '/professional/register' : '/professional/dashboard')
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setCheckingSession(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [router])
 
   useEffect(() => {
     if (resendIn <= 0) return
@@ -32,6 +59,7 @@ export default function ProfessionalLoginPage() {
     }
     setBusy(true)
     setErr('')
+    setNotice('')
     setDeliveryNote('')
     try {
       const res = await professionalRegistrationApi.sendLoginOtp({ identifier: clean })
@@ -66,15 +94,16 @@ export default function ProfessionalLoginPage() {
     setBusy(true)
     setErr('')
     try {
-      await professionalRegistrationApi.verifyLoginOtp({
+      const res = await professionalRegistrationApi.verifyLoginOtp({
         identifier: identifier.trim(),
         code: entered,
         channel: deliveryChannel,
       })
       setStage('granted')
+      const dest = res.user.verificationStage === 'draft' ? '/professional/register' : '/professional/dashboard'
       setTimeout(() => {
-        window.location.href = '/professional/dashboard'
-      }, 600)
+        router.replace(dest)
+      }, 450)
     } catch (e) {
       setDigits(Array(6).fill(''))
       setErr((e as Error).message)
@@ -83,10 +112,21 @@ export default function ProfessionalLoginPage() {
     }
   }
 
+  if (checkingSession) {
+    return (
+      <div className={`${proSans.className} min-h-screen bg-[#F6F8FA] text-[#0A2540] grid place-items-center px-4`}>
+        <div className="flex items-center gap-2 text-sm text-[#475569]">
+          <Loader2 className="size-4 animate-spin text-[#0F5257]" />
+          <span>Checking practitioner session…</span>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className={`${proSans.className} min-h-screen bg-[#F6F8FA] text-[#0A2540] flex flex-col justify-center px-4 py-10`}>
       <div className="mx-auto w-full max-w-md">
-        <Link href="/" className="mb-7 flex items-center gap-2.5 text-[#0A2540] no-underline">
+        <Link href="/?portal=1" className="mb-7 flex items-center gap-2.5 text-[#0A2540] no-underline">
           <span className="grid size-8 place-items-center rounded-lg bg-[#0F5257] text-xs font-bold text-white">
             PB
           </span>
@@ -100,6 +140,12 @@ export default function ProfessionalLoginPage() {
           <p className={`${proMono.className} text-[11px] font-medium uppercase tracking-wider text-[#0F5257]`}>
             Practitioner Sign-In
           </p>
+
+          {notice && !err && stage === 'identifier' && (
+            <div className="mt-3 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2 text-xs text-[#1D4ED8]">
+              {notice}
+            </div>
+          )}
 
           {stage === 'granted' ? (
             <div className="flex flex-col items-center py-8 text-center">
@@ -213,9 +259,13 @@ export default function ProfessionalLoginPage() {
           </div>
         </main>
 
-        <div className="mt-5 flex items-center justify-center gap-4 text-xs text-[#64748B]">
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-4 text-xs text-[#64748B]">
+          <Link href="/login" className="hover:text-[#0A2540] no-underline text-[#64748B]">
+            All Sign-In Options
+          </Link>
+          <span>•</span>
           <Link href="/admin" className="flex items-center gap-1.5 hover:text-[#0A2540] no-underline text-[#64748B]">
-            <Headphones className="size-3.5" /> Admin console
+            <ShieldCheck className="size-3.5" /> Admin console
           </Link>
           <span>•</span>
           <span className="flex items-center gap-1.5">

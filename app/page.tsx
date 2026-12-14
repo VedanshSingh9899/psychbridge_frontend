@@ -1,5 +1,5 @@
-import ListenerDesk from '@/components/listener-desk'
+import AppHome from '@/components/app-home'
 
-export default function Page() {
-  return <ListenerDesk />
+export default function HomePage() {
+  return <AppHome />
 }

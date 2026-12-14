@@ -42,10 +42,10 @@ const STEP_TABLES = [
       'Date of birth (18+ years)',
       'Gender',
       'State / UT & City',
-      'Work / primary email',
-      '10-digit Indian mobile number (+91)',
+      'Work / primary email (required for verification)',
     ],
     optional: [
+      '10-digit Indian mobile number (+91)',
       'Public display alias (used in anonymous 8–10 min Talk Now chats)',
       'LinkedIn or institutional profile URL',
       'GPS proximity coordinates',
@@ -53,8 +53,8 @@ const STEP_TABLES = [
   },
   {
     step: 'Step 2 · Contact Verification',
-    required: ['6-digit Mobile OTP verification'],
-    optional: ['6-digit Work Email OTP (can also verify later in dashboard)'],
+    required: ['6-digit Email OTP or one-click Email Verification Link'],
+    optional: ['6-digit Mobile SMS OTP (when SMS provider is enabled)'],
   },
   {
     step: 'Step 3 · Credentials & Practice Scope',
@@ -62,9 +62,10 @@ const STEP_TABLES = [
       'Student/Intern status, Professional Category & Highest Qualification',
       'Awarding University, Passing Year, Degree Study Mode (Regular vs Distance), Years of Experience',
       'Conditional License: NMC/SMC (Psychiatrists), RCI CRR (Clinical/Rehab), or Supervisor (Interns)',
-      'Languages spoken (1+), Primary clinical focus areas (1–8), Consultation mode & Session fee (₹0+)',
+      'Languages spoken (1+), Primary clinical focus areas (1–8), Consultation mode',
     ],
     optional: [
+      'Session fee (₹0 – ₹20,000; defaults to ₹0 if deciding later)',
       'NCAHP UID / Allied Council ID (for Counselling Psychologists)',
       'Therapeutic approaches (CBT, DBT, ACT, REBT, etc.)',
       'Opt-in for free 8–10 min nightly Talk Now slots',

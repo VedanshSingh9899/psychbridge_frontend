@@ -36,7 +36,7 @@ export interface JoinRes {
 
 export interface StatusRes {
   case_id: string;
-  status: 'queued' | 'in_talk' | 'post_help';
+  status: 'queued' | 'in_talk' | 'in_session' | 'sos_routed' | 'post_help';
   position: number;
   online_count: number;
   eta_min: number;
@@ -96,13 +96,13 @@ export const api = {
   // NOTE path quirk: mounted on the session router but keeps /talk-now/… path
   accept: (p: { case_id: string; listener_id: string }) =>
     req<AcceptRes>('/talk-now/accept', { method: 'POST', body: JSON.stringify(p) }),
-  availability: (listener_id: string) =>
-    req<{ online_count: number; queue_len: number }>('/availability', {
+  availability: (listener_id: string, availability: 'available' | 'paused' | 'full' = 'available') =>
+    req<{ online_count: number; queue_len: number; availability_mode?: string }>('/availability', {
       method: 'POST',
-      body: JSON.stringify({ listener_id }),
+      body: JSON.stringify({ listener_id, availability }),
     }),
   getMessages: (session_id: string) =>
-    req<{ session_id: string; messages: ChatMsg[] }>(`/session/${session_id}/messages`),
+    req<{ session_id: string; ended?: boolean; messages: ChatMsg[] }>(`/session/${session_id}/messages`),
   // NOTE singular /session for messages, plural /sessions for end
   postMessage: (p: { session_id: string; sender: 'seeker' | 'listener'; body: string }) =>
     req<unknown>(`/session/${p.session_id}/messages`, {
@@ -110,22 +110,41 @@ export const api = {
       body: JSON.stringify({ sender: p.sender, body: p.body }),
     }),
   endSession: (p: { session_id: string; helped_vote?: boolean }) =>
-    req<{ session_id: string; duration_sec: number }>(`/sessions/${p.session_id}/end`, {
+    req<{ session_id: string; duration_sec: number; helped_vote?: boolean | null }>(`/sessions/${p.session_id}/end`, {
       method: 'POST',
       body: JSON.stringify(p.helped_vote === undefined ? {} : { helped_vote: p.helped_vote }),
     }),
   queue: () => req<QueueRes>('/coordinator/queue'),
-
-  // TODO: [BACKEND API - PHASE 2 PROFESSIONAL REGISTRATION & CREDENTIALING]
-  // See `web/lib/professional-registration-api.ts` for typed payloads, local
-  // simulation, and exact endpoint contracts to add on the Express backend:
-  //   - POST /api/v1/professionals/register/personal
-  //   - POST /api/v1/professionals/otp/send
-  //   - POST /api/v1/professionals/otp/verify
-  //   - POST /api/v1/professionals/verify-license-precheck
-  //   - POST /api/v1/professionals/documents/presign
-  //   - POST /api/v1/professionals/register/submit
 };
+
+export interface ListenerSession {
+  listenerId: string;
+  displayName: string;
+  phone: string;
+}
+
+export function getListenerSession(): ListenerSession | null {
+  if (typeof window === 'undefined') return null;
+  const listenerId = localStorage.getItem('pb_listener_id');
+  if (!listenerId) return null;
+  const phone = localStorage.getItem('pb_listener_phone') || '';
+  const displayName = localStorage.getItem('pb_listener_name') || `Listener ${listenerId}`;
+  return { listenerId, displayName, phone };
+}
+
+export function setListenerSession(session: ListenerSession): void {
+  if (typeof window === 'undefined') return;
+  localStorage.setItem('pb_listener_id', session.listenerId);
+  localStorage.setItem('pb_listener_name', session.displayName);
+  localStorage.setItem('pb_listener_phone', session.phone);
+}
+
+export function clearListenerSession(): void {
+  if (typeof window === 'undefined') return;
+  localStorage.removeItem('pb_listener_id');
+  localStorage.removeItem('pb_listener_name');
+  localStorage.removeItem('pb_listener_phone');
+}
 
 export function friendlyJoinError(err: { code?: string; body?: unknown; message: string }) {
   if (err.code === 'FREE_LIMIT') {

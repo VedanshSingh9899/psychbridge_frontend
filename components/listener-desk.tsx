@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import {
   Activity,
   AlertCircle,
@@ -13,6 +14,8 @@ import {
   Clock3,
   HeartHandshake,
   LayoutDashboard,
+  Loader2,
+  LogOut,
   MessageCircle,
   MoreHorizontal,
   Pause,
@@ -24,9 +27,23 @@ import {
   Users,
   X,
 } from 'lucide-react'
-import { api, timeAgo, waitMinOf, type ChatMsg, type QueueCase } from '@/lib/api'
+import {
+  api,
+  clearListenerSession,
+  getListenerSession,
+  timeAgo,
+  waitMinOf,
+  type ChatMsg,
+  type ListenerSession,
+  type QueueCase,
+} from '@/lib/api'
 
-const LISTENER_ID = 'listener-1'
+function initialsOf(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return 'LS'
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+}
 
 function lsGet<T>(k: string, fb: T): T {
   try {
@@ -104,6 +121,9 @@ interface Owned {
 }
 
 export function ListenerDesk() {
+  const router = useRouter()
+  const [authChecking, setAuthChecking] = useState(true)
+  const [listener, setListener] = useState<ListenerSession | null>(null)
   const [availability, setAvailability] = useState<'Available' | 'Paused' | 'Full'>('Available')
   const [activeQueue, setActiveQueue] = useState<QueueCase[]>([])
   const [queueLen, setQueueLen] = useState(0)
@@ -155,10 +175,21 @@ export function ListenerDesk() {
     return [...live, ...SAMPLE_CLIENTS]
   }, [owned])
 
+  const listenerId = listener?.listenerId || 'listener-1'
+  const listenerName = listener?.displayName || 'Supervised Listener'
+  const listenerInitials = initialsOf(listenerName)
+
   useEffect(() => {
-    setSeen(lsGet<string[]>(`pb_seen_${LISTENER_ID}`, []))
-    setOwned(lsGet<Owned[]>(`pb_clients_${LISTENER_ID}`, []))
-  }, [])
+    const sess = getListenerSession()
+    if (!sess) {
+      router.replace('/login?role=listener&next=/listener/dashboard&reason=session_required')
+      return
+    }
+    setListener(sess)
+    setSeen(lsGet<string[]>(`pb_seen_${sess.listenerId}`, []))
+    setOwned(lsGet<Owned[]>(`pb_clients_${sess.listenerId}`, []))
+    setAuthChecking(false)
+  }, [router])
 
   const refreshQueue = useCallback(async () => {
     try {
@@ -178,23 +209,20 @@ export function ListenerDesk() {
   }, [])
 
   useEffect(() => {
-    if (!online) return
-    api.availability(LISTENER_ID).catch(() => {})
+    if (!listener) return
+    const apiMode = availability === 'Available' ? 'available' : availability === 'Paused' ? 'paused' : 'full'
+    api.availability(listener.listenerId, apiMode).catch(() => {})
     refreshQueue()
-    const hb = setInterval(() => api.availability(LISTENER_ID).catch(() => {}), 30000)
-    const q = setInterval(refreshQueue, 5000)
+    const hb =
+      availability === 'Available'
+        ? setInterval(() => api.availability(listener.listenerId, 'available').catch(() => {}), 30000)
+        : null
+    const q = setInterval(refreshQueue, availability === 'Available' ? 5000 : 8000)
     return () => {
-      clearInterval(hb)
+      if (hb) clearInterval(hb)
       clearInterval(q)
     }
-  }, [online, refreshQueue])
-
-  useEffect(() => {
-    if (online) return
-    refreshQueue()
-    const q = setInterval(refreshQueue, 8000)
-    return () => clearInterval(q)
-  }, [online, refreshQueue])
+  }, [listener, availability, refreshQueue])
 
   useEffect(() => {
     if (!session || ended) return
@@ -202,7 +230,10 @@ export function ListenerDesk() {
     const tick = async () => {
       try {
         const j = await api.getMessages(session.session_id)
-        if (!stop) setMessages(j.messages || [])
+        if (!stop) {
+          setMessages(j.messages || [])
+          if (j.ended) setEnded(true)
+        }
       } catch {
         /* ignore transient poll errors */
       }
@@ -214,6 +245,14 @@ export function ListenerDesk() {
       clearInterval(t)
     }
   }, [session, ended])
+
+  async function handleSignOut() {
+    if (listener) {
+      await api.availability(listener.listenerId, 'paused').catch(() => {})
+    }
+    clearListenerSession()
+    router.replace('/login?role=listener')
+  }
 
   useEffect(() => {
     if (!session || ended) return
@@ -230,8 +269,8 @@ export function ListenerDesk() {
       return
     }
     try {
-      const j = await api.accept({ case_id: caseId, listener_id: LISTENER_ID })
-      const returning = lsGet<string[]>(`pb_seen_${LISTENER_ID}`, []).includes(j.alias)
+      const j = await api.accept({ case_id: caseId, listener_id: listenerId })
+      const returning = lsGet<string[]>(`pb_seen_${listenerId}`, []).includes(j.alias)
       setSession({
         session_id: j.session_id,
         alias: j.alias,
@@ -244,14 +283,14 @@ export function ListenerDesk() {
       setNote('')
       setStartedAt(Date.now())
       const stamp = new Date().toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
-      const prev = lsGet<Owned[]>(`pb_clients_${LISTENER_ID}`, [])
+      const prev = lsGet<Owned[]>(`pb_clients_${listenerId}`, [])
       if (!prev.some((c) => c.alias === j.alias)) {
         const next = [{ alias: j.alias, lang: j.lang, risk: j.risk, time: stamp }, ...prev].slice(0, 30)
-        localStorage.setItem(`pb_clients_${LISTENER_ID}`, JSON.stringify(next))
+        localStorage.setItem(`pb_clients_${listenerId}`, JSON.stringify(next))
         setOwned(next)
       }
-      const s = [...lsGet<string[]>(`pb_seen_${LISTENER_ID}`, []), j.alias]
-      localStorage.setItem(`pb_seen_${LISTENER_ID}`, JSON.stringify(s))
+      const s = [...lsGet<string[]>(`pb_seen_${listenerId}`, []), j.alias]
+      localStorage.setItem(`pb_seen_${listenerId}`, JSON.stringify(s))
       setSeen(s)
       refreshQueue()
     } catch (e) {
@@ -290,7 +329,7 @@ export function ListenerDesk() {
 
   function closeSession() {
     if (note.trim() && session) {
-      const key = `pb_notes_${LISTENER_ID}`
+      const key = `pb_notes_${listenerId}`
       const prev = lsGet<{ at: string; alias: string; text: string }[]>(key, [])
       prev.push({ at: new Date().toISOString(), alias: session.alias, text: note.trim() })
       localStorage.setItem(key, JSON.stringify(prev))
@@ -298,6 +337,17 @@ export function ListenerDesk() {
     setSession(null)
     setMessages([])
     setNote('')
+  }
+
+  if (authChecking || !listener) {
+    return (
+      <div className="min-h-screen bg-[#F6F8FA] text-[#0A2540] grid place-items-center px-4">
+        <div className="flex items-center gap-2 text-sm text-[#475569]">
+          <Loader2 className="size-4 animate-spin text-[#0F5257]" />
+          <span>Opening Listener Desk…</span>
+        </div>
+      </div>
+    )
   }
 
   const kindOf = (nickname: string) => (seen.includes(nickname) ? 'Returning' : 'First time')
@@ -339,17 +389,21 @@ export function ListenerDesk() {
         {!sidebarCollapsed ? (
           <div className="mb-5 flex items-center gap-2.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-2.5">
             <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#0F5257] text-xs font-semibold text-white">
-              AR
+              {listenerInitials}
             </span>
             <div className="min-w-0 flex-1">
-              <strong className="block truncate text-xs font-semibold text-[#0A2540]">Aarav R.</strong>
-              <span className="block text-[11px] text-[#64748B]">Supervised listener</span>
+              <strong className="block truncate text-xs font-semibold text-[#0A2540]">{listenerName}</strong>
+              <span className="block truncate text-[11px] text-[#64748B]">
+                {listener.phone ? `+91 ${listener.phone}` : 'Supervised listener'}
+              </span>
             </div>
-            <span className="size-2 rounded-full bg-[#059669]" />
+            <span className={`size-2 rounded-full ${online ? 'bg-[#059669]' : 'bg-[#D97706]'}`} />
           </div>
         ) : (
           <div className="mb-5 flex justify-center">
-            <span className="grid size-8 place-items-center rounded-full bg-[#0F5257] text-xs font-semibold text-white">AR</span>
+            <span className="grid size-8 place-items-center rounded-full bg-[#0F5257] text-xs font-semibold text-white">
+              {listenerInitials}
+            </span>
           </div>
         )}
 
@@ -386,11 +440,14 @@ export function ListenerDesk() {
               <p className="mt-1 text-[11px] text-[#047857]">Escalate high-risk cases immediately.</p>
             </div>
             <div className="flex flex-col gap-1.5 text-xs">
+              <Link href="/?portal=1" className="text-[#475569] hover:text-[#0A2540] no-underline">
+                Portal Home →
+              </Link>
               <Link href="/seeker" className="text-[#475569] hover:text-[#0A2540] no-underline">
                 Open Seeker Talk Now →
               </Link>
               <Link href="/admin" className="text-[#475569] hover:text-[#0A2540] no-underline">
-                Coordinator Console →
+                Admin Console →
               </Link>
             </div>
           </div>
@@ -410,17 +467,16 @@ export function ListenerDesk() {
             </div>
 
             <div className="flex items-center gap-2 sm:gap-3">
-              <Link href="/professional/register" className="no-underline">
-                <span className="inline-flex h-8.5 items-center gap-1.5 rounded-lg bg-[#0F5257] px-3 text-xs font-medium text-white hover:bg-[#0B3F43]">
-                  <ShieldCheck className="size-3.5" /> Register as Professional
-                </span>
+              <Link href="/?portal=1" className="hidden sm:inline-flex h-8.5 items-center rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs font-medium text-[#0A2540] hover:bg-[#F8FAFC] no-underline">
+                Portal Home
               </Link>
-              <Link href="/professional/dashboard" className="hidden sm:inline-flex h-8.5 items-center rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs font-medium text-[#0A2540] hover:bg-[#F8FAFC] no-underline">
-                Clinician OS
-              </Link>
-              <Link href="/login" className="hidden sm:inline-block text-xs font-medium text-[#475569] hover:text-[#0A2540] no-underline">
-                Sign in
-              </Link>
+              <button
+                type="button"
+                onClick={() => void handleSignOut()}
+                className="inline-flex h-8.5 items-center gap-1 rounded-lg border border-[#CBD5E1] bg-white px-2.5 text-xs font-medium text-[#475569] hover:text-[#0A2540]"
+              >
+                <LogOut className="size-3.5" /> Sign out
+              </button>
 
               {showSearch && (
                 <input

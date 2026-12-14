@@ -1,5 +1,5 @@
-import SeekerHome from '@/components/seeker-home'
+import { redirect } from 'next/navigation'
 
 export default function SeekerDashboardPage() {
-  return <SeekerHome />
+  redirect('/seeker')
 }

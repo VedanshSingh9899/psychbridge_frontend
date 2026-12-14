@@ -34,6 +34,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   adminApi,
   AdminApiError,
@@ -73,6 +74,8 @@ function formatBytes(bytes: number) {
 }
 
 export default function AdminDashboard() {
+  const router = useRouter();
+  const pathname = usePathname();
   const [admin, setAdmin] = useState<AdminUser | null>(null);
   const [authChecking, setAuthChecking] = useState(true);
   const [emailInput, setEmailInput] = useState('');
@@ -129,16 +132,24 @@ export default function AdminDashboard() {
   const [auditLoading, setAuditLoading] = useState(false);
   const [auditErr, setAuditErr] = useState('');
 
-  // Check existing HttpOnly admin session on mount
+  // Check existing HttpOnly admin session on mount and keep /admin <-> /admin/dashboard canonical
   useEffect(() => {
     let cancelled = false;
     adminApi
       .me()
       .then((user) => {
-        if (!cancelled) setAdmin(user);
+        if (cancelled) return;
+        setAdmin(user);
+        if (pathname === '/admin') {
+          router.replace('/admin/dashboard');
+        }
       })
       .catch(() => {
-        if (!cancelled) setAdmin(null);
+        if (cancelled) return;
+        setAdmin(null);
+        if (pathname === '/admin/dashboard') {
+          router.replace('/admin');
+        }
       })
       .finally(() => {
         if (!cancelled) setAuthChecking(false);
@@ -146,7 +157,7 @@ export default function AdminDashboard() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [pathname, router]);
 
   const loadRegistrations = useCallback(async () => {
     if (!admin) return;
@@ -258,6 +269,9 @@ export default function AdminDashboard() {
       const res = await adminApi.login(emailInput.trim(), passwordInput);
       setAdmin(res.admin);
       setPasswordInput('');
+      if (pathname !== '/admin/dashboard') {
+        router.replace('/admin/dashboard');
+      }
     } catch (err) {
       setLoginErr((err as Error).message);
     } finally {
@@ -274,6 +288,9 @@ export default function AdminDashboard() {
     setAdmin(null);
     setSelectedId(null);
     setDetail(null);
+    if (pathname !== '/admin') {
+      router.replace('/admin');
+    }
   }
 
   async function handleOpenDoc(doc: AdminDocumentItem, disposition: 'inline' | 'attachment') {
@@ -502,9 +519,11 @@ export default function AdminDashboard() {
 
           <div className="mt-5 border-t border-[#E2E8F0] pt-4 text-xs text-[#64748B] flex items-center justify-between">
             <Link href="/login" className="font-medium text-[#0F5257] hover:underline no-underline">
-              ← Back to sign in
+              ← All Sign-In Options
             </Link>
-            <span className="font-pro-mono text-[11px]">npm run create-admin</span>
+            <Link href="/?portal=1" className="text-[#64748B] hover:text-[#0A2540] no-underline">
+              Portal Home
+            </Link>
           </div>
         </div>
       </div>
@@ -548,7 +567,7 @@ export default function AdminDashboard() {
       <header className="sticky top-0 z-20 border-b border-[#E2E8F0] bg-white">
         <div className="mx-auto flex h-15 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-3">
-            <Link href="/" className="flex items-center gap-2.5 text-[#0A2540] no-underline">
+            <Link href="/?portal=1" className="flex items-center gap-2.5 text-[#0A2540] no-underline">
               <span className="grid size-8 place-items-center rounded-lg bg-[#0F5257] text-xs font-bold text-white">
                 PB
               </span>
@@ -1371,7 +1390,7 @@ export default function AdminDashboard() {
                 >
                   <RefreshCw className={`size-3.5 ${queueLoading ? 'animate-spin' : ''}`} /> Refresh Queue
                 </button>
-                <Link href="/" className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F5257] hover:underline no-underline">
+                <Link href="/listener/dashboard" className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F5257] hover:underline no-underline">
                   Open Listener Desk <ArrowUpRight className="size-3.5" />
                 </Link>
               </div>

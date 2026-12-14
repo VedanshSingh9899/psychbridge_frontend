@@ -54,7 +54,41 @@ export class ProApiError extends Error {
   }
 }
 
-async function proFetch<T>(path: string, opts: RequestInit = {}): Promise<T> {
+let refreshInFlight: Promise<boolean> | null = null
+
+async function tryRefreshSession(): Promise<boolean> {
+  if (refreshInFlight) return refreshInFlight
+  refreshInFlight = (async () => {
+    try {
+      const res = await fetch(`${PRO_BASE}/refresh`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      })
+      if (!res.ok) return false
+      const payload = await res.json().catch(() => ({}))
+      if (payload?.data?.csrfToken) {
+        memoryCsrfToken = payload.data.csrfToken
+      }
+      return Boolean(payload?.success)
+    } catch {
+      return false
+    } finally {
+      refreshInFlight = null
+    }
+  })()
+  return refreshInFlight
+}
+
+const NO_REFRESH_PATHS = new Set([
+  '/login/send-otp',
+  '/login/verify-otp',
+  '/refresh',
+  '/register/personal',
+])
+
+async function proFetch<T>(path: string, opts: RequestInit = {}, retried = false): Promise<T> {
   const method = (opts.method || 'GET').toUpperCase()
   const isFormData = typeof FormData !== 'undefined' && opts.body instanceof FormData
   const headers: Record<string, string> = {
@@ -73,6 +107,13 @@ async function proFetch<T>(path: string, opts: RequestInit = {}): Promise<T> {
     credentials: 'include',
     headers,
   })
+
+  if (res.status === 401 && !retried && !NO_REFRESH_PATHS.has(path)) {
+    const refreshed = await tryRefreshSession()
+    if (refreshed) {
+      return proFetch<T>(path, opts, true)
+    }
+  }
 
   const payload = await res.json().catch(() => ({}))
   if (!res.ok || payload?.success === false) {
@@ -350,6 +391,78 @@ export function resolveStatutoryRequirement(category: string, isStudent: boolean
   }
 }
 
+export interface PractitionerDraftResponse {
+  draftId: string
+  accountStatus?: string
+  verificationStage: string
+  applicationId?: string | null
+  provisionalWorkspaceId?: string | null
+  latestFeedback?: string | null
+  personal: {
+    fullName: string
+    publicAlias: string | null
+    dob: string
+    gender: string
+    state: string
+    city: string
+    geoLat?: number | null
+    geoLng?: number | null
+    linkedinOrProfileUrl: string | null
+    email?: string
+    phone?: string
+    maskedEmail: string | null
+    maskedPhone: string | null
+  }
+  practice?: {
+    isStudent: boolean
+    category: string
+    otherCategory: string
+    qualification: string
+    otherQualification: string
+    university: string
+    qualifyingYear: string
+    degreeMode: 'regular' | 'distance_or_part_time'
+    experienceYears: number
+    licenseNo: string
+    stateMedicalCouncil: string
+    licenseYear: string
+    licenseValidUntil: string
+    supervisorName: string
+    supervisorCredential: string
+    languages: string[]
+    focusAreas: string[]
+    therapeuticApproaches: string[]
+    modality: 'online_chat_audio' | 'online_video' | 'in_person' | 'hybrid'
+    sessionFeeInr: number
+    optInTalkNowFreeQueue: boolean
+    associationMembership: string
+    hasIndemnityInsurance: boolean
+    indemnityPolicyNo: string
+    shortBio: string
+  } | null
+  addresses?: {
+    practiceSetting: 'online_home' | 'private_clinic' | 'hospital_opd' | 'institution_ngo'
+    sameAsResidential: boolean
+    clinicName: string
+    residentialAddress: AddressBlock | null
+    practiceAddress: AddressBlock | null
+    payoutUpiOrBankNote: string
+  } | null
+  verification: ProfessionalVerificationState
+  documents: {
+    id: string
+    kind: DocKind
+    originalFilename: string
+    sizeBytes: number
+    mimeType: string
+    storageAddress: string | null
+    sha256Checksum: string | null
+    processingStatus: string
+    reviewStatus?: string
+    rejectionNote?: string | null
+  }[]
+}
+
 export const professionalRegistrationApi = {
   /**
    * Step 1: Save or resume practitioner draft in PostgreSQL (`accounts` + `practitioner_profiles`)
@@ -380,23 +493,10 @@ export const professionalRegistrationApi = {
   },
 
   /**
-   * Read current draft status (also picks up email verification if user clicked the email link)
+   * Read current draft status (also picks up email verification if user clicked the email link,
+   * and returns saved form fields for seamless draft resume & changes_requested editing)
    */
-  async getDraft(): Promise<{
-    draftId: string
-    verificationStage: string
-    verification: ProfessionalVerificationState
-    documents: {
-      id: string
-      kind: DocKind
-      originalFilename: string
-      sizeBytes: number
-      mimeType: string
-      storageAddress: string | null
-      sha256Checksum: string | null
-      processingStatus: string
-    }[]
-  }> {
+  async getDraft(): Promise<PractitionerDraftResponse> {
     return proFetch('/register/draft')
   },
 
@@ -570,6 +670,18 @@ export const professionalRegistrationApi = {
    */
   async getMe(): Promise<PractitionerMeResponse> {
     return proFetch('/me')
+  },
+
+  /**
+   * Persist clinician availability mode (live 'available' pool requires verified + active account)
+   */
+  async updateAvailability(
+    availabilityMode: 'offline' | 'available' | 'scheduled_only' | 'paused' | 'full',
+  ): Promise<{ availabilityMode: string }> {
+    return proFetch('/me/availability', {
+      method: 'PATCH',
+      body: JSON.stringify({ availabilityMode }),
+    })
   },
 
   /**

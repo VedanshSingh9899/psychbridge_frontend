@@ -27,9 +27,17 @@ interface Msg {
   created_at?: string
 }
 
+interface PastSession {
+  id: string
+  alias: string
+  lang: 'hi' | 'en'
+  endedAt: string
+  helped?: boolean
+}
+
 const SOS_FALLBACK = [
   { name: 'Tele-MANAS (24x7 National Helpline)', phone: '14416' },
-  { name: 'Partner Crisis Helpline', phone: '1800-XXX-XXXX' },
+  { name: 'KIRAN Mental Health Helpline', phone: '1800-599-0019' },
 ]
 
 const resources = [
@@ -52,12 +60,23 @@ export default function SeekerHome() {
   const [messages, setMessages] = useState<Msg[]>([])
   const [draft, setDraft] = useState('')
   const [voteMsg, setVoteMsg] = useState('')
+  const [voted, setVoted] = useState(false)
+  const [pastSessions, setPastSessions] = useState<PastSession[]>([])
   const [checkinNote, setCheckinNote] = useState('')
   const [startedAt, setStartedAt] = useState<number | null>(null)
   const [now, setNow] = useState(() => Date.now())
   const chatRef = useRef<HTMLDivElement>(null)
 
   const inFlow = step !== 'idle'
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('pb_seeker_sessions') || '[]')
+      if (Array.isArray(saved)) setPastSessions(saved)
+    } catch {
+      /* ignore */
+    }
+  }, [])
 
   useEffect(() => {
     chatRef.current?.scrollTo(0, chatRef.current.scrollHeight)
@@ -95,7 +114,12 @@ export default function SeekerHome() {
     const tick = async () => {
       try {
         const j = await api.getMessages(sessionId)
-        if (!stop) setMessages(j.messages || [])
+        if (!stop) {
+          setMessages(j.messages || [])
+          if (j.ended) {
+            setStep('done')
+          }
+        }
       } catch {
         /* polling — ignore transient errors */
       }
@@ -119,6 +143,7 @@ export default function SeekerHome() {
   async function talkNow() {
     setErr('')
     setVoteMsg('')
+    setVoted(false)
     setMessages([])
     setStep('joining')
     try {
@@ -166,12 +191,32 @@ export default function SeekerHome() {
     try {
       await api.endSession({ session_id: sessionId, helped_vote })
       if (helped_vote !== undefined) {
+        setVoted(true)
         setVoteMsg(
           helped_vote
             ? 'Glad it helped a little. Come back anytime 7–11 PM IST.'
             : 'Thanks for telling us. You can try a follow-up session anytime.',
         )
       }
+      setPastSessions((prev) => {
+        const filtered = prev.filter((p) => p.id !== sessionId)
+        const next: PastSession[] = [
+          {
+            id: sessionId,
+            alias,
+            lang,
+            endedAt: new Date().toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }),
+            helped: helped_vote,
+          },
+          ...filtered,
+        ].slice(0, 15)
+        try {
+          localStorage.setItem('pb_seeker_sessions', JSON.stringify(next))
+        } catch {
+          /* ignore */
+        }
+        return next
+      })
       setStep('done')
     } catch (e) {
       setErr((e as Error).message)
@@ -189,7 +234,7 @@ export default function SeekerHome() {
     <div className="min-h-screen bg-[#F6F8FA] text-[#0A2540] flex flex-col">
       <header className="sticky top-0 z-20 border-b border-[#E2E8F0] bg-white">
         <div className="mx-auto flex h-15 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5 text-[#0A2540] no-underline">
+          <Link href="/?portal=1" className="flex items-center gap-2.5 text-[#0A2540] no-underline">
             <span className="grid size-8 place-items-center rounded-lg bg-[#0F5257] text-xs font-bold text-white">
               PB
             </span>
@@ -411,15 +456,17 @@ export default function SeekerHome() {
                   <div className="flex flex-wrap gap-2.5">
                     <button
                       type="button"
+                      disabled={voted}
                       onClick={() => endChat(true)}
-                      className="h-10 rounded-lg bg-[#0F5257] px-4 text-sm font-medium text-white hover:bg-[#0B3F43]"
+                      className="h-10 rounded-lg bg-[#0F5257] px-4 text-sm font-medium text-white hover:bg-[#0B3F43] disabled:opacity-50"
                     >
                       👍 Yes, it helped
                     </button>
                     <button
                       type="button"
+                      disabled={voted}
                       onClick={() => endChat(false)}
-                      className="h-10 rounded-lg border border-[#CBD5E1] bg-white px-4 text-sm font-medium text-[#334155] hover:bg-[#F8FAFC]"
+                      className="h-10 rounded-lg border border-[#CBD5E1] bg-white px-4 text-sm font-medium text-[#334155] hover:bg-[#F8FAFC] disabled:opacity-50"
                     >
                       👎 Not really
                     </button>
@@ -588,19 +635,38 @@ export default function SeekerHome() {
             {view === 'sessions' && (
               <section className="mx-auto max-w-2xl rounded-xl border border-[#E2E8F0] bg-white p-6">
                 <h1 className="text-xl font-semibold text-[#0A2540]">Recent Support Sessions</h1>
-                <p className="mt-1 text-sm text-[#475569]">Anonymous summaries stored only on your browser.</p>
-                <div className="mt-4 divide-y divide-[#E2E8F0] rounded-lg border border-[#E2E8F0]">
-                  <div className="flex items-center justify-between p-4">
-                    <div className="flex items-center gap-3">
-                      <HeartHandshake className="size-5 text-[#0F5257]" />
-                      <div>
-                        <strong className="block text-sm font-semibold text-[#0A2540]">Talk with Supervised Listener</strong>
-                        <span className="text-xs text-[#64748B]">Previous session · 8–10 min</span>
-                      </div>
-                    </div>
-                    <Check className="size-4 text-[#059669]" />
+                <p className="mt-1 text-sm text-[#475569]">Anonymous summaries stored only on this browser.</p>
+                {pastSessions.length === 0 ? (
+                  <div className="mt-4 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-6 text-center space-y-3">
+                    <p className="text-sm text-[#475569]">No completed sessions on this browser yet.</p>
+                    <button
+                      type="button"
+                      onClick={() => setView('home')}
+                      className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0F5257] px-4 text-xs font-medium text-white hover:bg-[#0B3F43]"
+                    >
+                      <MessageCircle className="size-3.5" /> Start Talk Now
+                    </button>
                   </div>
-                </div>
+                ) : (
+                  <div className="mt-4 divide-y divide-[#E2E8F0] rounded-lg border border-[#E2E8F0]">
+                    {pastSessions.map((ps) => (
+                      <div key={ps.id} className="flex items-center justify-between p-4">
+                        <div className="flex items-center gap-3">
+                          <HeartHandshake className="size-5 text-[#0F5257]" />
+                          <div>
+                            <strong className="block text-sm font-semibold text-[#0A2540]">
+                              Talk with Supervised Listener ({ps.alias})
+                            </strong>
+                            <span className="text-xs text-[#64748B]">
+                              {ps.endedAt} · {ps.lang === 'hi' ? 'Hindi' : 'English'}
+                            </span>
+                          </div>
+                        </div>
+                        <Check className="size-4 text-[#059669]" />
+                      </div>
+                    ))}
+                  </div>
+                )}
               </section>
             )}
 
@@ -637,7 +703,7 @@ export default function SeekerHome() {
               <ShieldCheck className="size-3.5 text-[#0F5257]" /> Crisis SOS: Tele-MANAS <strong className="font-pro-mono text-[#0A2540]">14416</strong>
             </span>
           </div>
-          <Link href="/" className="font-medium text-[#0F5257] hover:underline no-underline">
+          <Link href="/login?role=listener" className="font-medium text-[#0F5257] hover:underline no-underline">
             Listener Desk →
           </Link>
         </div>
