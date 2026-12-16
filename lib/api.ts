@@ -8,6 +8,7 @@ export const API_BASE =
 
 async function req<T>(path: string, opts: RequestInit = {}): Promise<T> {
   const r = await fetch(API_BASE + path, {
+    credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
     ...opts,
   });
@@ -32,6 +33,10 @@ export interface JoinRes {
   eta_min: number;
   hours_open: boolean;
   next_slot?: string;
+  paid_pass?: boolean;
+  payment_order_id?: string;
+  plan_code?: string;
+  duration_min?: number;
 }
 
 export interface StatusRes {
@@ -87,7 +92,7 @@ export interface ChatMsg {
 }
 
 export const api = {
-  join: (p: { device_uuid: string; nickname?: string; lang: string }) =>
+  join: (p: { device_uuid: string; nickname?: string; lang: string; payment_order_id?: string }) =>
     req<JoinRes>('/talk-now/join', { method: 'POST', body: JSON.stringify(p) }),
   status: (case_id: string) =>
     req<StatusRes>(`/talk-now/status?case_id=${encodeURIComponent(case_id)}`),

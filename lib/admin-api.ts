@@ -144,6 +144,10 @@ export interface RegistrationListItem {
   applicationId: string | null;
   temporaryLoginId: string | null;
   category: string | null;
+  practitionerTier?: 'psychologist' | 'psychologist_gold';
+  tierLabel?: string;
+  isPremiumEligible?: boolean;
+  serviceModes?: ('online' | 'offline' | 'at_home')[];
   statutoryGroup: string | null;
   highestQualification: string | null;
   licenseNumber: string | null;
@@ -224,6 +228,11 @@ export interface RegistrationDetail {
     focusAreas: string[];
     therapeuticApproaches: string[];
     consultationMode: string | null;
+    practitionerTier?: 'psychologist' | 'psychologist_gold';
+    tierLabel?: string;
+    isPremiumEligible?: boolean;
+    serviceModes?: ('online' | 'offline' | 'at_home')[];
+    atHomeSurchargeInr?: number;
     sessionFeeInr: number | null;
     optInTalkNow: boolean;
     shortBio: string | null;
@@ -402,6 +411,28 @@ export const adminApi = {
       emailSent?: boolean;
     }>(`/registrations/${encodeURIComponent(accountId)}/decision`, {
       method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async updatePractitionerTier(
+    accountId: string,
+    payload: {
+      practitionerTier: 'psychologist' | 'psychologist_gold';
+      enableAtHome?: boolean;
+      atHomeSurchargeInr?: number;
+      note?: string;
+    },
+  ) {
+    return adminFetch<{
+      accountId: string;
+      practitionerTier: 'psychologist' | 'psychologist_gold';
+      tierLabel: string;
+      isPremiumEligible: boolean;
+      serviceModes: ('online' | 'offline' | 'at_home')[];
+      atHomeSurchargeInr: number;
+    }>(`/registrations/${encodeURIComponent(accountId)}/tier`, {
+      method: 'PATCH',
       body: JSON.stringify(payload),
     });
   },

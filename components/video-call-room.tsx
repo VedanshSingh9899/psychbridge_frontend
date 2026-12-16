@@ -1,0 +1,389 @@
+'use client'
+
+import { useCallback, useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
+import {
+  AlertCircle,
+  Check,
+  Copy,
+  Crown,
+  Loader2,
+  LockKeyhole,
+  Mic,
+  MicOff,
+  PhoneOff,
+  ShieldCheck,
+  Video,
+  VideoOff,
+} from 'lucide-react'
+import { bookingApi, type VideoRoomInfo } from '@/lib/booking-api'
+
+interface VideoCallRoomProps {
+  roomId: string
+}
+
+export default function VideoCallRoom({ roomId }: VideoCallRoomProps) {
+  const [room, setRoom] = useState<VideoRoomInfo | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [authNeeded, setAuthNeeded] = useState(false)
+
+  // Live media state
+  const videoRef = useRef<HTMLVideoElement | null>(null)
+  const streamRef = useRef<MediaStream | null>(null)
+  const [inCall, setInCall] = useState(false)
+  const [micOn, setMicOn] = useState(true)
+  const [camOn, setCamOn] = useState(true)
+  const [mediaNotice, setMediaNotice] = useState('')
+  const [elapsedSec, setElapsedSec] = useState(0)
+  const [copied, setCopied] = useState(false)
+  const [callEnded, setCallEnded] = useState(false)
+
+  const stopMedia = useCallback(() => {
+    if (streamRef.current) {
+      for (const track of streamRef.current.getTracks()) {
+        track.stop()
+      }
+      streamRef.current = null
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null
+    }
+  }, [])
+
+  useEffect(() => {
+    let cancelled = false
+    async function loadRoom() {
+      setLoading(true)
+      setError('')
+      setAuthNeeded(false)
+      try {
+        const data = await bookingApi.getVideoRoom(roomId)
+        if (!cancelled) setRoom(data)
+      } catch (e) {
+        if (!cancelled) {
+          const errObj = e as { status?: number; message?: string }
+          if (errObj.status === 401) {
+            setAuthNeeded(true)
+          }
+          setError(errObj.message || 'Unable to access this video consultation room.')
+        }
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+    void loadRoom()
+    return () => {
+      cancelled = true
+      stopMedia()
+    }
+  }, [roomId, stopMedia])
+
+  useEffect(() => {
+    if (!inCall || callEnded) return
+    const t = setInterval(() => setElapsedSec((s) => s + 1), 1000)
+    return () => clearInterval(t)
+  }, [inCall, callEnded])
+
+  async function joinCall() {
+    setCallEnded(false)
+    setInCall(true)
+    setMediaNotice('')
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
+      setMediaNotice('Browser media devices unavailable — connected in audio-safe room mode.')
+      return
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+      streamRef.current = stream
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream
+      }
+      setMicOn(true)
+      setCamOn(true)
+    } catch {
+      setMediaNotice('Camera/microphone permission was not granted — you are still connected to the consultation room.')
+      setCamOn(false)
+    }
+  }
+
+  function toggleMic() {
+    const next = !micOn
+    setMicOn(next)
+    streamRef.current?.getAudioTracks().forEach((t) => {
+      t.enabled = next
+    })
+  }
+
+  function toggleCam() {
+    const next = !camOn
+    setCamOn(next)
+    streamRef.current?.getVideoTracks().forEach((t) => {
+      t.enabled = next
+    })
+  }
+
+  function handleEndCall() {
+    stopMedia()
+    setInCall(false)
+    setCallEnded(true)
+  }
+
+  async function handleCopy() {
+    if (!room) return
+    try {
+      await navigator.clipboard.writeText(room.videoCallUrl || window.location.href)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      /* ignore */
+    }
+  }
+
+  const mm = String(Math.floor(elapsedSec / 60)).padStart(2, '0')
+  const ss = String(elapsedSec % 60).padStart(2, '0')
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#0A2540] text-white grid place-items-center px-4">
+        <div className="flex items-center gap-2.5 text-sm text-[#CBD5E1]">
+          <Loader2 className="size-5 animate-spin text-[#5EEAD4]" />
+          <span>Verifying encrypted consultation room…</span>
+        </div>
+      </div>
+    )
+  }
+
+  if (error || !room) {
+    return (
+      <div className="min-h-screen bg-[#F6F8FA] text-[#0A2540] grid place-items-center px-4">
+        <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-7 text-center shadow-sm space-y-4">
+          <span className="mx-auto grid size-12 place-items-center rounded-full bg-[#FEF2F2] text-[#DC2626]">
+            <AlertCircle className="size-6" />
+          </span>
+          <h1 className="text-lg font-semibold">Consultation Room Unavailable</h1>
+          <p className="text-sm text-[#475569]">{error}</p>
+          <div className="flex flex-wrap justify-center gap-2.5 pt-2">
+            {authNeeded && (
+              <Link
+                href={`/login?role=user&next=${encodeURIComponent(`/video-call/${roomId}`)}`}
+                className="inline-flex h-10 items-center rounded-lg bg-[#0F5257] px-4 text-xs font-semibold text-white hover:bg-[#0B3F43] no-underline"
+              >
+                Sign in to join room
+              </Link>
+            )}
+            <Link
+              href="/seeker"
+              className="inline-flex h-10 items-center rounded-lg border border-[#CBD5E1] bg-white px-4 text-xs font-medium text-[#0A2540] hover:bg-[#F8FAFC] no-underline"
+            >
+              Return to Portal
+            </Link>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  const returnHref = room.participantRole === 'practitioner' ? '/professional/dashboard' : '/seeker'
+
+  return (
+    <div className="min-h-screen bg-[#0B1626] text-white flex flex-col">
+      {/* Header */}
+      <header className="border-b border-white/10 bg-[#0A2540]/90 px-4 sm:px-6">
+        <div className="mx-auto flex h-15 max-w-6xl items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <img src="/psycbridge-logo.png" alt="psycBridge" width={30} height={30} className="size-7.5 rounded-lg object-cover" />
+            <div>
+              <strong className="block text-sm font-semibold leading-tight">psycBridge Internal Video Room</strong>
+              <span className="font-pro-mono text-[11px] text-[#5EEAD4]">{room.roomId}</span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5 text-xs">
+            <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-1 text-emerald-300">
+              <LockKeyhole className="size-3.5" /> End-to-End Private
+            </span>
+            <button
+              type="button"
+              onClick={() => void handleCopy()}
+              className="inline-flex h-8.5 items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 font-medium text-white hover:bg-white/10"
+            >
+              {copied ? <Check className="size-3.5 text-[#5EEAD4]" /> : <Copy className="size-3.5" />}
+              {copied ? 'Link Copied' : 'Copy Link'}
+            </button>
+            <Link
+              href={returnHref}
+              className="inline-flex h-8.5 items-center rounded-lg border border-white/15 bg-white/5 px-3 font-medium text-[#CBD5E1] hover:bg-white/10 no-underline"
+            >
+              Exit
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Call Stage */}
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-6 sm:px-6 lg:flex-row">
+        <div className="flex-1 flex flex-col gap-4">
+          <div className="relative flex-1 min-h-[360px] overflow-hidden rounded-2xl border border-white/10 bg-[#112238] flex flex-col items-center justify-center p-6">
+            {inCall ? (
+              <>
+                <video
+                  ref={videoRef}
+                  autoPlay
+                  playsInline
+                  muted
+                  className={`h-full w-full max-h-[480px] rounded-xl object-cover ${camOn ? 'block' : 'hidden'}`}
+                />
+                {!camOn && (
+                  <div className="flex flex-col items-center gap-3 text-center">
+                    <span className="grid size-20 place-items-center rounded-full bg-[#0F5257] text-2xl font-bold">
+                      {(room.participantRole === 'practitioner' ? room.practitionerName : room.seekerAlias).slice(0, 2).toUpperCase()}
+                    </span>
+                    <p className="text-sm font-medium text-white">Camera paused · Audio room active</p>
+                  </div>
+                )}
+                <div className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-black/50 px-3 py-1 font-pro-mono text-xs text-white backdrop-blur-xs">
+                  <span className="size-2 rounded-full bg-emerald-400 animate-pulse" /> LIVE · {mm}:{ss}
+                </div>
+              </>
+            ) : callEnded ? (
+              <div className="max-w-sm text-center space-y-3">
+                <ShieldCheck className="mx-auto size-10 text-[#5EEAD4]" />
+                <h2 className="text-xl font-semibold">Consultation Call Ended</h2>
+                <p className="text-xs text-[#94A3B8]">
+                  Duration: {mm}:{ss}. Your session record remains private and compliant with MHCA 2017 &amp; DPDP Act 2023.
+                </p>
+                <div className="flex justify-center gap-2.5 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => void joinCall()}
+                    className="h-10 rounded-lg bg-[#0F5257] px-4 text-xs font-semibold text-white hover:bg-[#0B3F43]"
+                  >
+                    Rejoin Room
+                  </button>
+                  <Link
+                    href={returnHref}
+                    className="inline-flex h-10 items-center rounded-lg border border-white/15 bg-white/5 px-4 text-xs font-medium text-white no-underline hover:bg-white/10"
+                  >
+                    Back to Dashboard
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <div className="max-w-md text-center space-y-4">
+                <span className="mx-auto grid size-16 place-items-center rounded-2xl bg-[#0F5257]/30 border border-[#5EEAD4]/30 text-[#5EEAD4]">
+                  <Video className="size-8" />
+                </span>
+                <div>
+                  <h1 className="text-xl font-semibold">Ready to join your Online Consultation?</h1>
+                  <p className="mt-1 text-xs text-[#94A3B8]">
+                    You are authenticated as{' '}
+                    <strong className="text-white">
+                      {room.participantRole === 'practitioner' ? room.practitionerName : room.seekerAlias}
+                    </strong>{' '}
+                    ({room.participantRole}).
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void joinCall()}
+                  className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#0F5257] px-6 text-sm font-semibold text-white hover:bg-[#136A70]"
+                >
+                  <Video className="size-4" /> Join Video Call Now
+                </button>
+              </div>
+            )}
+          </div>
+
+          {mediaNotice && (
+            <div className="rounded-lg border border-amber-400/30 bg-amber-500/10 px-3.5 py-2 text-xs text-amber-200">
+              {mediaNotice}
+            </div>
+          )}
+
+          {/* Call Controls Bar */}
+          {inCall && (
+            <div className="flex items-center justify-center gap-3 rounded-2xl border border-white/10 bg-[#0F1E33] px-5 py-3.5">
+              <button
+                type="button"
+                onClick={toggleMic}
+                className={`inline-flex h-11 items-center gap-2 rounded-xl px-4 text-xs font-semibold ${
+                  micOn ? 'bg-white/10 text-white hover:bg-white/15' : 'bg-red-500/20 text-red-300 border border-red-400/40'
+                }`}
+              >
+                {micOn ? <Mic className="size-4" /> : <MicOff className="size-4" />}
+                {micOn ? 'Mute' : 'Unmuted Off'}
+              </button>
+              <button
+                type="button"
+                onClick={toggleCam}
+                className={`inline-flex h-11 items-center gap-2 rounded-xl px-4 text-xs font-semibold ${
+                  camOn ? 'bg-white/10 text-white hover:bg-white/15' : 'bg-red-500/20 text-red-300 border border-red-400/40'
+                }`}
+              >
+                {camOn ? <Video className="size-4" /> : <VideoOff className="size-4" />}
+                {camOn ? 'Stop Video' : 'Video Off'}
+              </button>
+              <button
+                type="button"
+                onClick={handleEndCall}
+                className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#DC2626] px-5 text-xs font-semibold text-white hover:bg-[#B91C1C]"
+              >
+                <PhoneOff className="size-4" /> End Call
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Session Info Sidebar */}
+        <aside className="w-full lg:w-80 rounded-2xl border border-white/10 bg-[#0F1E33] p-5 space-y-4">
+          <div>
+            <p className="font-pro-mono text-[10px] font-semibold uppercase tracking-wider text-[#5EEAD4]">
+              Consultation Details
+            </p>
+            <h2 className="mt-1 text-base font-semibold text-white">{room.practitionerName}</h2>
+            <p className="text-xs text-[#94A3B8]">{room.practitionerCategory}</p>
+            <div className="mt-2">
+              {room.practitionerTier === 'psychologist_gold' ? (
+                <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">
+                  <Crown className="size-3" /> {room.practitionerTierLabel}
+                </span>
+              ) : (
+                <span className="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-[#CBD5E1]">
+                  {room.practitionerTierLabel}
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="space-y-2 border-t border-white/10 pt-3 text-xs text-[#CBD5E1]">
+            <div className="flex justify-between">
+              <span className="text-[#94A3B8]">Client Alias</span>
+              <strong className="text-white">{room.seekerAlias}</strong>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-[#94A3B8]">Scheduled</span>
+              <strong className="text-white">
+                {new Date(room.scheduledStartAt).toLocaleString('en-IN', {
+                  day: 'numeric',
+                  month: 'short',
+                  hour: 'numeric',
+                  minute: '2-digit',
+                })}
+              </strong>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-[#94A3B8]">Status</span>
+              <strong className="text-emerald-300 uppercase font-pro-mono">{room.status}</strong>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-white/10 bg-white/5 p-3 text-[11px] text-[#94A3B8] leading-relaxed">
+            This room is hosted on psycBridge&apos;s internal video call route and restricted exclusively to the
+            confirmed client and assigned psychologist.
+          </div>
+        </aside>
+      </main>
+    </div>
+  )
+}

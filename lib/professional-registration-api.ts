@@ -193,7 +193,10 @@ export interface ProfessionalPracticeStep {
   experienceYears: number
   languages: string[]
   focusAreas: string[]
-  modality: 'online_chat_audio' | 'online_video' | 'in_person' | 'hybrid'
+  modality: 'online' | 'offline' | 'at_home' | 'online_chat_audio' | 'online_video' | 'in_person' | 'hybrid'
+  practitionerTier?: 'psychologist' | 'psychologist_gold'
+  serviceModes?: ('online' | 'offline' | 'at_home')[]
+  atHomeSurchargeInr?: number
   sessionFeeInr: number
   statutoryGroup: StatutoryGroup
   licenseNo?: string
@@ -294,6 +297,11 @@ export interface PractitionerMeResponse {
     focusAreas: string[]
     therapeuticApproaches: string[]
     consultationMode: string | null
+    practitionerTier?: 'psychologist' | 'psychologist_gold'
+    tierLabel?: string
+    isPremiumEligible?: boolean
+    serviceModes?: ('online' | 'offline' | 'at_home')[]
+    atHomeSurchargeInr?: number
     sessionFeeInr: number | null
     optInTalkNow: boolean
     shortBio: string | null
@@ -432,7 +440,10 @@ export interface PractitionerDraftResponse {
     languages: string[]
     focusAreas: string[]
     therapeuticApproaches: string[]
-    modality: 'online_chat_audio' | 'online_video' | 'in_person' | 'hybrid'
+    modality: 'online' | 'offline' | 'at_home' | 'online_chat_audio' | 'online_video' | 'in_person' | 'hybrid'
+    practitionerTier?: 'psychologist' | 'psychologist_gold'
+    serviceModes?: ('online' | 'offline' | 'at_home')[]
+    atHomeSurchargeInr?: number
     sessionFeeInr: number
     optInTalkNowFreeQueue: boolean
     associationMembership: string

@@ -375,9 +375,7 @@ export function ListenerDesk() {
           className="flex items-center gap-2.5 text-left mb-6"
           aria-label={sidebarCollapsed ? 'Expand navigation' : 'Collapse navigation'}
         >
-          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#0F5257] text-xs font-bold text-white">
-            PB
-          </span>
+          <img src="/psycbridge-logo.png" alt="psycBridge" width={32} height={32} className="size-8 shrink-0 rounded-lg object-cover" />
           {!sidebarCollapsed && (
             <span>
               <strong className="block text-sm font-semibold leading-tight text-[#0A2540]">psycBridge</strong>

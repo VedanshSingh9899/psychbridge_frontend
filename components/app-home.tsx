@@ -21,8 +21,11 @@ import {
   professionalRegistrationApi,
   type PractitionerMeResponse,
 } from '@/lib/professional-registration-api'
+import { seekerApi, type SeekerProfile } from '@/lib/seeker-api'
+import GoogleSignInButton from '@/components/google-signin-button'
 
 interface ActiveSessions {
+  seeker: SeekerProfile | null
   practitioner: PractitionerMeResponse | null
   admin: AdminUser | null
   listener: ListenerSession | null
@@ -46,6 +49,7 @@ export default function AppHome() {
   const [checking, setChecking] = useState(true)
   const [redirectingTo, setRedirectingTo] = useState<string | null>(null)
   const [sessions, setSessions] = useState<ActiveSessions>({
+    seeker: null,
     practitioner: null,
     admin: null,
     listener: null,
@@ -58,19 +62,24 @@ export default function AppHome() {
 
     async function detectSessions() {
       const listener = getListenerSession()
-      const [proRes, adminRes] = await Promise.allSettled([
+      const [seekerRes, proRes, adminRes] = await Promise.allSettled([
+        seekerApi.getMe(),
         professionalRegistrationApi.getMe(),
         adminApi.me(),
       ])
 
       if (cancelled) return
 
+      const seeker = seekerRes.status === 'fulfilled' ? seekerRes.value : null
       const practitioner = proRes.status === 'fulfilled' ? proRes.value : null
       const admin = adminRes.status === 'fulfilled' ? adminRes.value : null
 
-      setSessions({ practitioner, admin, listener })
+      setSessions({ seeker, practitioner, admin, listener })
 
       const activeTargets: Array<{ label: string; href: string }> = []
+      if (seeker) {
+        activeTargets.push({ label: 'Seeker Portal', href: '/seeker' })
+      }
       if (practitioner) {
         activeTargets.push({
           label: 'Clinician Workspace',
@@ -105,9 +114,13 @@ export default function AppHome() {
     return (
       <div className="min-h-screen bg-[#F6F8FA] text-[#0A2540] grid place-items-center px-4">
         <div className="flex flex-col items-center gap-3 text-center">
-          <span className="grid size-10 place-items-center rounded-xl bg-[#0F5257] text-xs font-bold text-white shadow-xs">
-            PB
-          </span>
+          <img
+            src="/psycbridge-logo.png"
+            alt="psycBridge"
+            width={40}
+            height={40}
+            className="size-10 rounded-xl object-cover shadow-xs"
+          />
           <div className="flex items-center gap-2 text-sm font-medium text-[#334155]">
             <Loader2 className="size-4 animate-spin text-[#0F5257]" />
             <span>{redirectingTo ? `Opening your ${redirectingTo}…` : 'Checking your workspace session…'}</span>
@@ -117,7 +130,7 @@ export default function AppHome() {
     )
   }
 
-  const hasAnySession = Boolean(sessions.practitioner || sessions.admin || sessions.listener)
+  const hasAnySession = Boolean(sessions.seeker || sessions.practitioner || sessions.admin || sessions.listener)
 
   return (
     <div className="min-h-screen bg-[#F6F8FA] text-[#0A2540] flex flex-col">
@@ -125,9 +138,7 @@ export default function AppHome() {
       <header className="sticky top-0 z-20 border-b border-[#E2E8F0] bg-white">
         <div className="mx-auto flex h-15 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link href="/?portal=1" className="flex items-center gap-2.5 text-[#0A2540] no-underline">
-            <span className="grid size-8 place-items-center rounded-lg bg-[#0F5257] text-xs font-bold text-white">
-              PB
-            </span>
+            <img src="/psycbridge-logo.png" alt="psycBridge" width={32} height={32} className="size-8 shrink-0 rounded-lg object-cover" />
             <span>
               <strong className="block text-sm font-semibold leading-tight">psycBridge</strong>
               <span className="block text-[11px] text-[#64748B]">Clinical Support &amp; Practitioner Network</span>
@@ -176,6 +187,15 @@ export default function AppHome() {
                 <span>Active workspace session(s) detected — resume where you left off:</span>
               </div>
               <div className="flex flex-wrap gap-2">
+                {sessions.seeker && (
+                  <Link
+                    href="/seeker"
+                    className="inline-flex h-8.5 items-center gap-1.5 rounded-lg bg-[#059669] px-3 text-xs font-medium text-white hover:bg-[#047857] no-underline"
+                  >
+                    <HeartHandshake className="size-3.5" />
+                    User ({sessions.seeker.displayAlias}) →
+                  </Link>
+                )}
                 {sessions.practitioner && (
                   <Link
                     href={sessions.practitioner.verificationStage === 'draft' ? '/professional/register' : '/professional/dashboard'}
@@ -260,20 +280,38 @@ export default function AppHome() {
                   <HeartHandshake className="size-5" />
                 </span>
                 <p className="mt-3 font-pro-mono text-[10px] font-semibold uppercase tracking-wider text-[#059669]">
-                  No Login Required
+                  Phone · Google · Anonymous
                 </p>
-                <h3 className="mt-1 text-base font-semibold text-[#0A2540]">Seeker · Talk Now</h3>
+                <h3 className="mt-1 text-base font-semibold text-[#0A2540]">Client · Talk &amp; Book</h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-[#475569]">
-                  Free 8–10 minute anonymous text conversation (7–11 PM IST) with a supervised listener. Auto-purged in 48h.
+                  Talk Anonymously (free or extended pass) or book Online, Offline &amp; At Home (Premium) Psychologist sessions.
                 </p>
               </div>
-              <div className="mt-5 pt-3 border-t border-[#E2E8F0]">
-                <Link
-                  href="/seeker"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F5257] hover:underline no-underline"
-                >
-                  Open Seeker Portal <ArrowRight className="size-3.5" />
-                </Link>
+              <div className="mt-5 pt-3 border-t border-[#E2E8F0] space-y-2.5">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <Link
+                    href="/seeker"
+                    className="inline-flex items-center gap-1.5 font-semibold text-[#0F5257] hover:underline no-underline"
+                  >
+                    Open Client Portal <ArrowRight className="size-3.5" />
+                  </Link>
+                  {!sessions.seeker && (
+                    <Link
+                      href="/login?role=user"
+                      className="font-medium text-[#475569] hover:text-[#0A2540] no-underline"
+                    >
+                      Phone Sign-In →
+                    </Link>
+                  )}
+                </div>
+                {!sessions.seeker && (
+                  <GoogleSignInButton
+                    compact
+                    label="Continue with Google"
+                    nextPath="/seeker"
+                    className="w-full"
+                  />
+                )}
               </div>
             </article>
 

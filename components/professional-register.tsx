@@ -136,11 +136,10 @@ const THERAPEUTIC_APPROACHES = [
 
 const GENDERS = ['Female', 'Male', 'Non-binary / Other', 'Prefer not to say']
 
-const MODALITIES = [
-  { key: 'online_chat_audio', label: 'Online (Chat / Audio)' },
-  { key: 'online_video', label: 'Online (Video)' },
-  { key: 'in_person', label: 'In-person Clinic' },
-  { key: 'hybrid', label: 'Hybrid (Both)' },
+const SERVICE_MODE_OPTIONS = [
+  { key: 'online', label: 'Online (Video)', premium: false },
+  { key: 'offline', label: 'Offline (In-Person Clinic)', premium: false },
+  { key: 'at_home', label: 'At Home (Premium)', premium: true },
 ] as const
 
 const PRACTICE_SETTINGS = [
@@ -245,8 +244,10 @@ export default function ProfessionalRegisterPage() {
   const [focusAreas, setFocusAreas] = useState<string[]>([])
   const [showOtherFocusArea, setShowOtherFocusArea] = useState(false)
   const [otherFocusArea, setOtherFocusArea] = useState('')
-  const [modality, setModality] = useState<'online_chat_audio' | 'online_video' | 'in_person' | 'hybrid'>('online_chat_audio')
-  const [sessionFeeInr, setSessionFeeInr] = useState('0')
+  const [serviceModes, setServiceModes] = useState<('online' | 'offline' | 'at_home')[]>(['online'])
+  const [practitionerTier, setPractitionerTier] = useState<'psychologist' | 'psychologist_gold'>('psychologist')
+  const [atHomeSurchargeInr, setAtHomeSurchargeInr] = useState('1000')
+  const [sessionFeeInr, setSessionFeeInr] = useState('800')
 
   const [therapeuticApproaches, setTherapeuticApproaches] = useState<string[]>([])
   const [optInTalkNow, setOptInTalkNow] = useState(true)
@@ -280,7 +281,8 @@ export default function ProfessionalRegisterPage() {
   const [receipt, setReceipt] = useState<ProfessionalApplicationReceipt | null>(null)
 
   const statutory = resolveStatutoryRequirement(category, isStudent)
-  const hasInPersonComponent = modality === 'in_person' || modality === 'hybrid'
+  const canSelectGoldTier = !isStudent && parseInt(experience || '0', 10) >= 5
+  const hasInPersonComponent = serviceModes.includes('offline')
 
   // Hydrate existing draft or changes_requested application on mount;
   // redirect already-submitted/verified practitioners straight to their workspace.
@@ -348,7 +350,20 @@ export default function ProfessionalRegisterPage() {
             setOtherFocusArea(customFocus.join(', '))
           }
           setTherapeuticApproaches(draft.practice.therapeuticApproaches || [])
-          setModality(draft.practice.modality || 'online_chat_audio')
+          const restoredTier = draft.practice.practitionerTier === 'psychologist_gold' ? 'psychologist_gold' : 'psychologist'
+          setPractitionerTier(restoredTier)
+          if (Array.isArray(draft.practice.serviceModes) && draft.practice.serviceModes.length > 0) {
+            setServiceModes(draft.practice.serviceModes)
+          } else {
+            const legacy = draft.practice.modality
+            if (legacy === 'in_person' || legacy === 'offline') setServiceModes(['offline'])
+            else if (legacy === 'hybrid') setServiceModes(['online', 'offline'])
+            else if (legacy === 'at_home' && restoredTier === 'psychologist_gold') setServiceModes(['at_home'])
+            else setServiceModes(['online'])
+          }
+          if (draft.practice.atHomeSurchargeInr != null) {
+            setAtHomeSurchargeInr(String(draft.practice.atHomeSurchargeInr))
+          }
           setSessionFeeInr(String(draft.practice.sessionFeeInr ?? 0))
           setOptInTalkNow(draft.practice.optInTalkNowFreeQueue ?? true)
           setAssociationMembership(draft.practice.associationMembership || '')
@@ -681,6 +696,16 @@ export default function ProfessionalRegisterPage() {
     if (finalFocusAreas.length < 1) return setErr('Select at least 1 primary clinical focus area.')
     if (finalFocusAreas.length > 8) return setErr('Select at most 8 primary clinical focus areas.')
 
+    if (serviceModes.length < 1) {
+      return setErr('Select at least one service mode (Online, Offline, or At Home).')
+    }
+    if (practitionerTier === 'psychologist_gold' && (!canSelectGoldTier)) {
+      return setErr('Psychologist Gold / Premium tier requires non-student status and at least 5 years experience.')
+    }
+    if (serviceModes.includes('at_home') && practitionerTier !== 'psychologist_gold') {
+      return setErr('At Home (Premium) consultations require the Psychologist Gold / Premium tier.')
+    }
+
     const feeNum = parseInt(sessionFeeInr || '0', 10)
     if (isNaN(feeNum) || feeNum < 0 || feeNum > 20000) {
       return setErr('Session fee must be between ₹0 and ₹20,000.')
@@ -807,7 +832,10 @@ export default function ProfessionalRegisterPage() {
             ...(showOtherFocusArea ? otherFocusArea.split(',').map((s) => s.trim()).filter(Boolean) : []),
           ]),
         ],
-        modality,
+        modality: serviceModes[0] || 'online',
+        practitionerTier,
+        serviceModes,
+        atHomeSurchargeInr: Math.max(0, Math.min(15000, parseInt(atHomeSurchargeInr || '1000', 10) || 1000)),
         sessionFeeInr: Math.max(0, Math.min(20000, parseInt(sessionFeeInr || '0', 10) || 0)),
         therapeuticApproaches,
         optInTalkNowFreeQueue: optInTalkNow,
@@ -895,9 +923,7 @@ export default function ProfessionalRegisterPage() {
         <header className="border-b border-[#E2E8F0] bg-white">
           <div className="mx-auto flex h-15 max-w-5xl items-center justify-between px-4 sm:px-6">
             <Link href="/?portal=1" className="flex items-center gap-2.5 text-[#0A2540] no-underline">
-              <span className="grid size-8 place-items-center rounded-lg bg-[#0F5257] text-xs font-bold text-white">
-                PB
-              </span>
+              <img src="/psycbridge-logo.png" alt="psycBridge" width={32} height={32} className="size-8 shrink-0 rounded-lg object-cover" />
               <span className="text-sm font-semibold tracking-tight">psycBridge · Practitioner Portal</span>
             </Link>
             <Link href="/professional/dashboard" className="text-xs font-semibold text-[#0F5257] hover:underline no-underline">
@@ -1044,9 +1070,7 @@ export default function ProfessionalRegisterPage() {
       <header className="sticky top-0 z-20 border-b border-[#E2E8F0] bg-white">
         <div className="mx-auto flex h-15 max-w-3xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link href="/?portal=1" className="flex items-center gap-2.5 text-[#0A2540] no-underline">
-            <span className="grid size-8 place-items-center rounded-lg bg-[#0F5257] text-xs font-bold text-white">
-              PB
-            </span>
+            <img src="/psycbridge-logo.png" alt="psycBridge" width={32} height={32} className="size-8 shrink-0 rounded-lg object-cover" />
             <span>
               <strong className="block text-sm font-semibold leading-tight">psycBridge</strong>
               <span className="block text-[11px] text-[#64748B]">Practitioner Registration</span>
@@ -1832,42 +1856,125 @@ export default function ProfessionalRegisterPage() {
                       )}
                     </div>
 
-                    {/* Consultation Mode & Session Fee */}
-                    <div className="grid gap-4 sm:grid-cols-3">
-                      <div className="sm:col-span-2">
-                        <FieldLabel>Consultation mode</FieldLabel>
-                        <div className="grid grid-cols-2 gap-1.5">
-                          {MODALITIES.map((m) => (
-                            <button
-                              key={m.key}
-                              type="button"
-                              onClick={() => setModality(m.key)}
-                              className={`rounded-lg border px-2.5 py-2 text-xs font-medium transition-all ${
-                                modality === m.key
-                                  ? 'border-2 border-[#0F5257] bg-[#F0FDFA] text-[#0A2540]'
-                                  : 'border-[#CBD5E1] bg-white text-[#475569] hover:border-[#94A3B8]'
-                              }`}
-                            >
-                              {m.label}
-                            </button>
-                          ))}
+                    {/* Psychologist Tier & Service Modes (Online / Offline / At Home Premium) */}
+                    <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-4">
+                      <div>
+                        <FieldLabel>Psychologist Tier</FieldLabel>
+                        <div className="grid gap-2 sm:grid-cols-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPractitionerTier('psychologist')
+                              setServiceModes((prev) => {
+                                const cleaned = prev.filter((m) => m !== 'at_home')
+                                return cleaned.length > 0 ? cleaned : ['online']
+                              })
+                            }}
+                            className={`rounded-lg border p-3 text-left transition-all ${
+                              practitionerTier === 'psychologist'
+                                ? 'border-2 border-[#0F5257] bg-[#F0FDFA]'
+                                : 'border-[#CBD5E1] bg-white hover:border-[#94A3B8]'
+                            }`}
+                          >
+                            <strong className="block text-xs font-semibold text-[#0A2540]">Psychologist</strong>
+                            <span className="mt-0.5 block text-[11px] text-[#64748B]">
+                              Standard tier · Eligible for Online &amp; Offline client bookings
+                            </span>
+                          </button>
+
+                          <button
+                            type="button"
+                            disabled={!canSelectGoldTier}
+                            onClick={() => setPractitionerTier('psychologist_gold')}
+                            className={`rounded-lg border p-3 text-left transition-all disabled:opacity-50 ${
+                              practitionerTier === 'psychologist_gold'
+                                ? 'border-2 border-[#D97706] bg-[#FFFBEB]'
+                                : 'border-[#CBD5E1] bg-white hover:border-[#94A3B8]'
+                            }`}
+                          >
+                            <strong className="block text-xs font-semibold text-[#92400E]">
+                              Psychologist Gold / Premium
+                            </strong>
+                            <span className="mt-0.5 block text-[11px] text-[#64748B]">
+                              {canSelectGoldTier
+                                ? 'Experienced (5+ yrs) · Eligible for Online, Offline & At Home (Premium)'
+                                : 'Requires 5+ years experience & non-student status (or board promotion)'}
+                            </span>
+                          </button>
                         </div>
                       </div>
-                      <div>
-                        <FieldLabel htmlFor="pf-fee" optional>
-                          Session fee (₹ INR)
-                        </FieldLabel>
-                        <input
-                          id="pf-fee"
-                          inputMode="numeric"
-                          maxLength={5}
-                          className={`${INPUT} ${proMono.className}`}
-                          placeholder="0 (decide later)"
-                          value={sessionFeeInr}
-                          onChange={(e) => setSessionFeeInr(e.target.value.replace(/\D/g, '').slice(0, 5))}
-                        />
-                        <p className="mt-1 text-[11px] text-[#64748B]">₹0 for pro-bono / configure later (max ₹20,000)</p>
+
+                      <div className="grid gap-4 sm:grid-cols-3">
+                        <div className="sm:col-span-2">
+                          <FieldLabel>Service modes offered (pick 1–3)</FieldLabel>
+                          <div className="grid grid-cols-3 gap-1.5">
+                            {SERVICE_MODE_OPTIONS.map((m) => {
+                              const active = serviceModes.includes(m.key)
+                              const locked = m.premium && practitionerTier !== 'psychologist_gold'
+                              return (
+                                <button
+                                  key={m.key}
+                                  type="button"
+                                  disabled={locked}
+                                  onClick={() => {
+                                    setServiceModes((prev) =>
+                                      prev.includes(m.key)
+                                        ? prev.length > 1
+                                          ? prev.filter((x) => x !== m.key)
+                                          : prev
+                                        : [...prev, m.key],
+                                    )
+                                  }}
+                                  className={`rounded-lg border px-2.5 py-2 text-xs font-medium transition-all disabled:opacity-45 ${
+                                    active
+                                      ? m.premium
+                                        ? 'border-2 border-[#D97706] bg-[#FFFBEB] text-[#92400E]'
+                                        : 'border-2 border-[#0F5257] bg-[#F0FDFA] text-[#0A2540]'
+                                      : 'border-[#CBD5E1] bg-white text-[#475569] hover:border-[#94A3B8]'
+                                  }`}
+                                >
+                                  {m.label}
+                                </button>
+                              )
+                            })}
+                          </div>
+                        </div>
+                        <div>
+                          <FieldLabel htmlFor="pf-fee" optional>
+                            Session fee (₹ INR)
+                          </FieldLabel>
+                          <input
+                            id="pf-fee"
+                            inputMode="numeric"
+                            maxLength={5}
+                            className={`${INPUT} ${proMono.className}`}
+                            placeholder="800"
+                            value={sessionFeeInr}
+                            onChange={(e) => setSessionFeeInr(e.target.value.replace(/\D/g, '').slice(0, 5))}
+                          />
+                          <p className="mt-1 text-[11px] text-[#64748B]">Base consultation fee (max ₹20,000)</p>
+                        </div>
                       </div>
+
+                      {practitionerTier === 'psychologist_gold' && serviceModes.includes('at_home') && (
+                        <div className="max-w-xs">
+                          <FieldLabel htmlFor="pf-athome-fee" optional>
+                            At Home premium extra fee (₹ INR)
+                          </FieldLabel>
+                          <input
+                            id="pf-athome-fee"
+                            inputMode="numeric"
+                            maxLength={5}
+                            className={`${INPUT} ${proMono.className}`}
+                            placeholder="1000"
+                            value={atHomeSurchargeInr}
+                            onChange={(e) => setAtHomeSurchargeInr(e.target.value.replace(/\D/g, '').slice(0, 5))}
+                          />
+                          <p className="mt-1 text-[11px] text-[#B45309]">
+                            Added automatically to your base fee for At Home (Premium) bookings.
+                          </p>
+                        </div>
+                      )}
                     </div>
 
                     {/* Optional Practice Boosters */}

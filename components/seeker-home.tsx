@@ -5,19 +5,41 @@ import Link from 'next/link'
 import {
   AlertCircle,
   ArrowRight,
+  Calendar,
   Check,
+  CheckCircle2,
+  Copy,
+  Crown,
+  ExternalLink,
   Headphones,
   HeartHandshake,
+  Home,
   LockKeyhole,
+  LogOut,
   MessageCircle,
+  Pencil,
+  Phone,
   Play,
   ShieldCheck,
   Sparkles,
+  UserRound,
+  Video,
   Wind,
 } from 'lucide-react'
+import BookingFlow from '@/components/booking-flow'
+import GoogleSignInButton from '@/components/google-signin-button'
+import PaymentCheckoutModal from '@/components/payment-checkout-modal'
 import { api, friendlyJoinError, getDeviceUuid } from '@/lib/api'
+import {
+  bookingApi,
+  type BookingItem,
+  type PaymentOrder,
+  type PaymentVerifyResult,
+  type TalkAnonymouslyPlan,
+} from '@/lib/booking-api'
+import { getOAuthErrorMessage, seekerApi, type SeekerProfile } from '@/lib/seeker-api'
 
-type PortalView = 'home' | 'sessions' | 'resources'
+type PortalView = 'home' | 'book' | 'sessions' | 'resources'
 type Step = 'idle' | 'joining' | 'triage' | 'queued' | 'sos' | 'chat' | 'done'
 
 interface Msg {
@@ -65,6 +87,23 @@ export default function SeekerHome() {
   const [checkinNote, setCheckinNote] = useState('')
   const [startedAt, setStartedAt] = useState<number | null>(null)
   const [now, setNow] = useState(() => Date.now())
+  const [seeker, setSeeker] = useState<SeekerProfile | null>(null)
+  const [authBanner, setAuthBanner] = useState('')
+  const [editingAlias, setEditingAlias] = useState(false)
+  const [aliasInput, setAliasInput] = useState('')
+  const [savingAlias, setSavingAlias] = useState(false)
+  const [signingOut, setSigningOut] = useState(false)
+  const [bookings, setBookings] = useState<BookingItem[]>([])
+  const [copiedBookingId, setCopiedBookingId] = useState<string | null>(null)
+  const [talkPlans, setTalkPlans] = useState<TalkAnonymouslyPlan[]>([])
+  const [activeTalkDurationMin, setActiveTalkDurationMin] = useState(10)
+  const [activePaidPassLabel, setActivePaidPassLabel] = useState<string | null>(null)
+  const [talkPayOrder, setTalkPayOrder] = useState<PaymentOrder | null>(null)
+  const [talkPayPlan, setTalkPayPlan] = useState<TalkAnonymouslyPlan | null>(null)
+  const [talkPayModalOpen, setTalkPayModalOpen] = useState(false)
+  const [creatingTalkOrder, setCreatingTalkOrder] = useState<string | null>(null)
+  const [repayBooking, setRepayBooking] = useState<BookingItem | null>(null)
+  const [repayOrder, setRepayOrder] = useState<PaymentOrder | null>(null)
   const chatRef = useRef<HTMLDivElement>(null)
 
   const inFlow = step !== 'idle'
@@ -75,6 +114,52 @@ export default function SeekerHome() {
       if (Array.isArray(saved)) setPastSessions(saved)
     } catch {
       /* ignore */
+    }
+
+    const params = new URLSearchParams(window.location.search)
+    const authParam = params.get('auth')
+    const oauthErr = params.get('oauth_error')
+    if (authParam === 'google_success') {
+      setAuthBanner('Signed in with Google. Your alias and Talk Now sessions are synced.')
+    } else if (oauthErr) {
+      setErr(getOAuthErrorMessage(oauthErr))
+    }
+    if (authParam || oauthErr) {
+      window.history.replaceState({}, '', window.location.pathname)
+    }
+
+    let cancelled = false
+    bookingApi
+      .getPaymentConfig()
+      .then((cfg) => {
+        if (!cancelled) setTalkPlans(cfg.talkAnonymouslyPlans || [])
+      })
+      .catch(() => {
+        /* non-fatal */
+      })
+
+    seekerApi
+      .getMe()
+      .then((profile) => {
+        if (cancelled) return
+        setSeeker(profile)
+        setAlias(profile.displayAlias)
+        setAliasInput(profile.displayAlias)
+        if (profile.preferredLanguages?.length === 1 && profile.preferredLanguages[0] === 'en') {
+          setLang('en')
+        }
+        void bookingApi
+          .getMyBookings()
+          .then((res) => {
+            if (!cancelled) setBookings(res.items || [])
+          })
+          .catch(() => {})
+      })
+      .catch(() => {
+        // Anonymous seeker mode (no active phone/Google user session)
+      })
+    return () => {
+      cancelled = true
     }
   }, [])
 
@@ -138,24 +223,99 @@ export default function SeekerHome() {
     return () => clearInterval(t)
   }, [step])
 
-  const minsLeft = startedAt ? Math.max(0, 10 - (now - startedAt) / 60000) : 10
+  const minsLeft = startedAt ? Math.max(0, activeTalkDurationMin - (now - startedAt) / 60000) : activeTalkDurationMin
 
-  async function talkNow() {
+  async function talkNow(opts: { paymentOrderId?: string; durationMin?: number; passLabel?: string } = {}) {
     setErr('')
     setVoteMsg('')
     setVoted(false)
     setMessages([])
+    setActiveTalkDurationMin(opts.durationMin || 10)
+    setActivePaidPassLabel(opts.passLabel || null)
     setStep('joining')
     try {
-      const j = await api.join({ device_uuid: getDeviceUuid(), lang })
+      const j = await api.join({
+        device_uuid: getDeviceUuid(),
+        lang,
+        ...(opts.paymentOrderId ? { payment_order_id: opts.paymentOrderId } : {}),
+      })
       setCaseId(j.case_id)
       if (j.nickname) setAlias(j.nickname)
+      if (j.duration_min) setActiveTalkDurationMin(j.duration_min)
       setPosition(j.position ?? 1)
       setEtaMin(j.eta_min ?? 0)
       setStep('triage')
     } catch (e) {
       setErr(friendlyJoinError(e as { code?: string; message: string }))
       setStep('idle')
+    }
+  }
+
+  async function startPaidTalkAnonymously(plan: TalkAnonymouslyPlan) {
+    setCreatingTalkOrder(plan.id)
+    setErr('')
+    try {
+      const res = await bookingApi.createPaymentOrder({
+        purpose: 'talk_anonymously',
+        planId: plan.id,
+        deviceUuid: getDeviceUuid(),
+        lang,
+      })
+      setTalkPayPlan(plan)
+      setTalkPayOrder(res.paymentOrder)
+      setTalkPayModalOpen(true)
+    } catch (e) {
+      setErr((e as Error).message)
+    } finally {
+      setCreatingTalkOrder(null)
+    }
+  }
+
+  function handleTalkPaymentVerified(result: PaymentVerifyResult) {
+    setTalkPayModalOpen(false)
+    const orderId = result.talkPass?.paymentOrderId || result.paymentOrder.id
+    const durationMin = result.talkPass?.plan?.durationMin || talkPayPlan?.durationMin || 30
+    const passLabel = result.talkPass?.plan?.shortLabel || talkPayPlan?.shortLabel || 'Extended Anonymous Pass'
+    setTalkPayOrder(null)
+    void talkNow({ paymentOrderId: orderId, durationMin, passLabel })
+  }
+
+  async function resumeBookingPayment(b: BookingItem) {
+    setErr('')
+    try {
+      const res = await bookingApi.createPaymentOrder({
+        purpose: 'session_booking',
+        bookingId: b.id,
+      })
+      setRepayBooking(b)
+      setRepayOrder(res.paymentOrder)
+    } catch (e) {
+      setErr((e as Error).message)
+    }
+  }
+
+  function handleRepayVerified(result: PaymentVerifyResult) {
+    setRepayOrder(null)
+    setRepayBooking(null)
+    if (result.booking) {
+      setBookings((prev) => [result.booking!, ...prev.filter((item) => item.id !== result.booking!.id)])
+      setAuthBanner(
+        result.booking.serviceMode === 'online'
+          ? 'Payment verified! Your internal video call link is now active below.'
+          : 'Payment verified! Your consultation booking is confirmed.',
+      )
+    }
+  }
+
+  async function handleCopyBookingVideoLink(b: BookingItem) {
+    const link = b.videoCallUrl || (b.videoCallPath ? `${window.location.origin}${b.videoCallPath}` : '')
+    if (!link) return
+    try {
+      await navigator.clipboard.writeText(link)
+      setCopiedBookingId(b.id)
+      setTimeout(() => setCopiedBookingId(null), 2000)
+    } catch {
+      /* ignore */
     }
   }
 
@@ -230,24 +390,84 @@ export default function SeekerHome() {
     setStartedAt(null)
   }
 
+  async function saveAlias(e: React.FormEvent) {
+    e.preventDefault()
+    const clean = aliasInput.trim()
+    if (clean.length < 2) {
+      setErr('Alias must be at least 2 characters.')
+      return
+    }
+    setSavingAlias(true)
+    setErr('')
+    try {
+      const updated = await seekerApi.updateProfile({ displayAlias: clean })
+      setSeeker(updated)
+      setAlias(updated.displayAlias)
+      setAliasInput(updated.displayAlias)
+      setEditingAlias(false)
+      setAuthBanner('Display alias updated.')
+    } catch (e) {
+      setErr((e as Error).message)
+    } finally {
+      setSavingAlias(false)
+    }
+  }
+
+  async function handleSignOut() {
+    setSigningOut(true)
+    setErr('')
+    try {
+      await seekerApi.logout()
+      setSeeker(null)
+      setEditingAlias(false)
+      setAuthBanner('Signed out. You can still use Talk Now anonymously anytime.')
+    } catch (e) {
+      setErr((e as Error).message)
+    } finally {
+      setSigningOut(false)
+    }
+  }
+
+  const mergedSessions: PastSession[] = (() => {
+    const byId = new Map<string, PastSession>()
+    for (const s of seeker?.recentSessions || []) {
+      const key = s.sessionId || s.caseId
+      byId.set(key, {
+        id: key,
+        alias: s.alias,
+        lang: s.lang === 'en' ? 'en' : 'hi',
+        endedAt: new Date(s.endedAt || s.createdAt).toLocaleString('en-IN', {
+          day: 'numeric',
+          month: 'short',
+          hour: 'numeric',
+          minute: '2-digit',
+        }),
+        helped: s.helpedVote ?? undefined,
+      })
+    }
+    for (const ps of pastSessions) {
+      if (!byId.has(ps.id)) byId.set(ps.id, ps)
+    }
+    return [...byId.values()]
+  })()
+
   return (
     <div className="min-h-screen bg-[#F6F8FA] text-[#0A2540] flex flex-col">
       <header className="sticky top-0 z-20 border-b border-[#E2E8F0] bg-white">
         <div className="mx-auto flex h-15 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link href="/?portal=1" className="flex items-center gap-2.5 text-[#0A2540] no-underline">
-            <span className="grid size-8 place-items-center rounded-lg bg-[#0F5257] text-xs font-bold text-white">
-              PB
-            </span>
+            <img src="/psycbridge-logo.png" alt="psycBridge" width={32} height={32} className="size-8 shrink-0 rounded-lg object-cover" />
             <span>
               <strong className="block text-sm font-semibold leading-tight">psycBridge</strong>
               <span className="block text-[11px] text-[#64748B]">Confidential Talk Now · India</span>
             </span>
           </Link>
 
-          <nav className="flex items-center gap-1 text-xs font-medium" aria-label="Seeker portal navigation">
+          <nav className="flex items-center gap-1 text-xs font-medium overflow-x-auto" aria-label="Seeker portal navigation">
             {([
-              ['home', 'Talk Now'],
-              ['sessions', 'Sessions'],
+              ['home', 'Talk Anonymously'],
+              ['book', 'Book Session'],
+              ['sessions', `Bookings (${bookings.length})`],
               ['resources', 'Resources'],
             ] as const).map(([id, label]) => (
               <button
@@ -257,7 +477,7 @@ export default function SeekerHome() {
                   setView(id)
                   if (inFlow) leaveFlow()
                 }}
-                className={`rounded-md px-3 py-1.5 transition-colors ${
+                className={`whitespace-nowrap rounded-md px-3 py-1.5 transition-colors ${
                   view === id
                     ? 'bg-[#F0FDFA] text-[#0F5257] font-semibold'
                     : 'text-[#475569] hover:text-[#0A2540] hover:bg-[#F8FAFC]'
@@ -268,13 +488,36 @@ export default function SeekerHome() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-3 text-xs">
-            <Link href="/professional/register" className="hidden sm:inline-block text-[#475569] hover:text-[#0A2540] no-underline">
-              For Practitioners
-            </Link>
-            <Link href="/login" className="font-semibold text-[#0F5257] hover:underline no-underline">
-              Sign in
-            </Link>
+          <div className="flex items-center gap-2.5 text-xs">
+            {seeker ? (
+              <>
+                <span className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-2.5 py-1.5 font-medium text-[#065F46]">
+                  <UserRound className="size-3.5 text-[#059669]" />
+                  <span>{seeker.displayAlias}</span>
+                  {(seeker.maskedEmail || seeker.maskedPhone) && (
+                    <span className="text-[11px] text-[#047857]">· {seeker.maskedPhone || seeker.maskedEmail}</span>
+                  )}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void handleSignOut()}
+                  disabled={signingOut}
+                  className="inline-flex h-8.5 items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 font-medium text-[#334155] hover:bg-[#F8FAFC] disabled:opacity-50"
+                >
+                  <LogOut className="size-3.5" /> {signingOut ? 'Signing out…' : 'Sign out'}
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login?role=user"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0F5257] px-3 text-xs font-medium text-white hover:bg-[#0B3F43] no-underline"
+                >
+                  <Phone className="size-3.5" /> Phone Login
+                </Link>
+                <GoogleSignInButton compact label="Google" nextPath="/seeker" />
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -386,7 +629,9 @@ export default function SeekerHome() {
                   <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
                     <div>
                       <p className="font-pro-mono text-xs font-semibold text-[#0F5257]">
-                        {minsLeft <= 2 ? `WRAPPING UP · ${minsLeft.toFixed(0)} MIN LEFT` : `${minsLeft.toFixed(0)} MIN LEFT · FREE SESSION`}
+                        {minsLeft <= 2
+                          ? `WRAPPING UP · ${minsLeft.toFixed(0)} MIN LEFT`
+                          : `${minsLeft.toFixed(0)} MIN LEFT · ${activePaidPassLabel ? activePaidPassLabel.toUpperCase() : 'FREE SESSION'}`}
                       </p>
                       <h2 className="text-lg font-semibold text-[#0A2540]">Private anonymous chat ({alias})</h2>
                     </div>
@@ -478,6 +723,15 @@ export default function SeekerHome() {
                       Back to my space
                     </button>
                   </div>
+                  {!seeker && (
+                    <div className="mt-4 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 flex flex-wrap items-center justify-between gap-3">
+                      <div className="text-xs text-[#475569]">
+                        <strong className="block text-[#0A2540]">Keep your alias &amp; history across devices?</strong>
+                        One-click Google sign-in is optional and for users only.
+                      </div>
+                      <GoogleSignInButton compact label="Continue with Google" nextPath="/seeker" />
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -491,12 +745,66 @@ export default function SeekerHome() {
           </section>
         ) : (
           <div className="space-y-6">
+            {authBanner && (
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] px-4 py-3 text-xs text-[#065F46]">
+                <span className="inline-flex items-center gap-2 font-medium">
+                  <CheckCircle2 className="size-4 shrink-0 text-[#059669]" />
+                  {authBanner}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setAuthBanner('')}
+                  className="text-[11px] font-semibold text-[#047857] hover:underline"
+                >
+                  Dismiss
+                </button>
+              </div>
+            )}
+
             {/* Summary Strip */}
             <section className="grid grid-cols-2 gap-4 sm:grid-cols-4 rounded-xl border border-[#E2E8F0] bg-white p-4">
               <div className="border-r border-[#E2E8F0] pr-3 last:border-0">
-                <span className="text-[11px] font-medium uppercase tracking-wider text-[#64748B]">Alias Mode</span>
-                <strong className="mt-1 block text-base font-semibold text-[#0A2540]">{alias}</strong>
-                <span className="text-xs text-[#64748B]">Zero-PII session</span>
+                <span className="text-[11px] font-medium uppercase tracking-wider text-[#64748B]">
+                  {seeker ? 'Signed-in Alias' : 'Alias Mode'}
+                </span>
+                {seeker && editingAlias ? (
+                  <form onSubmit={saveAlias} className="mt-1 flex items-center gap-1.5">
+                    <input
+                      value={aliasInput}
+                      onChange={(e) => setAliasInput(e.target.value)}
+                      maxLength={32}
+                      className="h-7 w-full min-w-0 rounded border border-[#CBD5E1] px-2 text-xs text-[#0A2540] outline-none focus:border-[#0F5257]"
+                      autoFocus
+                    />
+                    <button
+                      type="submit"
+                      disabled={savingAlias}
+                      className="h-7 shrink-0 rounded bg-[#0F5257] px-2 text-[11px] font-medium text-white"
+                    >
+                      Save
+                    </button>
+                  </form>
+                ) : (
+                  <div className="mt-1 flex items-center gap-1.5">
+                    <strong className="block truncate text-base font-semibold text-[#0A2540]">{alias}</strong>
+                    {seeker && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAliasInput(seeker.displayAlias)
+                          setEditingAlias(true)
+                        }}
+                        title="Edit display alias"
+                        className="text-[#64748B] hover:text-[#0F5257]"
+                      >
+                        <Pencil className="size-3.5" />
+                      </button>
+                    )}
+                  </div>
+                )}
+                <span className="text-xs text-[#64748B]">
+                  {seeker ? 'Synced across devices' : 'Zero-PII session'}
+                </span>
               </div>
               <div className="sm:border-r border-[#E2E8F0] pr-3">
                 <span className="text-[11px] font-medium uppercase tracking-wider text-[#64748B]">Talk Hours</span>
@@ -509,11 +817,22 @@ export default function SeekerHome() {
                 <span className="text-xs text-[#64748B]">Nothing saved unless you ask</span>
               </div>
               <div>
-                <span className="text-[11px] font-medium uppercase tracking-wider text-[#64748B]">Privacy Status</span>
+                <span className="text-[11px] font-medium uppercase tracking-wider text-[#64748B]">
+                  {seeker ? 'Account' : 'Privacy Status'}
+                </span>
                 <strong className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-[#059669]">
-                  <span className="size-2 rounded-full bg-[#059669]" /> Protected
+                  <span className="size-2 rounded-full bg-[#059669]" />
+                  {seeker
+                    ? seeker.authProvider === 'google'
+                      ? 'Google Verified'
+                      : 'Phone Verified'
+                    : 'Protected'}
                 </strong>
-                <span className="text-xs text-[#64748B]">No OTP or phone required</span>
+                <span className="block truncate text-xs text-[#64748B]">
+                  {seeker
+                    ? seeker.maskedPhone || seeker.maskedEmail || 'Verified client session'
+                    : 'Phone & Google sign-in available'}
+                </span>
               </div>
             </section>
 
@@ -534,10 +853,17 @@ export default function SeekerHome() {
                     <div className="mt-6 flex flex-wrap items-center gap-2.5">
                       <button
                         type="button"
-                        onClick={talkNow}
+                        onClick={() => void talkNow()}
                         className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#0F5257] px-5 text-sm font-medium text-white hover:bg-[#0B3F43]"
                       >
-                        <MessageCircle className="size-4" /> Talk now · Free
+                        <MessageCircle className="size-4" /> Talk Anonymously · Free
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setView('book')}
+                        className="inline-flex h-11 items-center gap-2 rounded-lg border border-[#0F5257] bg-[#F0FDFA] px-4 text-sm font-semibold text-[#0F5257] hover:bg-[#CCFBF1]"
+                      >
+                        <Calendar className="size-4" /> Book Psychologist
                       </button>
                       <button
                         type="button"
@@ -565,6 +891,23 @@ export default function SeekerHome() {
                         <Headphones className="size-3.5" /> Text / Audio ready
                       </span>
                     </div>
+
+                    {!seeker && (
+                      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5">
+                        <span className="text-xs text-[#475569]">
+                          Sign in with Phone Number or one-click Google to book sessions &amp; sync history:
+                        </span>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Link
+                            href="/login?role=user"
+                            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#0F5257] bg-white px-3 text-xs font-semibold text-[#0F5257] hover:bg-[#F0FDFA] no-underline"
+                          >
+                            <Phone className="size-3.5" /> Phone Login
+                          </Link>
+                          <GoogleSignInButton compact label="Continue with Google" nextPath="/seeker" />
+                        </div>
+                      </div>
+                    )}
 
                     {err && (
                       <div className="mt-4 flex items-center gap-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
@@ -604,6 +947,59 @@ export default function SeekerHome() {
                   </article>
                 </div>
 
+                {/* Paid "Talk Anonymously" Extended / Priority Passes wired to Payment Gateway */}
+                {talkPlans.length > 0 && (
+                  <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 sm:p-6 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="font-pro-mono text-[11px] font-semibold uppercase tracking-wider text-[#0F5257]">
+                          Talk Anonymously · Extended &amp; Priority
+                        </p>
+                        <h2 className="mt-0.5 text-base font-semibold text-[#0A2540]">
+                          Need more than 10 minutes anonymously?
+                        </h2>
+                        <p className="mt-0.5 text-xs text-[#475569]">
+                          Unlock an immediate 30 or 45 minute private anonymous chat via secure checkout — zero real name required.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {talkPlans.map((plan) => (
+                        <div
+                          key={plan.id}
+                          className="flex flex-col justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4"
+                        >
+                          <div>
+                            <div className="flex items-center justify-between gap-2">
+                              <strong className="text-sm font-semibold text-[#0A2540]">{plan.label}</strong>
+                              {plan.badge && (
+                                <span className="rounded-full bg-[#ECFDF5] border border-[#A7F3D0] px-2 py-0.5 text-[10px] font-semibold text-[#047857]">
+                                  {plan.badge}
+                                </span>
+                              )}
+                            </div>
+                            <p className="mt-1 text-xs text-[#475569] leading-relaxed">{plan.description}</p>
+                          </div>
+                          <div className="mt-4 flex items-center justify-between border-t border-[#E2E8F0] pt-3">
+                            <strong className="font-pro-mono text-base font-bold text-[#0F5257]">
+                              ₹{plan.amountInr.toLocaleString('en-IN')}
+                            </strong>
+                            <button
+                              type="button"
+                              disabled={creatingTalkOrder === plan.id}
+                              onClick={() => void startPaidTalkAnonymously(plan)}
+                              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0F5257] px-3.5 text-xs font-semibold text-white hover:bg-[#0B3F43] disabled:opacity-60"
+                            >
+                              {creatingTalkOrder === plan.id ? 'Opening checkout…' : 'Pay & Talk Anonymously'}{' '}
+                              <ArrowRight className="size-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
                 <section>
                   <div className="mb-3 flex items-center justify-between">
                     <h2 className="text-sm font-semibold text-[#0A2540]">Gentle Grounding Resources</h2>
@@ -632,42 +1028,198 @@ export default function SeekerHome() {
               </>
             )}
 
+            {view === 'book' && (
+              <BookingFlow
+                seeker={seeker}
+                onBookingConfirmed={(confirmed) => {
+                  setBookings((prev) => [confirmed, ...prev.filter((b) => b.id !== confirmed.id)])
+                }}
+              />
+            )}
+
             {view === 'sessions' && (
-              <section className="mx-auto max-w-2xl rounded-xl border border-[#E2E8F0] bg-white p-6">
-                <h1 className="text-xl font-semibold text-[#0A2540]">Recent Support Sessions</h1>
-                <p className="mt-1 text-sm text-[#475569]">Anonymous summaries stored only on this browser.</p>
-                {pastSessions.length === 0 ? (
-                  <div className="mt-4 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-6 text-center space-y-3">
-                    <p className="text-sm text-[#475569]">No completed sessions on this browser yet.</p>
+              <div className="mx-auto max-w-3xl space-y-6">
+                {/* Booked Consultations */}
+                <section className="rounded-xl border border-[#E2E8F0] bg-white p-6 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h1 className="text-xl font-semibold text-[#0A2540]">Booked Psychologist Sessions</h1>
+                      <p className="mt-0.5 text-xs text-[#475569]">
+                        Online consultations include a direct link to the internal psycBridge video call room.
+                      </p>
+                    </div>
                     <button
                       type="button"
-                      onClick={() => setView('home')}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0F5257] px-4 text-xs font-medium text-white hover:bg-[#0B3F43]"
+                      onClick={() => setView('book')}
+                      className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0F5257] px-3.5 text-xs font-semibold text-white hover:bg-[#0B3F43]"
                     >
-                      <MessageCircle className="size-3.5" /> Start Talk Now
+                      <Calendar className="size-3.5" /> Book New Session
                     </button>
                   </div>
-                ) : (
-                  <div className="mt-4 divide-y divide-[#E2E8F0] rounded-lg border border-[#E2E8F0]">
-                    {pastSessions.map((ps) => (
-                      <div key={ps.id} className="flex items-center justify-between p-4">
-                        <div className="flex items-center gap-3">
-                          <HeartHandshake className="size-5 text-[#0F5257]" />
-                          <div>
-                            <strong className="block text-sm font-semibold text-[#0A2540]">
-                              Talk with Supervised Listener ({ps.alias})
-                            </strong>
-                            <span className="text-xs text-[#64748B]">
-                              {ps.endedAt} · {ps.lang === 'hi' ? 'Hindi' : 'English'}
+
+                  {!seeker ? (
+                    <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-5 text-center space-y-2.5">
+                      <p className="text-xs text-[#475569]">
+                        Sign in with Phone Number or Google to view and manage your booked psychologist consultations.
+                      </p>
+                      <div className="flex justify-center gap-2">
+                        <Link
+                          href="/login?role=user"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0F5257] px-3.5 text-xs font-semibold text-white no-underline"
+                        >
+                          <Phone className="size-3.5" /> Phone Login
+                        </Link>
+                        <GoogleSignInButton compact label="Continue with Google" nextPath="/seeker" />
+                      </div>
+                    </div>
+                  ) : bookings.length === 0 ? (
+                    <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-5 text-center text-xs text-[#475569]">
+                      No booked psychologist sessions yet. Choose Online, Offline, or At Home (Premium) to schedule one.
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {bookings.map((b) => (
+                        <div key={b.id} className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-3">
+                          <div className="flex flex-wrap items-start justify-between gap-2">
+                            <div>
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <strong className="text-sm font-semibold text-[#0A2540]">{b.practitionerName}</strong>
+                                {b.practitionerTier === 'psychologist_gold' ? (
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF3C7] border border-[#FCD34D] px-2 py-0.5 text-[10px] font-bold text-[#92400E]">
+                                    <Crown className="size-3" /> Gold / Premium
+                                  </span>
+                                ) : (
+                                  <span className="rounded-full bg-white border border-[#CBD5E1] px-2 py-0.5 text-[10px] font-semibold text-[#334155]">
+                                    Psychologist
+                                  </span>
+                                )}
+                                <span
+                                  className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                                    b.serviceMode === 'at_home'
+                                      ? 'bg-[#FEF3C7] text-[#92400E]'
+                                      : 'bg-[#F0FDFA] text-[#0F5257]'
+                                  }`}
+                                >
+                                  {b.serviceMode === 'at_home'
+                                    ? 'At Home (Premium)'
+                                    : b.serviceMode === 'online'
+                                      ? 'Online Video'
+                                      : 'Offline Clinic'}
+                                </span>
+                              </div>
+                              <p className="mt-1 text-xs text-[#475569]">
+                                {new Date(b.scheduledStartAt).toLocaleString('en-IN', {
+                                  dateStyle: 'medium',
+                                  timeStyle: 'short',
+                                })}{' '}
+                                · Total: <strong className="font-pro-mono text-[#0A2540]">₹{b.totalFeeInr.toLocaleString('en-IN')}</strong>
+                                {b.servicePremiumInr > 0 && (
+                                  <span className="text-[#B45309]"> (incl. ₹{b.servicePremiumInr} At Home fee)</span>
+                                )}
+                              </p>
+                              {b.serviceMode === 'at_home' && b.homeCity && (
+                                <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-[#64748B]">
+                                  <Home className="size-3" /> {b.maskedHomeAddress || 'Home address encrypted'} · {b.homeCity}{' '}
+                                  {b.homePincode}
+                                </p>
+                              )}
+                            </div>
+
+                            <span
+                              className={`rounded-md px-2 py-0.5 font-pro-mono text-[10px] font-semibold uppercase ${
+                                b.status === 'confirmed'
+                                  ? 'bg-[#ECFDF5] text-[#047857]'
+                                  : b.status === 'pending_payment'
+                                    ? 'bg-[#FFFBEB] text-[#B45309]'
+                                    : 'bg-[#F1F5F9] text-[#475569]'
+                              }`}
+                            >
+                              {b.status.replace(/_/g, ' ')}
                             </span>
                           </div>
+
+                          {/* Online Internal Video Call Action */}
+                          {b.serviceMode === 'online' && b.status === 'confirmed' && b.videoCallPath && (
+                            <div className="flex flex-wrap items-center gap-2 border-t border-[#E2E8F0] pt-2.5">
+                              <Link
+                                href={b.videoCallPath}
+                                className="inline-flex h-8.5 items-center gap-1.5 rounded-lg bg-[#0F5257] px-3 text-xs font-semibold text-white hover:bg-[#0B3F43] no-underline"
+                              >
+                                <Video className="size-3.5" /> Join Video Call <ExternalLink className="size-3" />
+                              </Link>
+                              <button
+                                type="button"
+                                onClick={() => void handleCopyBookingVideoLink(b)}
+                                className="inline-flex h-8.5 items-center gap-1 rounded-lg border border-[#CBD5E1] bg-white px-2.5 text-xs font-medium text-[#0A2540] hover:bg-[#F1F5F9]"
+                              >
+                                {copiedBookingId === b.id ? (
+                                  <Check className="size-3.5 text-[#059669]" />
+                                ) : (
+                                  <Copy className="size-3.5" />
+                                )}
+                                {copiedBookingId === b.id ? 'Link Copied' : 'Copy Call Link'}
+                              </button>
+                            </div>
+                          )}
+
+                          {b.status === 'pending_payment' && (
+                            <div className="border-t border-[#E2E8F0] pt-2.5">
+                              <button
+                                type="button"
+                                onClick={() => void resumeBookingPayment(b)}
+                                className="inline-flex h-8.5 items-center gap-1.5 rounded-lg bg-[#0F5257] px-3 text-xs font-semibold text-white hover:bg-[#0B3F43]"
+                              >
+                                Complete Payment (₹{b.totalFeeInr.toLocaleString('en-IN')}) <ArrowRight className="size-3.5" />
+                              </button>
+                            </div>
+                          )}
                         </div>
-                        <Check className="size-4 text-[#059669]" />
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </section>
+                      ))}
+                    </div>
+                  )}
+                </section>
+
+                {/* Recent Talk Anonymously Sessions */}
+                <section className="rounded-xl border border-[#E2E8F0] bg-white p-6">
+                  <h2 className="text-lg font-semibold text-[#0A2540]">Recent Talk Anonymously Sessions</h2>
+                  <p className="mt-1 text-sm text-[#475569]">
+                    {seeker
+                      ? 'Synced to your client account (chat text still auto-purges after 48h).'
+                      : 'Anonymous summaries stored only on this browser.'}
+                  </p>
+                  {mergedSessions.length === 0 ? (
+                    <div className="mt-4 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-6 text-center space-y-3">
+                      <p className="text-sm text-[#475569]">No completed anonymous sessions yet.</p>
+                      <button
+                        type="button"
+                        onClick={() => setView('home')}
+                        className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0F5257] px-4 text-xs font-medium text-white hover:bg-[#0B3F43]"
+                      >
+                        <MessageCircle className="size-3.5" /> Start Talk Anonymously
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="mt-4 divide-y divide-[#E2E8F0] rounded-lg border border-[#E2E8F0]">
+                      {mergedSessions.map((ps) => (
+                        <div key={ps.id} className="flex items-center justify-between p-4">
+                          <div className="flex items-center gap-3">
+                            <HeartHandshake className="size-5 text-[#0F5257]" />
+                            <div>
+                              <strong className="block text-sm font-semibold text-[#0A2540]">
+                                Talk with Supervised Listener ({ps.alias})
+                              </strong>
+                              <span className="text-xs text-[#64748B]">
+                                {ps.endedAt} · {ps.lang === 'hi' ? 'Hindi' : 'English'}
+                              </span>
+                            </div>
+                          </div>
+                          <Check className="size-4 text-[#059669]" />
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              </div>
             )}
 
             {view === 'resources' && (
@@ -692,6 +1244,55 @@ export default function SeekerHome() {
           </div>
         )}
       </main>
+
+      {/* Unified Payment Checkout Modal for Talk Anonymously Passes */}
+      <PaymentCheckoutModal
+        open={talkPayModalOpen}
+        title={talkPayPlan?.label || 'Talk Anonymously Pass'}
+        subtitle="Zero-PII private anonymous session · Auto-purged in 48 hours"
+        order={talkPayOrder}
+        deviceUuid={getDeviceUuid()}
+        lineItems={
+          talkPayPlan
+            ? [{ label: talkPayPlan.label, amountInr: talkPayPlan.amountInr }]
+            : []
+        }
+        onClose={() => setTalkPayModalOpen(false)}
+        onVerified={handleTalkPaymentVerified}
+      />
+
+      {/* Unified Payment Checkout Modal for Pending Session Booking Retry */}
+      <PaymentCheckoutModal
+        open={Boolean(repayOrder && repayBooking)}
+        title={`Pay for ${repayBooking?.serviceModeLabel || 'Consultation'} Session`}
+        subtitle={
+          repayBooking
+            ? `${repayBooking.practitionerName} (${repayBooking.practitionerTierLabel})`
+            : ''
+        }
+        order={repayOrder}
+        lineItems={
+          repayBooking
+            ? [
+                { label: `${repayBooking.practitionerTierLabel} Session`, amountInr: repayBooking.baseFeeInr },
+                ...(repayBooking.servicePremiumInr > 0
+                  ? [
+                      {
+                        label: 'At Home Premium Service Surcharge',
+                        amountInr: repayBooking.servicePremiumInr,
+                        highlight: true,
+                      },
+                    ]
+                  : []),
+              ]
+            : []
+        }
+        onClose={() => {
+          setRepayOrder(null)
+          setRepayBooking(null)
+        }}
+        onVerified={handleRepayVerified}
+      />
 
       <footer className="border-t border-[#E2E8F0] bg-white py-4">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 sm:px-6 text-xs text-[#64748B]">

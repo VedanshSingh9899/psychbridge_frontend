@@ -14,6 +14,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock3,
+  Crown,
   Download,
   ExternalLink,
   FileCheck2,
@@ -456,6 +457,13 @@ export default function AdminDashboard() {
   if (!admin) {
     return (
       <div className="min-h-screen bg-[#F6F8FA] text-[#0A2540] flex flex-col justify-center px-4">
+        <div className="mx-auto mb-5 flex items-center justify-center gap-2.5 text-[#0A2540]">
+          <img src="/psycbridge-logo.png" alt="psycBridge" width={32} height={32} className="size-8 shrink-0 rounded-lg object-cover" />
+          <span>
+            <strong className="block text-sm font-semibold leading-tight">psycBridge</strong>
+            <span className="block text-[11px] text-[#64748B]">Admin Console</span>
+          </span>
+        </div>
         <div className="mx-auto w-full max-w-md rounded-xl border border-[#E2E8F0] bg-white p-6 sm:p-8 shadow-[0_1px_3px_rgba(10,37,64,0.06)]">
           <div className="flex items-center gap-2.5 text-[#0F5257]">
             <ShieldCheck className="size-5" />
@@ -568,9 +576,7 @@ export default function AdminDashboard() {
         <div className="mx-auto flex h-15 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <Link href="/?portal=1" className="flex items-center gap-2.5 text-[#0A2540] no-underline">
-              <span className="grid size-8 place-items-center rounded-lg bg-[#0F5257] text-xs font-bold text-white">
-                PB
-              </span>
+              <img src="/psycbridge-logo.png" alt="psycBridge" width={32} height={32} className="size-8 shrink-0 rounded-lg object-cover" />
               <span>
                 <strong className="block text-sm font-semibold leading-tight">psycBridge</strong>
                 <span className="block text-[11px] text-[#64748B]">Admin &amp; Verification Console</span>
@@ -998,6 +1004,67 @@ export default function AdminDashboard() {
                           <strong className="text-[#0A2540]">
                             {detail.profile.city}, {detail.profile.state}
                           </strong>
+                        </div>
+                        <div className="col-span-2">
+                          <span className="text-[#64748B]">Tier &amp; Service Modes:</span>{' '}
+                          <strong className="text-[#0A2540]">
+                            {detail.profile.tierLabel || 'Psychologist'}
+                          </strong>
+                          {' · '}
+                          <span className="text-[#475569]">
+                            {(detail.profile.serviceModes || ['online']).join(', ')}
+                          </span>
+                          <div className="mt-2 flex flex-wrap gap-1.5">
+                            <button
+                              type="button"
+                              disabled={actionBusy || detail.profile.practitionerTier === 'psychologist'}
+                              onClick={async () => {
+                                setActionBusy(true);
+                                setActionNotice(null);
+                                try {
+                                  await adminApi.updatePractitionerTier(detail.accountId, {
+                                    practitionerTier: 'psychologist',
+                                    enableAtHome: false,
+                                  });
+                                  setActionNotice({ kind: 'ok', text: 'Tier updated to Psychologist (Standard).' });
+                                  await Promise.all([loadDetail(detail.accountId, true), loadRegistrations()]);
+                                } catch (e) {
+                                  setActionNotice({ kind: 'err', text: (e as Error).message });
+                                } finally {
+                                  setActionBusy(false);
+                                }
+                              }}
+                              className="inline-flex h-7 items-center rounded border border-[#CBD5E1] bg-white px-2.5 text-[11px] font-medium text-[#334155] hover:bg-[#F8FAFC] disabled:opacity-45"
+                            >
+                              Set Psychologist
+                            </button>
+                            <button
+                              type="button"
+                              disabled={actionBusy || detail.profile.practitionerTier === 'psychologist_gold'}
+                              onClick={async () => {
+                                setActionBusy(true);
+                                setActionNotice(null);
+                                try {
+                                  await adminApi.updatePractitionerTier(detail.accountId, {
+                                    practitionerTier: 'psychologist_gold',
+                                    enableAtHome: true,
+                                  });
+                                  setActionNotice({
+                                    kind: 'ok',
+                                    text: 'Promoted to Psychologist Gold / Premium (Online, Offline & At Home eligible).',
+                                  });
+                                  await Promise.all([loadDetail(detail.accountId, true), loadRegistrations()]);
+                                } catch (e) {
+                                  setActionNotice({ kind: 'err', text: (e as Error).message });
+                                } finally {
+                                  setActionBusy(false);
+                                }
+                              }}
+                              className="inline-flex h-7 items-center gap-1 rounded border border-[#FCD34D] bg-[#FEF3C7] px-2.5 text-[11px] font-semibold text-[#92400E] hover:bg-[#FDE68A] disabled:opacity-45"
+                            >
+                              <Crown className="size-3" /> Promote to Gold / Premium
+                            </button>
+                          </div>
                         </div>
                         {detail.credentials && (
                           <>

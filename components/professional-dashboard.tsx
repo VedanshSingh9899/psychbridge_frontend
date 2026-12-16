@@ -12,7 +12,10 @@ import {
   CheckCircle2,
   ClipboardList,
   Clock3,
+  Crown,
+  ExternalLink,
   FileText,
+  Home,
   Loader2,
   Lock,
   LogOut,
@@ -24,6 +27,7 @@ import {
   Wallet,
   XCircle,
 } from 'lucide-react'
+import { bookingApi, type PractitionerBookingItem } from '@/lib/booking-api'
 import {
   professionalRegistrationApi,
   type PractitionerMeResponse,
@@ -69,6 +73,7 @@ export default function ProfessionalDashboard() {
   )
   const [statusMsg, setStatusMsg] = useState<{ kind: 'info' | 'ok' | 'err'; text: string } | null>(null)
   const [reuploadingKind, setReuploadingKind] = useState<string | null>(null)
+  const [liveBookings, setLiveBookings] = useState<PractitionerBookingItem[]>([])
 
   const loadProfile = useCallback(async () => {
     setLoading(true)
@@ -81,6 +86,10 @@ export default function ProfessionalDashboard() {
       }
       setMe(data)
       setAvailability(normalizeAvail(data.availabilityMode))
+      bookingApi
+        .getPractitionerBookings()
+        .then((res) => setLiveBookings(res.items || []))
+        .catch(() => {})
     } catch {
       setMe(null)
       setRedirecting(true)
@@ -203,9 +212,7 @@ export default function ProfessionalDashboard() {
       <header className="sticky top-0 z-20 border-b border-[#E2E8F0] bg-white px-4 sm:px-6">
         <div className="mx-auto flex h-15 max-w-6xl items-center justify-between gap-4">
           <Link href="/?portal=1" className="flex items-center gap-2.5 text-[#0A2540] no-underline">
-            <span className="grid size-8 place-items-center rounded-lg bg-[#0F5257] text-xs font-bold text-white">
-              PB
-            </span>
+            <img src="/psycbridge-logo.png" alt="psycBridge" width={32} height={32} className="size-8 shrink-0 rounded-lg object-cover" />
             <span>
               <strong className="block text-sm font-semibold leading-tight">psycBridge</strong>
               <span className="block text-[11px] text-[#64748B]">Clinician Workspace</span>
@@ -370,6 +377,15 @@ export default function ProfessionalDashboard() {
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-xl font-semibold text-[#0A2540]">{me.profile.fullLegalName}</h1>
+              {me.profile.practitionerTier === 'psychologist_gold' ? (
+                <span className="inline-flex items-center gap-1 rounded-full border border-[#FCD34D] bg-[#FEF3C7] px-2.5 py-0.5 text-[11px] font-bold text-[#92400E]">
+                  <Crown className="size-3" /> Psychologist Gold / Premium
+                </span>
+              ) : (
+                <span className="inline-flex items-center rounded-full border border-[#CBD5E1] bg-[#F1F5F9] px-2.5 py-0.5 text-[11px] font-semibold text-[#334155]">
+                  Psychologist
+                </span>
+              )}
               {me.temporaryLoginId && (
                 <span className="font-pro-mono rounded bg-[#F0FDFA] border border-[#99F6E4] px-2 py-0.5 text-xs font-medium text-[#0F5257]">
                   {me.temporaryLoginId}
@@ -458,30 +474,73 @@ export default function ProfessionalDashboard() {
               </div>
 
               <div className="divide-y divide-[#E2E8F0]">
-                {SAMPLE_SLOTS.map((a) => (
-                  <div key={a.time} className="flex items-center justify-between px-5 py-3.5">
-                    <div className="flex items-center gap-3">
-                      <span className="font-pro-mono rounded border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-xs font-semibold text-[#0A2540]">
-                        {a.time}
-                      </span>
-                      <div>
-                        <strong className="block text-sm font-medium text-[#0A2540]">{a.name}</strong>
-                        <span className="text-xs text-[#64748B]">{a.detail}</span>
+                {liveBookings.length > 0 ? (
+                  liveBookings.map((bk) => (
+                    <div key={bk.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
+                      <div className="flex items-start gap-3">
+                        <span className="font-pro-mono rounded border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-xs font-semibold text-[#0A2540]">
+                          {new Date(bk.scheduledStartAt).toLocaleString('en-IN', {
+                            day: 'numeric',
+                            month: 'short',
+                            hour: 'numeric',
+                            minute: '2-digit',
+                          })}
+                        </span>
+                        <div>
+                          <strong className="block text-sm font-medium text-[#0A2540]">
+                            {bk.seekerAlias} · {bk.serviceModeLabel}
+                            {bk.isPremiumService ? ' (Premium)' : ''}
+                          </strong>
+                          <span className="text-xs text-[#64748B]">
+                            Status: {bk.status} · Fee: ₹{bk.totalFeeInr.toLocaleString('en-IN')}
+                          </span>
+                          {bk.serviceMode === 'at_home' && bk.homeVisitAddress && (
+                            <span className="mt-0.5 flex items-center gap-1 text-[11px] text-[#B45309]">
+                              <Home className="size-3" /> {bk.homeVisitAddress}, {bk.homeCity} {bk.homePincode}
+                            </span>
+                          )}
+                        </div>
                       </div>
+                      {bk.serviceMode === 'online' && bk.status === 'confirmed' && bk.videoCallPath ? (
+                        <Link
+                          href={bk.videoCallPath}
+                          className="inline-flex h-8.5 items-center gap-1.5 rounded-lg bg-[#0F5257] px-3 text-xs font-medium text-white hover:bg-[#0B3F43] no-underline"
+                        >
+                          <Video className="size-3.5" /> Join Video Call <ExternalLink className="size-3" />
+                        </Link>
+                      ) : (
+                        <span className="font-pro-mono rounded bg-[#F1F5F9] px-2.5 py-1 text-[11px] font-semibold uppercase text-[#475569]">
+                          {bk.status.replace(/_/g, ' ')}
+                        </span>
+                      )}
                     </div>
-                    <button
-                      type="button"
-                      disabled={provisional}
-                      onClick={() =>
-                        setStatusMsg({ kind: 'ok', text: `Encrypted consultation room ready for ${a.time}.` })
-                      }
-                      className="inline-flex h-8.5 items-center gap-1.5 rounded-lg bg-[#0F5257] px-3 text-xs font-medium text-white hover:bg-[#0B3F43] disabled:bg-[#E2E8F0] disabled:text-[#64748B]"
-                    >
-                      <Video className="size-3.5" />
-                      {provisional ? 'Locked' : 'Open Room'}
-                    </button>
-                  </div>
-                ))}
+                  ))
+                ) : (
+                  SAMPLE_SLOTS.map((a) => (
+                    <div key={a.time} className="flex items-center justify-between px-5 py-3.5">
+                      <div className="flex items-center gap-3">
+                        <span className="font-pro-mono rounded border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-xs font-semibold text-[#0A2540]">
+                          {a.time}
+                        </span>
+                        <div>
+                          <strong className="block text-sm font-medium text-[#0A2540]">{a.name}</strong>
+                          <span className="text-xs text-[#64748B]">{a.detail}</span>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={provisional}
+                        onClick={() =>
+                          setStatusMsg({ kind: 'ok', text: `Encrypted consultation room ready for ${a.time}.` })
+                        }
+                        className="inline-flex h-8.5 items-center gap-1.5 rounded-lg bg-[#0F5257] px-3 text-xs font-medium text-white hover:bg-[#0B3F43] disabled:bg-[#E2E8F0] disabled:text-[#64748B]"
+                      >
+                        <Video className="size-3.5" />
+                        {provisional ? 'Locked' : 'Open Room'}
+                      </button>
+                    </div>
+                  ))
+                )}
 
                 <div className="flex items-center justify-between bg-[#F8FAFC] px-5 py-3.5">
                   <div className="flex items-center gap-3">

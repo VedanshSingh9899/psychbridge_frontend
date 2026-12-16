@@ -127,9 +127,7 @@ export default function ProfessionalLoginPage() {
     <div className={`${proSans.className} min-h-screen bg-[#F6F8FA] text-[#0A2540] flex flex-col justify-center px-4 py-10`}>
       <div className="mx-auto w-full max-w-md">
         <Link href="/?portal=1" className="mb-7 flex items-center gap-2.5 text-[#0A2540] no-underline">
-          <span className="grid size-8 place-items-center rounded-lg bg-[#0F5257] text-xs font-bold text-white">
-            PB
-          </span>
+          <img src="/psycbridge-logo.png" alt="psycBridge" width={32} height={32} className="size-8 shrink-0 rounded-lg object-cover" />
           <span>
             <strong className="block text-sm font-semibold leading-tight">psycBridge</strong>
             <span className="block text-[11px] text-[#64748B]">Practitioner Portal</span>
