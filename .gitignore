@@ -13,5 +13,14 @@ __v0_jsx-dev-runtime.ts
 # Common ignores
 node_modules
 .next/
-.DS_StoreAGENTS.md
+.DS_Store
 tsconfig.tsbuildinfo
+
+# AI agent rules & local agent metadata
+.agents/
+AGENTS.md
+.claude/
+CLAUDE.md
+.cursor/
+.gemini/
+.windsurf/

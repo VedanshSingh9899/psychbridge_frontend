@@ -182,7 +182,7 @@ export function ListenerDesk() {
   useEffect(() => {
     const sess = getListenerSession()
     if (!sess) {
-      router.replace('/login?role=listener&next=/listener/dashboard&reason=session_required')
+      router.replace('/listener/login?reason=session_required')
       return
     }
     setListener(sess)
@@ -251,7 +251,7 @@ export function ListenerDesk() {
       await api.availability(listener.listenerId, 'paused').catch(() => {})
     }
     clearListenerSession()
-    router.replace('/login?role=listener')
+    router.replace('/listener/login')
   }
 
   useEffect(() => {
@@ -437,17 +437,6 @@ export function ListenerDesk() {
               </p>
               <p className="mt-1 text-[11px] text-[#047857]">Escalate high-risk cases immediately.</p>
             </div>
-            <div className="flex flex-col gap-1.5 text-xs">
-              <Link href="/?portal=1" className="text-[#475569] hover:text-[#0A2540] no-underline">
-                Portal Home →
-              </Link>
-              <Link href="/seeker" className="text-[#475569] hover:text-[#0A2540] no-underline">
-                Open Seeker Talk Now →
-              </Link>
-              <Link href="/admin" className="text-[#475569] hover:text-[#0A2540] no-underline">
-                Admin Console →
-              </Link>
-            </div>
           </div>
         )}
       </aside>
@@ -465,9 +454,6 @@ export function ListenerDesk() {
             </div>
 
             <div className="flex items-center gap-2 sm:gap-3">
-              <Link href="/?portal=1" className="hidden sm:inline-flex h-8.5 items-center rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs font-medium text-[#0A2540] hover:bg-[#F8FAFC] no-underline">
-                Portal Home
-              </Link>
               <button
                 type="button"
                 onClick={() => void handleSignOut()}
@@ -538,14 +524,6 @@ export function ListenerDesk() {
                   </p>
                 </div>
                 <div className="flex gap-2">
-                  <Link href="/seeker" className="no-underline">
-                    <button
-                      type="button"
-                      className="h-9 rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs font-medium text-[#0A2540] hover:bg-[#F8FAFC]"
-                    >
-                      Seeker View
-                    </button>
-                  </Link>
                   <button
                     type="button"
                     onClick={() => announce('Supervisor escalation is available 24/7 during shifts.')}

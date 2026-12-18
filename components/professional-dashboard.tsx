@@ -211,7 +211,7 @@ export default function ProfessionalDashboard() {
       {/* Top Header */}
       <header className="sticky top-0 z-20 border-b border-[#E2E8F0] bg-white px-4 sm:px-6">
         <div className="mx-auto flex h-15 max-w-6xl items-center justify-between gap-4">
-          <Link href="/?portal=1" className="flex items-center gap-2.5 text-[#0A2540] no-underline">
+          <Link href="/professional/dashboard" className="flex items-center gap-2.5 text-[#0A2540] no-underline">
             <img src="/psycbridge-logo.png" alt="psycBridge" width={32} height={32} className="size-8 shrink-0 rounded-lg object-cover" />
             <span>
               <strong className="block text-sm font-semibold leading-tight">psycBridge</strong>

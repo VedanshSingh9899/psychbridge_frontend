@@ -5,6 +5,7 @@
 import { API_BASE } from '@/lib/api'
 
 const SEEKER_BASE = `${API_BASE.replace(/\/+$/, '')}/seekers`
+const OAUTH_BASE = `${API_BASE.replace(/\/+$/, '')}/oauth`
 
 let memoryCsrfToken: string | null = null
 
@@ -44,7 +45,7 @@ export const SEEKER_OAUTH_ERROR_MESSAGES: Record<string, string> = {
   role_not_allowed:
     'Google one-click sign-in is only available for regular user accounts. Practitioners must sign in via OTP and Admins must sign in with email & password.',
   google_not_configured:
-    'Google sign-in is not configured on the server yet. Ask an administrator to set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.',
+    'Google sign-in is temporarily unavailable on the server. Please try again later or sign in with your mobile number.',
   access_denied: 'Google sign-in was cancelled before completion.',
   invalid_state: 'Your sign-in verification expired. Please click "Continue with Google" again.',
   account_inactive: 'This user account is suspended or deactivated. Please contact support.',
@@ -187,19 +188,29 @@ export interface SeekerPhoneOtpVerifyResponse {
 
 export const seekerApi = {
   async getGoogleStatus(): Promise<SeekerGoogleStatus> {
-    return seekerFetch<SeekerGoogleStatus>('/auth/google/status')
+    const res = await fetch(`${OAUTH_BASE}/google/status`, { credentials: 'include' })
+    const payload = await res.json().catch(() => ({}))
+    if (!res.ok || payload?.success === false) {
+      const errObj = payload?.error || {}
+      throw new SeekerApiError(
+        errObj.message || `Request failed (${res.status})`,
+        res.status,
+        errObj.code || 'REQUEST_FAILED',
+      )
+    }
+    return payload.data as SeekerGoogleStatus
   },
 
   /**
-   * Builds the one-click browser navigation URL that starts Google OAuth
-   * strictly for regular user (`seeker`) accounts.
+   * Builds the one-click browser navigation URL handled 100% server-side by
+   * `/api/v1/oauth/google/start` (strictly regular user / seeker accounts).
    */
   getGoogleStartUrl(opts: { next?: string; deviceUuid?: string } = {}): string {
     const params = new URLSearchParams()
     if (opts.next) params.set('next', opts.next)
     if (opts.deviceUuid) params.set('device_uuid', opts.deviceUuid)
     const qs = params.toString()
-    return `${SEEKER_BASE}/auth/google${qs ? `?${qs}` : ''}`
+    return `${OAUTH_BASE}/google/start${qs ? `?${qs}` : ''}`
   },
 
   async sendPhoneOtp(params: { phone: string; displayAlias?: string }): Promise<SeekerPhoneOtpSendResponse> {

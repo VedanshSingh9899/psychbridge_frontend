@@ -455,7 +455,7 @@ export default function SeekerHome() {
     <div className="min-h-screen bg-[#F6F8FA] text-[#0A2540] flex flex-col">
       <header className="sticky top-0 z-20 border-b border-[#E2E8F0] bg-white">
         <div className="mx-auto flex h-15 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link href="/?portal=1" className="flex items-center gap-2.5 text-[#0A2540] no-underline">
+          <Link href="/" className="flex items-center gap-2.5 text-[#0A2540] no-underline">
             <img src="/psycbridge-logo.png" alt="psycBridge" width={32} height={32} className="size-8 shrink-0 rounded-lg object-cover" />
             <span>
               <strong className="block text-sm font-semibold leading-tight">psycBridge</strong>
@@ -510,7 +510,7 @@ export default function SeekerHome() {
             ) : (
               <>
                 <Link
-                  href="/login?role=user"
+                  href="/login"
                   className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0F5257] px-3 text-xs font-medium text-white hover:bg-[#0B3F43] no-underline"
                 >
                   <Phone className="size-3.5" /> Phone Login
@@ -899,7 +899,7 @@ export default function SeekerHome() {
                         </span>
                         <div className="flex flex-wrap items-center gap-2">
                           <Link
-                            href="/login?role=user"
+                            href="/login"
                             className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#0F5257] bg-white px-3 text-xs font-semibold text-[#0F5257] hover:bg-[#F0FDFA] no-underline"
                           >
                             <Phone className="size-3.5" /> Phone Login
@@ -1064,7 +1064,7 @@ export default function SeekerHome() {
                       </p>
                       <div className="flex justify-center gap-2">
                         <Link
-                          href="/login?role=user"
+                          href="/login"
                           className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0F5257] px-3.5 text-xs font-semibold text-white no-underline"
                         >
                           <Phone className="size-3.5" /> Phone Login
@@ -1304,9 +1304,7 @@ export default function SeekerHome() {
               <ShieldCheck className="size-3.5 text-[#0F5257]" /> Crisis SOS: Tele-MANAS <strong className="font-pro-mono text-[#0A2540]">14416</strong>
             </span>
           </div>
-          <Link href="/login?role=listener" className="font-medium text-[#0F5257] hover:underline no-underline">
-            Listener Desk →
-          </Link>
+          <span className="text-[#64748B]">psycBridge</span>
         </div>
       </footer>
     </div>

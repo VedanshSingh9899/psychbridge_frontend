@@ -126,7 +126,7 @@ export default function ProfessionalLoginPage() {
   return (
     <div className={`${proSans.className} min-h-screen bg-[#F6F8FA] text-[#0A2540] flex flex-col justify-center px-4 py-10`}>
       <div className="mx-auto w-full max-w-md">
-        <Link href="/?portal=1" className="mb-7 flex items-center gap-2.5 text-[#0A2540] no-underline">
+        <Link href="/professional" className="mb-7 flex items-center gap-2.5 text-[#0A2540] no-underline">
           <img src="/psycbridge-logo.png" alt="psycBridge" width={32} height={32} className="size-8 shrink-0 rounded-lg object-cover" />
           <span>
             <strong className="block text-sm font-semibold leading-tight">psycBridge</strong>
@@ -258,14 +258,6 @@ export default function ProfessionalLoginPage() {
         </main>
 
         <div className="mt-5 flex flex-wrap items-center justify-center gap-4 text-xs text-[#64748B]">
-          <Link href="/login" className="hover:text-[#0A2540] no-underline text-[#64748B]">
-            All Sign-In Options
-          </Link>
-          <span>•</span>
-          <Link href="/admin" className="flex items-center gap-1.5 hover:text-[#0A2540] no-underline text-[#64748B]">
-            <ShieldCheck className="size-3.5" /> Admin console
-          </Link>
-          <span>•</span>
           <span className="flex items-center gap-1.5">
             <Mail className="size-3.5" /> support@psycbridge.in
           </span>

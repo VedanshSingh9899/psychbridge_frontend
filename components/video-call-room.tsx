@@ -166,7 +166,7 @@ export default function VideoCallRoom({ roomId }: VideoCallRoomProps) {
           <div className="flex flex-wrap justify-center gap-2.5 pt-2">
             {authNeeded && (
               <Link
-                href={`/login?role=user&next=${encodeURIComponent(`/video-call/${roomId}`)}`}
+                href={`/login?next=${encodeURIComponent(`/video-call/${roomId}`)}`}
                 className="inline-flex h-10 items-center rounded-lg bg-[#0F5257] px-4 text-xs font-semibold text-white hover:bg-[#0B3F43] no-underline"
               >
                 Sign in to join room

@@ -798,7 +798,7 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
               </div>
               <div className="flex flex-wrap items-center gap-2.5">
                 <Link
-                  href="/login?role=user&next=/seeker"
+                  href="/login?next=/seeker"
                   className="inline-flex h-9.5 items-center gap-1.5 rounded-lg bg-[#0F5257] px-4 text-xs font-semibold text-white hover:bg-[#0B3F43] no-underline"
                 >
                   <Phone className="size-3.5" /> Sign in with Phone Number

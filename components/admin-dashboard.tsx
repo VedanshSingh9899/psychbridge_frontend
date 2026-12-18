@@ -35,7 +35,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import {
   adminApi,
   AdminApiError,
@@ -76,13 +76,8 @@ function formatBytes(bytes: number) {
 
 export default function AdminDashboard() {
   const router = useRouter();
-  const pathname = usePathname();
   const [admin, setAdmin] = useState<AdminUser | null>(null);
   const [authChecking, setAuthChecking] = useState(true);
-  const [emailInput, setEmailInput] = useState('');
-  const [passwordInput, setPasswordInput] = useState('');
-  const [loginErr, setLoginErr] = useState('');
-  const [loginBusy, setLoginBusy] = useState(false);
 
   const [activeTab, setActiveTab] = useState<'registrations' | 'queue' | 'audit'>('registrations');
 
@@ -133,7 +128,7 @@ export default function AdminDashboard() {
   const [auditLoading, setAuditLoading] = useState(false);
   const [auditErr, setAuditErr] = useState('');
 
-  // Check existing HttpOnly admin session on mount and keep /admin <-> /admin/dashboard canonical
+  // Verify HttpOnly admin session on mount; unauthenticated visitors are routed to the single /admin/login page
   useEffect(() => {
     let cancelled = false;
     adminApi
@@ -141,16 +136,11 @@ export default function AdminDashboard() {
       .then((user) => {
         if (cancelled) return;
         setAdmin(user);
-        if (pathname === '/admin') {
-          router.replace('/admin/dashboard');
-        }
       })
       .catch(() => {
         if (cancelled) return;
         setAdmin(null);
-        if (pathname === '/admin/dashboard') {
-          router.replace('/admin');
-        }
+        router.replace('/admin/login');
       })
       .finally(() => {
         if (!cancelled) setAuthChecking(false);
@@ -158,7 +148,7 @@ export default function AdminDashboard() {
     return () => {
       cancelled = true;
     };
-  }, [pathname, router]);
+  }, [router]);
 
   const loadRegistrations = useCallback(async () => {
     if (!admin) return;
@@ -180,6 +170,7 @@ export default function AdminDashboard() {
       const err = e as AdminApiError;
       if (err.status === 401) {
         setAdmin(null);
+        router.replace('/admin/login');
       } else {
         setListErr(err.message);
       }
@@ -262,24 +253,6 @@ export default function AdminDashboard() {
     }
   }, [admin, activeTab, loadAuditLogs]);
 
-  async function handleLogin(e: React.FormEvent) {
-    e.preventDefault();
-    setLoginErr('');
-    setLoginBusy(true);
-    try {
-      const res = await adminApi.login(emailInput.trim(), passwordInput);
-      setAdmin(res.admin);
-      setPasswordInput('');
-      if (pathname !== '/admin/dashboard') {
-        router.replace('/admin/dashboard');
-      }
-    } catch (err) {
-      setLoginErr((err as Error).message);
-    } finally {
-      setLoginBusy(false);
-    }
-  }
-
   async function handleLogout() {
     try {
       await adminApi.logout();
@@ -289,9 +262,7 @@ export default function AdminDashboard() {
     setAdmin(null);
     setSelectedId(null);
     setDetail(null);
-    if (pathname !== '/admin') {
-      router.replace('/admin');
-    }
+    router.replace('/admin/login');
   }
 
   async function handleOpenDoc(doc: AdminDocumentItem, disposition: 'inline' | 'attachment') {
@@ -446,94 +417,12 @@ export default function AdminDashboard() {
     setPage(1);
   }
 
-  if (authChecking) {
+  if (authChecking || !admin) {
     return (
       <div className="min-h-screen bg-[#F6F8FA] text-[#0A2540] grid place-items-center px-4">
-        <p className="text-sm text-[#475569]">Checking admin session…</p>
-      </div>
-    );
-  }
-
-  if (!admin) {
-    return (
-      <div className="min-h-screen bg-[#F6F8FA] text-[#0A2540] flex flex-col justify-center px-4">
-        <div className="mx-auto mb-5 flex items-center justify-center gap-2.5 text-[#0A2540]">
-          <img src="/psycbridge-logo.png" alt="psycBridge" width={32} height={32} className="size-8 shrink-0 rounded-lg object-cover" />
-          <span>
-            <strong className="block text-sm font-semibold leading-tight">psycBridge</strong>
-            <span className="block text-[11px] text-[#64748B]">Admin Console</span>
-          </span>
-        </div>
-        <div className="mx-auto w-full max-w-md rounded-xl border border-[#E2E8F0] bg-white p-6 sm:p-8 shadow-[0_1px_3px_rgba(10,37,64,0.06)]">
-          <div className="flex items-center gap-2.5 text-[#0F5257]">
-            <ShieldCheck className="size-5" />
-            <span className="font-pro-mono text-xs font-medium uppercase tracking-wider">Admin Verification Portal</span>
-          </div>
-          <h1 className="mt-2 text-xl font-semibold text-[#0A2540]">Sign in to Admin Console</h1>
-          <p className="mt-1 text-sm text-[#475569]">
-            Authorized <span className="font-pro-mono text-xs">clinical_reviewer</span> and{' '}
-            <span className="font-pro-mono text-xs">super_admin</span> access only. All document views and approval
-            decisions are audit-logged.
-          </p>
-
-          {loginErr && (
-            <div className="mt-4 flex items-center gap-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
-              <AlertCircle className="size-4 shrink-0" />
-              <span>{loginErr}</span>
-            </div>
-          )}
-
-          <form className="mt-5 space-y-3.5" onSubmit={handleLogin}>
-            <div>
-              <label htmlFor="admin-email" className="block text-xs font-medium text-[#334155] mb-1">
-                Admin email
-              </label>
-              <input
-                id="admin-email"
-                type="email"
-                required
-                autoComplete="username"
-                value={emailInput}
-                onChange={(e) => setEmailInput(e.target.value)}
-                placeholder="admin@psycbridge.in"
-                className="h-11 w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 text-sm text-[#0A2540] outline-none focus:border-[#0F5257] focus:ring-3 focus:ring-[#0F5257]/12"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="admin-password" className="block text-xs font-medium text-[#334155] mb-1">
-                Password
-              </label>
-              <input
-                id="admin-password"
-                type="password"
-                required
-                autoComplete="current-password"
-                value={passwordInput}
-                onChange={(e) => setPasswordInput(e.target.value)}
-                placeholder="Enter admin password"
-                className="h-11 w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 text-sm text-[#0A2540] outline-none focus:border-[#0F5257] focus:ring-3 focus:ring-[#0F5257]/12"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={loginBusy}
-              className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-[#0F5257] px-5 text-sm font-medium text-white hover:bg-[#0B3F43] disabled:opacity-60"
-            >
-              {loginBusy ? 'Signing in…' : 'Sign in to Admin Panel →'}
-            </button>
-          </form>
-
-          <div className="mt-5 border-t border-[#E2E8F0] pt-4 text-xs text-[#64748B] flex items-center justify-between">
-            <Link href="/login" className="font-medium text-[#0F5257] hover:underline no-underline">
-              ← All Sign-In Options
-            </Link>
-            <Link href="/?portal=1" className="text-[#64748B] hover:text-[#0A2540] no-underline">
-              Portal Home
-            </Link>
-          </div>
-        </div>
+        <p className="text-sm text-[#475569]">
+          {authChecking ? 'Checking admin session…' : 'Redirecting to Admin Sign-In…'}
+        </p>
       </div>
     );
   }
@@ -575,7 +464,7 @@ export default function AdminDashboard() {
       <header className="sticky top-0 z-20 border-b border-[#E2E8F0] bg-white">
         <div className="mx-auto flex h-15 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-3">
-            <Link href="/?portal=1" className="flex items-center gap-2.5 text-[#0A2540] no-underline">
+            <Link href="/admin/dashboard" className="flex items-center gap-2.5 text-[#0A2540] no-underline">
               <img src="/psycbridge-logo.png" alt="psycBridge" width={32} height={32} className="size-8 shrink-0 rounded-lg object-cover" />
               <span>
                 <strong className="block text-sm font-semibold leading-tight">psycBridge</strong>
@@ -656,14 +545,6 @@ export default function AdminDashboard() {
                 >
                   <RefreshCw className={`size-3.5 ${listLoading ? 'animate-spin' : ''}`} /> Refresh
                 </button>
-                <Link href="/professional/register" className="no-underline">
-                  <button
-                    type="button"
-                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs font-medium text-[#0A2540] hover:bg-[#F8FAFC]"
-                  >
-                    <Activity className="size-3.5 text-[#0F5257]" /> Registration Portal
-                  </button>
-                </Link>
               </div>
             </div>
 
@@ -1457,9 +1338,6 @@ export default function AdminDashboard() {
                 >
                   <RefreshCw className={`size-3.5 ${queueLoading ? 'animate-spin' : ''}`} /> Refresh Queue
                 </button>
-                <Link href="/listener/dashboard" className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F5257] hover:underline no-underline">
-                  Open Listener Desk <ArrowUpRight className="size-3.5" />
-                </Link>
               </div>
             </div>
 

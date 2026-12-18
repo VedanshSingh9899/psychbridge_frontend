@@ -13,7 +13,7 @@ export default function ListenerIndexPage() {
     if (sess) {
       router.replace('/listener/dashboard')
     } else {
-      router.replace('/login?role=listener&next=/listener/dashboard')
+      router.replace('/listener/login')
     }
   }, [router])
 

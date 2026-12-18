@@ -922,7 +922,7 @@ export default function ProfessionalRegisterPage() {
       <div className={`${proSans.className} min-h-screen bg-[#F6F8FA] text-[#0A2540]`}>
         <header className="border-b border-[#E2E8F0] bg-white">
           <div className="mx-auto flex h-15 max-w-5xl items-center justify-between px-4 sm:px-6">
-            <Link href="/?portal=1" className="flex items-center gap-2.5 text-[#0A2540] no-underline">
+            <Link href="/professional" className="flex items-center gap-2.5 text-[#0A2540] no-underline">
               <img src="/psycbridge-logo.png" alt="psycBridge" width={32} height={32} className="size-8 shrink-0 rounded-lg object-cover" />
               <span className="text-sm font-semibold tracking-tight">psycBridge · Practitioner Portal</span>
             </Link>
@@ -1069,7 +1069,7 @@ export default function ProfessionalRegisterPage() {
       {/* Clean Top Bar */}
       <header className="sticky top-0 z-20 border-b border-[#E2E8F0] bg-white">
         <div className="mx-auto flex h-15 max-w-3xl items-center justify-between gap-3 px-4 sm:px-6">
-          <Link href="/?portal=1" className="flex items-center gap-2.5 text-[#0A2540] no-underline">
+          <Link href="/professional" className="flex items-center gap-2.5 text-[#0A2540] no-underline">
             <img src="/psycbridge-logo.png" alt="psycBridge" width={32} height={32} className="size-8 shrink-0 rounded-lg object-cover" />
             <span>
               <strong className="block text-sm font-semibold leading-tight">psycBridge</strong>
