@@ -145,7 +145,7 @@ export default function VideoCallRoom({ roomId }: VideoCallRoomProps) {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#0A2540] text-white grid place-items-center px-4">
+      <div className="min-h-dvh bg-[#0A2540] text-white grid place-items-center px-4">
         <div className="flex items-center gap-2.5 text-sm text-[#CBD5E1]">
           <Loader2 className="size-5 animate-spin text-[#5EEAD4]" />
           <span>Verifying encrypted consultation room…</span>
@@ -156,7 +156,7 @@ export default function VideoCallRoom({ roomId }: VideoCallRoomProps) {
 
   if (error || !room) {
     return (
-      <div className="min-h-screen bg-[#F6F8FA] text-[#0A2540] grid place-items-center px-4">
+      <div className="min-h-dvh bg-[#F6F8FA] text-[#0A2540] grid place-items-center px-4">
         <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-7 text-center shadow-sm space-y-4">
           <span className="mx-auto grid size-12 place-items-center rounded-full bg-[#FEF2F2] text-[#DC2626]">
             <AlertCircle className="size-6" />
@@ -187,33 +187,33 @@ export default function VideoCallRoom({ roomId }: VideoCallRoomProps) {
   const returnHref = room.participantRole === 'practitioner' ? '/professional/dashboard' : '/seeker'
 
   return (
-    <div className="min-h-screen bg-[#0B1626] text-white flex flex-col">
+    <div className="min-h-dvh bg-[#0B1626] text-white flex flex-col">
       {/* Header */}
-      <header className="border-b border-white/10 bg-[#0A2540]/90 px-4 sm:px-6">
-        <div className="mx-auto flex h-15 max-w-6xl items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <img src="/psycbridge-logo.png" alt="psycBridge" width={30} height={30} className="size-7.5 rounded-lg object-cover" />
-            <div>
-              <strong className="block text-sm font-semibold leading-tight">psycBridge Internal Video Room</strong>
-              <span className="font-pro-mono text-[11px] text-[#5EEAD4]">{room.roomId}</span>
+      <header className="sticky top-0 z-20 border-b border-white/10 bg-[#0A2540]/95 px-3.5 sm:px-6 backdrop-blur-sm">
+        <div className="mx-auto flex h-14 sm:h-15 max-w-6xl items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <img src="/psycbridge-logo.png" alt="psycBridge" width={30} height={30} className="size-7.5 shrink-0 rounded-lg object-cover" />
+            <div className="min-w-0">
+              <strong className="block truncate text-xs sm:text-sm font-semibold leading-tight">psycBridge Video Room</strong>
+              <span className="block truncate font-pro-mono text-[10px] sm:text-[11px] text-[#5EEAD4]">{room.roomId}</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 text-xs">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 text-xs shrink-0">
             <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-1 text-emerald-300">
               <LockKeyhole className="size-3.5" /> End-to-End Private
             </span>
             <button
               type="button"
               onClick={() => void handleCopy()}
-              className="inline-flex h-8.5 items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 font-medium text-white hover:bg-white/10"
+              className="inline-flex h-8.5 items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-2.5 sm:px-3 font-medium text-white hover:bg-white/10"
             >
               {copied ? <Check className="size-3.5 text-[#5EEAD4]" /> : <Copy className="size-3.5" />}
-              {copied ? 'Link Copied' : 'Copy Link'}
+              <span>{copied ? 'Copied' : 'Copy'}</span>
             </button>
             <Link
               href={returnHref}
-              className="inline-flex h-8.5 items-center rounded-lg border border-white/15 bg-white/5 px-3 font-medium text-[#CBD5E1] hover:bg-white/10 no-underline"
+              className="inline-flex h-8.5 items-center rounded-lg border border-white/15 bg-white/5 px-2.5 sm:px-3 font-medium text-[#CBD5E1] hover:bg-white/10 no-underline"
             >
               Exit
             </Link>
@@ -222,9 +222,9 @@ export default function VideoCallRoom({ roomId }: VideoCallRoomProps) {
       </header>
 
       {/* Main Call Stage */}
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-6 sm:px-6 lg:flex-row">
-        <div className="flex-1 flex flex-col gap-4">
-          <div className="relative flex-1 min-h-[360px] overflow-hidden rounded-2xl border border-white/10 bg-[#112238] flex flex-col items-center justify-center p-6">
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 sm:gap-5 px-3.5 py-4 sm:px-6 sm:py-6 lg:flex-row">
+        <div className="flex-1 flex flex-col gap-3.5 sm:gap-4">
+          <div className="relative flex-1 min-h-[280px] sm:min-h-[360px] overflow-hidden rounded-2xl border border-white/10 bg-[#112238] flex flex-col items-center justify-center p-4 sm:p-6">
             {inCall ? (
               <>
                 <video
@@ -303,31 +303,31 @@ export default function VideoCallRoom({ roomId }: VideoCallRoomProps) {
 
           {/* Call Controls Bar */}
           {inCall && (
-            <div className="flex items-center justify-center gap-3 rounded-2xl border border-white/10 bg-[#0F1E33] px-5 py-3.5">
+            <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 rounded-2xl border border-white/10 bg-[#0F1E33] px-3 sm:px-5 py-3">
               <button
                 type="button"
                 onClick={toggleMic}
-                className={`inline-flex h-11 items-center gap-2 rounded-xl px-4 text-xs font-semibold ${
+                className={`inline-flex h-11 flex-1 sm:flex-none items-center justify-center gap-2 rounded-xl px-3.5 sm:px-4 text-xs font-semibold ${
                   micOn ? 'bg-white/10 text-white hover:bg-white/15' : 'bg-red-500/20 text-red-300 border border-red-400/40'
                 }`}
               >
                 {micOn ? <Mic className="size-4" /> : <MicOff className="size-4" />}
-                {micOn ? 'Mute' : 'Unmuted Off'}
+                {micOn ? 'Mute' : 'Muted'}
               </button>
               <button
                 type="button"
                 onClick={toggleCam}
-                className={`inline-flex h-11 items-center gap-2 rounded-xl px-4 text-xs font-semibold ${
+                className={`inline-flex h-11 flex-1 sm:flex-none items-center justify-center gap-2 rounded-xl px-3.5 sm:px-4 text-xs font-semibold ${
                   camOn ? 'bg-white/10 text-white hover:bg-white/15' : 'bg-red-500/20 text-red-300 border border-red-400/40'
                 }`}
               >
                 {camOn ? <Video className="size-4" /> : <VideoOff className="size-4" />}
-                {camOn ? 'Stop Video' : 'Video Off'}
+                {camOn ? 'Video' : 'Video Off'}
               </button>
               <button
                 type="button"
                 onClick={handleEndCall}
-                className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#DC2626] px-5 text-xs font-semibold text-white hover:bg-[#B91C1C]"
+                className="inline-flex h-11 flex-1 sm:flex-none items-center justify-center gap-2 rounded-xl bg-[#DC2626] px-4 sm:px-5 text-xs font-semibold text-white hover:bg-[#B91C1C]"
               >
                 <PhoneOff className="size-4" /> End Call
               </button>

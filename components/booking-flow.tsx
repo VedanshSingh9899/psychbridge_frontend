@@ -17,13 +17,11 @@ import {
   Home,
   Loader2,
   MapPin,
-  Phone,
   Search,
   Sparkles,
   UserRound,
   Video,
 } from 'lucide-react'
-import GoogleSignInButton from '@/components/google-signin-button'
 import PaymentCheckoutModal from '@/components/payment-checkout-modal'
 import {
   bookingApi,
@@ -170,7 +168,7 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
       return
     }
     if (!seeker) {
-      setErr('Please sign in with Phone Number or Google to complete your booking.')
+      setErr('Please sign in to complete your booking.')
       return
     }
 
@@ -235,7 +233,7 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
   if (confirmedResult?.booking) {
     const b = confirmedResult.booking
     return (
-      <section className="mx-auto max-w-2xl rounded-2xl border border-[#A7F3D0] bg-white p-6 sm:p-8 shadow-[0_1px_3px_rgba(10,37,64,0.06)] space-y-5">
+      <section className="mx-auto max-w-2xl rounded-2xl border border-[#A7F3D0] bg-white p-5 sm:p-8 shadow-[0_1px_3px_rgba(10,37,64,0.06)] space-y-5">
         <div className="flex items-start gap-3">
           <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#ECFDF5] text-[#059669]">
             <CheckCircle2 className="size-6" />
@@ -273,22 +271,22 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
               )}
             </div>
             <div className="flex flex-wrap items-center gap-2 rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs">
-              <code className="font-pro-mono flex-1 truncate text-[#0A2540]">
+              <code className="font-pro-mono min-w-0 flex-1 truncate text-[#0A2540]">
                 {b.videoCallUrl || b.videoCallPath}
               </code>
               <button
                 type="button"
                 onClick={() => void copyVideoLink(b.videoCallUrl || `${window.location.origin}${b.videoCallPath}`)}
-                className="inline-flex items-center gap-1 rounded-md border border-[#CBD5E1] bg-[#F8FAFC] px-2.5 py-1 text-[11px] font-medium text-[#0A2540] hover:bg-[#F1F5F9]"
+                className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#CBD5E1] bg-[#F8FAFC] px-2.5 py-1.5 text-[11px] font-medium text-[#0A2540] hover:bg-[#F1F5F9]"
               >
                 {copiedLink ? <Check className="size-3.5 text-[#059669]" /> : <Copy className="size-3.5" />}
                 {copiedLink ? 'Copied' : 'Copy Link'}
               </button>
             </div>
-            <div className="flex flex-wrap gap-2.5">
+            <div className="flex flex-col sm:flex-row flex-wrap gap-2.5">
               <Link
                 href={b.videoCallPath}
-                className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#0F5257] px-4 text-xs font-semibold text-white hover:bg-[#0B3F43] no-underline"
+                className="inline-flex h-11 sm:h-10 w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-[#0F5257] px-4 text-xs font-semibold text-white hover:bg-[#0B3F43] no-underline"
               >
                 <Video className="size-4" /> Join Internal Video Call <ExternalLink className="size-3.5" />
               </Link>
@@ -339,7 +337,7 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
   return (
     <div className="space-y-6">
       {/* Step 1: 3 Service Modes (Online, Offline, At Home Premium — NO Hybrid) */}
-      <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 sm:p-6 shadow-[0_1px_2px_rgba(10,37,64,0.04)]">
+      <section className="rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-6 shadow-[0_1px_2px_rgba(10,37,64,0.04)]">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="font-pro-mono text-[11px] font-semibold uppercase tracking-wider text-[#0F5257]">
@@ -401,8 +399,8 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
       </section>
 
       {/* Step 2: Psychologist Tier Filter & Verified Directory */}
-      <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 sm:p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <section className="rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3">
           <div>
             <p className="font-pro-mono text-[11px] font-semibold uppercase tracking-wider text-[#0F5257]">
               Step 2 · Select Psychologist Tier &amp; Clinician
@@ -412,14 +410,14 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
             </h2>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 w-full sm:w-auto">
             {/* Tier filter chips */}
-            <div className="inline-flex rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 text-xs">
+            <div className="flex items-center overflow-x-auto rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 text-xs">
               <button
                 type="button"
                 disabled={serviceMode === 'at_home'}
                 onClick={() => setTierFilter('all')}
-                className={`rounded-md px-2.5 py-1.5 font-medium transition-colors disabled:opacity-40 ${
+                className={`whitespace-nowrap rounded-md px-2.5 py-1.5 font-medium transition-colors disabled:opacity-40 ${
                   effectiveTierFilter === 'all' ? 'bg-white text-[#0A2540] shadow-xs' : 'text-[#64748B]'
                 }`}
               >
@@ -429,7 +427,7 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
                 type="button"
                 disabled={serviceMode === 'at_home'}
                 onClick={() => setTierFilter('psychologist')}
-                className={`rounded-md px-2.5 py-1.5 font-medium transition-colors disabled:opacity-40 ${
+                className={`whitespace-nowrap rounded-md px-2.5 py-1.5 font-medium transition-colors disabled:opacity-40 ${
                   effectiveTierFilter === 'psychologist' ? 'bg-white text-[#0A2540] shadow-xs' : 'text-[#64748B]'
                 }`}
               >
@@ -438,24 +436,24 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
               <button
                 type="button"
                 onClick={() => setTierFilter('psychologist_gold')}
-                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 font-medium transition-colors ${
+                className={`whitespace-nowrap inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 font-medium transition-colors ${
                   effectiveTierFilter === 'psychologist_gold'
                     ? 'bg-[#FFFBEB] text-[#92400E] shadow-xs border border-[#FDE68A]'
                     : 'text-[#64748B]'
                 }`}
               >
-                <Crown className="size-3 text-[#D97706]" /> Psychologist Gold / Premium
+                <Crown className="size-3 text-[#D97706]" /> Gold / Premium
               </button>
             </div>
 
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-2.5 top-2.5 size-3.5 text-[#94A3B8]" />
+            <div className="relative w-full sm:w-52">
+              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-[#94A3B8]" />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search name, city, focus…"
-                className="h-8.5 w-48 rounded-lg border border-[#CBD5E1] bg-white pl-8 pr-2.5 text-xs text-[#0A2540] outline-none focus:border-[#0F5257]"
+                className="h-10 sm:h-9 w-full rounded-lg border border-[#CBD5E1] bg-white pl-8.5 pr-3 text-xs text-[#0A2540] outline-none focus:border-[#0F5257]"
               />
             </div>
           </div>
@@ -594,7 +592,7 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
       {selected && selectedPricing && (
         <form
           onSubmit={handleStartBooking}
-          className="rounded-xl border border-[#CBD5E1] bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(10,37,64,0.06)] space-y-5"
+          className="rounded-xl border border-[#CBD5E1] bg-white p-4 sm:p-6 shadow-[0_1px_3px_rgba(10,37,64,0.06)] space-y-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
             <div>
@@ -791,30 +789,27 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
           )}
 
           {!seeker ? (
-            <div className="rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] p-4 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] p-4">
               <div className="flex items-center gap-2 text-xs font-semibold text-[#1E3A8A]">
-                <UserRound className="size-4" />
-                <span>Sign in with Phone Number or Google to lock your slot &amp; receive your booking link</span>
+                <UserRound className="size-4 shrink-0" />
+                <span>Sign in to lock your slot &amp; receive your booking link</span>
               </div>
-              <div className="flex flex-wrap items-center gap-2.5">
-                <Link
-                  href="/login?next=/seeker"
-                  className="inline-flex h-9.5 items-center gap-1.5 rounded-lg bg-[#0F5257] px-4 text-xs font-semibold text-white hover:bg-[#0B3F43] no-underline"
-                >
-                  <Phone className="size-3.5" /> Sign in with Phone Number
-                </Link>
-                <GoogleSignInButton compact label="One-click Google Sign-In" nextPath="/seeker" />
-              </div>
+              <Link
+                href="/login?next=/seeker"
+                className="inline-flex h-10 w-full sm:w-auto items-center justify-center gap-1.5 rounded-lg bg-[#0F5257] px-4 text-xs font-semibold text-white hover:bg-[#0B3F43] no-underline shrink-0"
+              >
+                Sign in <ArrowRight className="size-3.5" />
+              </Link>
             </div>
           ) : (
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <span className="inline-flex items-center gap-1.5 text-xs text-[#64748B]">
                 <Sparkles className="size-3.5 text-[#0F5257]" /> Booking as <strong className="text-[#0A2540]">{seeker.displayAlias}</strong>
               </span>
               <button
                 type="submit"
                 disabled={creating}
-                className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#0F5257] px-5 text-sm font-semibold text-white hover:bg-[#0B3F43] disabled:opacity-60"
+                className="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-[#0F5257] px-5 text-sm font-semibold text-white hover:bg-[#0B3F43] disabled:opacity-60"
               >
                 {creating ? (
                   <>

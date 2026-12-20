@@ -6,6 +6,7 @@ import {
   AlertCircle,
   ArrowRight,
   Calendar,
+  CalendarCheck2,
   Check,
   CheckCircle2,
   Copy,
@@ -18,7 +19,6 @@ import {
   LogOut,
   MessageCircle,
   Pencil,
-  Phone,
   Play,
   ShieldCheck,
   Sparkles,
@@ -27,7 +27,6 @@ import {
   Wind,
 } from 'lucide-react'
 import BookingFlow from '@/components/booking-flow'
-import GoogleSignInButton from '@/components/google-signin-button'
 import PaymentCheckoutModal from '@/components/payment-checkout-modal'
 import { api, friendlyJoinError, getDeviceUuid } from '@/lib/api'
 import {
@@ -452,18 +451,18 @@ export default function SeekerHome() {
   })()
 
   return (
-    <div className="min-h-screen bg-[#F6F8FA] text-[#0A2540] flex flex-col">
-      <header className="sticky top-0 z-20 border-b border-[#E2E8F0] bg-white">
-        <div className="mx-auto flex h-15 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5 text-[#0A2540] no-underline">
+    <div className="min-h-dvh bg-[#F6F8FA] text-[#0A2540] flex flex-col">
+      <header className="sticky top-0 z-20 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-sm">
+        <div className="mx-auto flex h-14 sm:h-15 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
+          <Link href="/" className="flex items-center gap-2.5 text-[#0A2540] no-underline min-w-0">
             <img src="/psycbridge-logo.png" alt="psycBridge" width={32} height={32} className="size-8 shrink-0 rounded-lg object-cover" />
-            <span>
+            <span className="truncate">
               <strong className="block text-sm font-semibold leading-tight">psycBridge</strong>
-              <span className="block text-[11px] text-[#64748B]">Confidential Talk Now · India</span>
+              <span className="hidden sm:block text-[11px] text-[#64748B]">Confidential Talk Now · India</span>
             </span>
           </Link>
 
-          <nav className="flex items-center gap-1 text-xs font-medium overflow-x-auto" aria-label="Seeker portal navigation">
+          <nav className="hidden md:flex items-center gap-1 text-xs font-medium" aria-label="Seeker portal navigation">
             {([
               ['home', 'Talk Anonymously'],
               ['book', 'Book Session'],
@@ -488,7 +487,7 @@ export default function SeekerHome() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2.5 text-xs">
+          <div className="flex items-center gap-2 text-xs shrink-0">
             {seeker ? (
               <>
                 <span className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-2.5 py-1.5 font-medium text-[#065F46]">
@@ -502,30 +501,27 @@ export default function SeekerHome() {
                   type="button"
                   onClick={() => void handleSignOut()}
                   disabled={signingOut}
-                  className="inline-flex h-8.5 items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 font-medium text-[#334155] hover:bg-[#F8FAFC] disabled:opacity-50"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-2.5 sm:px-3 font-medium text-[#334155] hover:bg-[#F8FAFC] disabled:opacity-50"
                 >
                   <LogOut className="size-3.5" /> {signingOut ? 'Signing out…' : 'Sign out'}
                 </button>
               </>
             ) : (
-              <>
-                <Link
-                  href="/login"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0F5257] px-3 text-xs font-medium text-white hover:bg-[#0B3F43] no-underline"
-                >
-                  <Phone className="size-3.5" /> Phone Login
-                </Link>
-                <GoogleSignInButton compact label="Google" nextPath="/seeker" />
-              </>
+              <Link
+                href="/login"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0F5257] px-3.5 text-xs font-medium text-white hover:bg-[#0B3F43] no-underline"
+              >
+                Sign in
+              </Link>
             )}
           </div>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">
+      <main className={`mx-auto w-full max-w-5xl flex-1 px-3.5 py-5 sm:px-6 sm:py-8 ${!inFlow ? 'pb-24 md:pb-8' : ''}`}>
         {inFlow ? (
           <section className="mx-auto max-w-2xl">
-            <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 sm:p-8 shadow-[0_1px_3px_rgba(10,37,64,0.06)]">
+            <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-8 shadow-[0_1px_3px_rgba(10,37,64,0.06)]">
               {step === 'joining' && (
                 <div>
                   <p className="font-pro-mono text-xs font-medium uppercase tracking-wider text-[#0F5257]">
@@ -645,7 +641,7 @@ export default function SeekerHome() {
                   </div>
 
                   <div
-                    className="flex h-72 flex-col gap-2.5 overflow-y-auto rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4"
+                    className="flex h-[calc(100dvh-18rem)] min-h-[260px] max-h-[460px] sm:h-72 flex-col gap-2.5 overflow-y-auto rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 sm:p-4"
                     ref={chatRef}
                   >
                     {messages.length === 0 && (
@@ -656,7 +652,7 @@ export default function SeekerHome() {
                     {messages.map((m, i) => (
                       <div
                         key={m.id ?? i}
-                        className={`max-w-[78%] rounded-xl px-3.5 py-2.5 text-sm leading-relaxed ${
+                        className={`max-w-[85%] sm:max-w-[78%] rounded-xl px-3.5 py-2.5 text-sm leading-relaxed ${
                           m.sender === 'seeker'
                             ? 'self-end bg-[#0F5257] text-white'
                             : 'self-start border border-[#E2E8F0] bg-white text-[#0A2540]'
@@ -724,12 +720,17 @@ export default function SeekerHome() {
                     </button>
                   </div>
                   {!seeker && (
-                    <div className="mt-4 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div className="mt-4 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="text-xs text-[#475569]">
                         <strong className="block text-[#0A2540]">Keep your alias &amp; history across devices?</strong>
-                        One-click Google sign-in is optional and for users only.
+                        Sign in to save your preferences and sync sessions.
                       </div>
-                      <GoogleSignInButton compact label="Continue with Google" nextPath="/seeker" />
+                      <Link
+                        href="/login"
+                        className="inline-flex h-9.5 shrink-0 items-center justify-center rounded-lg bg-[#0F5257] px-4 text-xs font-semibold text-white hover:bg-[#0B3F43] no-underline"
+                      >
+                        Sign in
+                      </Link>
                     </div>
                   )}
                 </div>
@@ -762,7 +763,7 @@ export default function SeekerHome() {
             )}
 
             {/* Summary Strip */}
-            <section className="grid grid-cols-2 gap-4 sm:grid-cols-4 rounded-xl border border-[#E2E8F0] bg-white p-4">
+            <section className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-4 sm:grid-cols-4 rounded-xl border border-[#E2E8F0] bg-white p-3.5 sm:p-4">
               <div className="border-r border-[#E2E8F0] pr-3 last:border-0">
                 <span className="text-[11px] font-medium uppercase tracking-wider text-[#64748B]">
                   {seeker ? 'Signed-in Alias' : 'Alias Mode'}
@@ -825,13 +826,15 @@ export default function SeekerHome() {
                   {seeker
                     ? seeker.authProvider === 'google'
                       ? 'Google Verified'
-                      : 'Phone Verified'
+                      : seeker.phoneVerified
+                        ? 'Phone Verified'
+                        : 'Email Verified'
                     : 'Protected'}
                 </strong>
                 <span className="block truncate text-xs text-[#64748B]">
                   {seeker
                     ? seeker.maskedPhone || seeker.maskedEmail || 'Verified client session'
-                    : 'Phone & Google sign-in available'}
+                    : 'Sign in to book & sync'}
                 </span>
               </div>
             </section>
@@ -839,7 +842,7 @@ export default function SeekerHome() {
             {view === 'home' && (
               <>
                 <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-                  <article className="rounded-xl border border-[#E2E8F0] bg-white p-6 sm:p-7 shadow-[0_1px_3px_rgba(10,37,64,0.06)]">
+                  <article className="rounded-xl border border-[#E2E8F0] bg-white p-5 sm:p-7 shadow-[0_1px_3px_rgba(10,37,64,0.06)]">
                     <p className="inline-flex items-center gap-1.5 font-pro-mono text-[11px] font-semibold uppercase tracking-wider text-[#059669]">
                       <span className="size-2 rounded-full bg-[#059669]" /> Supervised Listeners Available
                     </p>
@@ -850,62 +853,61 @@ export default function SeekerHome() {
                       Start a free 8–10 minute text conversation with a trained listener. No signup, no real name, and you can leave anytime.
                     </p>
 
-                    <div className="mt-6 flex flex-wrap items-center gap-2.5">
+                    <div className="mt-5 sm:mt-6 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5">
                       <button
                         type="button"
                         onClick={() => void talkNow()}
-                        className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#0F5257] px-5 text-sm font-medium text-white hover:bg-[#0B3F43]"
+                        className="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-[#0F5257] px-5 text-sm font-medium text-white hover:bg-[#0B3F43]"
                       >
                         <MessageCircle className="size-4" /> Talk Anonymously · Free
                       </button>
                       <button
                         type="button"
                         onClick={() => setView('book')}
-                        className="inline-flex h-11 items-center gap-2 rounded-lg border border-[#0F5257] bg-[#F0FDFA] px-4 text-sm font-semibold text-[#0F5257] hover:bg-[#CCFBF1]"
+                        className="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-[#0F5257] bg-[#F0FDFA] px-4 text-sm font-semibold text-[#0F5257] hover:bg-[#CCFBF1]"
                       >
                         <Calendar className="size-4" /> Book Psychologist
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => setLang('hi')}
-                        className={`h-11 rounded-lg border px-3.5 text-sm font-medium transition-colors ${
-                          lang === 'hi'
-                            ? 'border-2 border-[#0F5257] bg-[#F0FDFA] text-[#0F5257]'
-                            : 'border-[#CBD5E1] bg-white text-[#475569]'
-                        }`}
-                      >
-                        हिंदी
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setLang('en')}
-                        className={`h-11 rounded-lg border px-3.5 text-sm font-medium transition-colors ${
-                          lang === 'en'
-                            ? 'border-2 border-[#0F5257] bg-[#F0FDFA] text-[#0F5257]'
-                            : 'border-[#CBD5E1] bg-white text-[#475569]'
-                        }`}
-                      >
-                        English
-                      </button>
-                      <span className="inline-flex items-center gap-1 text-xs text-[#64748B] ml-1">
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setLang('hi')}
+                          className={`h-10 sm:h-11 flex-1 sm:flex-none rounded-lg border px-3.5 text-sm font-medium transition-colors ${
+                            lang === 'hi'
+                              ? 'border-2 border-[#0F5257] bg-[#F0FDFA] text-[#0F5257]'
+                              : 'border-[#CBD5E1] bg-white text-[#475569]'
+                          }`}
+                        >
+                          हिंदी
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setLang('en')}
+                          className={`h-10 sm:h-11 flex-1 sm:flex-none rounded-lg border px-3.5 text-sm font-medium transition-colors ${
+                            lang === 'en'
+                              ? 'border-2 border-[#0F5257] bg-[#F0FDFA] text-[#0F5257]'
+                              : 'border-[#CBD5E1] bg-white text-[#475569]'
+                          }`}
+                        >
+                          English
+                        </button>
+                      </div>
+                      <span className="inline-flex items-center gap-1 text-xs text-[#64748B] sm:ml-1">
                         <Headphones className="size-3.5" /> Text / Audio ready
                       </span>
                     </div>
 
                     {!seeker && (
-                      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5">
+                      <div className="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-3">
                         <span className="text-xs text-[#475569]">
-                          Sign in with Phone Number or one-click Google to book sessions &amp; sync history:
+                          Sign in to book psychologist sessions and sync your history.
                         </span>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Link
-                            href="/login"
-                            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#0F5257] bg-white px-3 text-xs font-semibold text-[#0F5257] hover:bg-[#F0FDFA] no-underline"
-                          >
-                            <Phone className="size-3.5" /> Phone Login
-                          </Link>
-                          <GoogleSignInButton compact label="Continue with Google" nextPath="/seeker" />
-                        </div>
+                        <Link
+                          href="/login"
+                          className="inline-flex h-9 w-full sm:w-auto shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#0F5257] px-4 text-xs font-semibold text-white hover:bg-[#0B3F43] no-underline"
+                        >
+                          Sign in <ArrowRight className="size-3.5" />
+                        </Link>
                       </div>
                     )}
 
@@ -1058,18 +1060,17 @@ export default function SeekerHome() {
                   </div>
 
                   {!seeker ? (
-                    <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-5 text-center space-y-2.5">
+                    <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-5 text-center space-y-3">
                       <p className="text-xs text-[#475569]">
-                        Sign in with Phone Number or Google to view and manage your booked psychologist consultations.
+                        Sign in to view and manage your booked psychologist consultations.
                       </p>
-                      <div className="flex justify-center gap-2">
+                      <div className="flex justify-center">
                         <Link
                           href="/login"
-                          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0F5257] px-3.5 text-xs font-semibold text-white no-underline"
+                          className="inline-flex h-9.5 items-center gap-1.5 rounded-lg bg-[#0F5257] px-5 text-xs font-semibold text-white hover:bg-[#0B3F43] no-underline"
                         >
-                          <Phone className="size-3.5" /> Phone Login
+                          Sign in <ArrowRight className="size-3.5" />
                         </Link>
-                        <GoogleSignInButton compact label="Continue with Google" nextPath="/seeker" />
                       </div>
                     </div>
                   ) : bookings.length === 0 ? (
@@ -1294,9 +1295,9 @@ export default function SeekerHome() {
         onVerified={handleRepayVerified}
       />
 
-      <footer className="border-t border-[#E2E8F0] bg-white py-4">
+      <footer className={`border-t border-[#E2E8F0] bg-white py-4 ${!inFlow ? 'pb-22 md:pb-4' : ''}`}>
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 sm:px-6 text-xs text-[#64748B]">
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
             <span className="inline-flex items-center gap-1.5">
               <LockKeyhole className="size-3.5 text-[#059669]" /> Private by default · No diagnosis
             </span>
@@ -1307,6 +1308,49 @@ export default function SeekerHome() {
           <span className="text-[#64748B]">psycBridge</span>
         </div>
       </footer>
+
+      {/* Mobile App Bottom Tab Navigation */}
+      {!inFlow && (
+        <nav
+          aria-label="Mobile navigation"
+          className="fixed bottom-0 left-0 right-0 z-30 border-t border-[#E2E8F0] bg-white/95 backdrop-blur-md md:hidden pb-[env(safe-area-inset-bottom)]"
+        >
+          <div className="grid grid-cols-4 h-15">
+            {(
+              [
+                { id: 'home', label: 'Talk', icon: MessageCircle },
+                { id: 'book', label: 'Book', icon: Calendar },
+                { id: 'sessions', label: 'Bookings', icon: CalendarCheck2, count: bookings.length },
+                { id: 'resources', label: 'Guides', icon: Sparkles },
+              ] as const
+            ).map((item) => {
+              const Icon = item.icon
+              const active = view === item.id
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setView(item.id)}
+                  className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
+                    active ? 'text-[#0F5257] font-semibold' : 'text-[#64748B]'
+                  }`}
+                >
+                  <span className="relative">
+                    <Icon className="size-5" />
+                    {'count' in item && item.count > 0 && (
+                      <span className="absolute -right-2 -top-1 grid min-w-4 h-4 place-items-center rounded-full bg-[#0F5257] px-1 text-[9px] font-bold text-white">
+                        {item.count > 9 ? '9+' : item.count}
+                      </span>
+                    )}
+                  </span>
+                  <span>{item.label}</span>
+                  {active && <span className="absolute top-0 left-3 right-3 h-0.5 rounded-b bg-[#0F5257]" />}
+                </button>
+              )
+            })}
+          </div>
+        </nav>
+      )}
     </div>
   )
 }

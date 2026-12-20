@@ -45,7 +45,7 @@ export const SEEKER_OAUTH_ERROR_MESSAGES: Record<string, string> = {
   role_not_allowed:
     'Google one-click sign-in is only available for regular user accounts. Practitioners must sign in via OTP and Admins must sign in with email & password.',
   google_not_configured:
-    'Google sign-in is temporarily unavailable on the server. Please try again later or sign in with your mobile number.',
+    'Google sign-in is temporarily unavailable. Please sign in with your email or phone number.',
   access_denied: 'Google sign-in was cancelled before completion.',
   invalid_state: 'Your sign-in verification expired. Please click "Continue with Google" again.',
   account_inactive: 'This user account is suspended or deactivated. Please contact support.',
@@ -167,6 +167,20 @@ export interface SeekerProfile {
   recentSessions?: SeekerSessionItem[]
 }
 
+export interface SeekerOtpSendResponse {
+  channel: 'email' | 'phone'
+  maskedPhone?: string
+  maskedEmail?: string
+  maskedTarget: string
+  expiresInSec: number
+  resendAfterSec: number
+  deliveryMode: string
+  provider: string
+  isExistingUser: boolean
+  note?: string
+  devOtp?: string
+}
+
 export interface SeekerPhoneOtpSendResponse {
   channel: 'phone'
   maskedPhone: string
@@ -185,6 +199,8 @@ export interface SeekerPhoneOtpVerifyResponse {
   csrfToken: string
   isNewAccount: boolean
 }
+
+export type SeekerOtpVerifyResponse = SeekerPhoneOtpVerifyResponse
 
 export const seekerApi = {
   async getGoogleStatus(): Promise<SeekerGoogleStatus> {
@@ -211,6 +227,25 @@ export const seekerApi = {
     if (opts.deviceUuid) params.set('device_uuid', opts.deviceUuid)
     const qs = params.toString()
     return `${OAUTH_BASE}/google/start${qs ? `?${qs}` : ''}`
+  },
+
+  async sendLoginOtp(params: { identifier: string; displayAlias?: string }): Promise<SeekerOtpSendResponse> {
+    return seekerFetch<SeekerOtpSendResponse>('/auth/send-otp', {
+      method: 'POST',
+      body: JSON.stringify(params),
+    })
+  },
+
+  async verifyLoginOtp(params: {
+    identifier: string
+    code: string
+    displayAlias?: string
+    deviceUuid?: string
+  }): Promise<SeekerOtpVerifyResponse> {
+    return seekerFetch<SeekerOtpVerifyResponse>('/auth/verify-otp', {
+      method: 'POST',
+      body: JSON.stringify(params),
+    })
   },
 
   async sendPhoneOtp(params: { phone: string; displayAlias?: string }): Promise<SeekerPhoneOtpSendResponse> {

@@ -1,9 +1,12 @@
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
+import PwaClient from '@/components/pwa-client'
 
 export const metadata: Metadata = {
   title: 'psycBridge — Clinical Support & Practitioner Network',
   description: 'Private anonymous Talk Now support and verified Indian mental health practitioner network.',
+  applicationName: 'psycBridge',
+  appleWebApp: { capable: true, title: 'psycBridge', statusBarStyle: 'default' },
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: '32x32' },
@@ -17,6 +20,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   colorScheme: 'light',
   themeColor: '#F6F8FA',
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
   userScalable: false,
 }
 
@@ -36,6 +42,7 @@ export default function RootLayout({
         />
       </head>
       <body className="font-pro-sans bg-[#F6F8FA] text-[#0A2540] antialiased">
+        <PwaClient />
         {children}
       </body>
     </html>

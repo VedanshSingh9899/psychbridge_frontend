@@ -81,3 +81,17 @@ button {
   font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-variant-numeric: tabular-nums;
 }
+
+
+/* ---- Mobile / installed-app basics ---- */
+html, body { overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+@media (display-mode: standalone) {
+  body {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    overscroll-behavior-y: none;
+  }
+}
+@media (max-width: 640px) {
+  input, select, textarea { font-size: 16px; } /* stop iOS zoom on focus */
+}

@@ -85,14 +85,14 @@ export default function PaymentCheckoutModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A2540]/55 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0A2540]/55 p-0 sm:p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-label="Payment Gateway Checkout"
     >
-      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-2xl">
+      <div className="flex max-h-[92dvh] w-full max-w-md flex-col overflow-hidden rounded-t-2xl sm:rounded-2xl border border-[#E2E8F0] bg-white shadow-2xl">
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-[#E2E8F0] bg-[#0A2540] px-5 py-4 text-white">
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#E2E8F0] bg-[#0A2540] px-4 sm:px-5 py-4 text-white">
           <div>
             <div className="flex items-center gap-2">
               <span className="font-pro-mono text-[10px] font-semibold uppercase tracking-wider text-[#5EEAD4]">
@@ -117,7 +117,7 @@ export default function PaymentCheckoutModal({
         </div>
 
         {/* Body */}
-        <div className="p-5 space-y-4">
+        <div className="overflow-y-auto p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-5 space-y-4">
           {/* Itemized Breakdown */}
           <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 space-y-2 text-xs">
             {lineItems.map((item) => (
@@ -154,7 +154,7 @@ export default function PaymentCheckoutModal({
                     key={m.id}
                     type="button"
                     onClick={() => setMethod(m.id)}
-                    className={`flex flex-col items-center gap-1 rounded-lg border p-2.5 text-center transition-all ${
+                    className={`flex flex-col items-center gap-1 rounded-lg border py-3 px-2 text-center transition-all ${
                       active
                         ? 'border-2 border-[#0F5257] bg-[#F0FDFA] text-[#0F5257]'
                         : 'border-[#CBD5E1] bg-white text-[#475569] hover:border-[#94A3B8]'
@@ -177,7 +177,7 @@ export default function PaymentCheckoutModal({
                   value={upiInput}
                   onChange={(e) => setUpiInput(e.target.value)}
                   placeholder="yourname@upi"
-                  className="h-9.5 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs text-[#0A2540] outline-none focus:border-[#0F5257]"
+                  className="h-10.5 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#0A2540] outline-none focus:border-[#0F5257]"
                 />
               </div>
             )}

@@ -52,7 +52,7 @@ export default function OtpBoxes({
   }
 
   return (
-    <div className="flex items-center gap-2 sm:gap-2.5">
+    <div className="grid grid-cols-6 gap-2 sm:gap-2.5">
       {digits.map((d, i) => (
         <input
           key={i}
@@ -65,7 +65,7 @@ export default function OtpBoxes({
           inputMode="numeric"
           autoComplete={i === 0 ? 'one-time-code' : 'off'}
           aria-label={`OTP digit ${i + 1}`}
-          className={`font-pro-mono h-12 w-10.5 sm:w-12 rounded-lg border bg-white text-center text-lg font-semibold text-[#0A2540] outline-none transition-all focus:border-[#0F5257] focus:ring-3 focus:ring-[#0F5257]/15 ${
+          className={`font-pro-mono h-12 w-full min-w-0 rounded-lg border bg-white text-center text-lg font-semibold text-[#0A2540] outline-none transition-all focus:border-[#0F5257] focus:ring-3 focus:ring-[#0F5257]/15 ${
             invalid ? 'border-[#DC2626] bg-[#FEF2F2]' : 'border-[#CBD5E1]'
           }`}
         />
