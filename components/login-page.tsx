@@ -6,6 +6,7 @@ import {
   Loader2,
   Mail,
   Phone,
+  PhoneCall,
   ShieldCheck,
 } from 'lucide-react'
 import Link from 'next/link'
@@ -156,9 +157,9 @@ export default function LoginPage() {
 
   if (checkingExisting) {
     return (
-      <div className="min-h-dvh bg-[#F6F8FA] text-[#0A2540] grid place-items-center px-4">
-        <div className="flex items-center gap-2 text-sm text-[#475569]">
-          <Loader2 className="size-4 animate-spin text-[#0F5257]" />
+      <div className="min-h-dvh lavender-paper-bg text-[#231B38] grid place-items-center px-4">
+        <div className="flex items-center gap-2 text-sm text-[#52496B]">
+          <Loader2 className="size-4 animate-spin text-[#584787]" />
           <span>Checking active session…</span>
         </div>
       </div>
@@ -168,26 +169,39 @@ export default function LoginPage() {
   const phoneMode = looksLikePhone(identifier)
 
   return (
-    <div className="min-h-dvh bg-[#F6F8FA] text-[#0A2540] flex flex-col">
-      <header className="sticky top-0 z-20 border-b border-[#E2E8F0] bg-white">
-        <div className="mx-auto flex h-14 sm:h-15 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5 text-[#0A2540] no-underline min-w-0">
+    <div className="min-h-dvh lavender-paper-bg text-[#231B38] flex flex-col">
+      {/* Top 24x7 Crisis Strip */}
+      <div className="border-b border-[#DFD6F1] bg-[#EDE7F8] px-3 py-1.5 text-center text-[11px] font-medium text-[#362857]">
+        <a
+          href="tel:14416"
+          className="inline-flex items-center justify-center gap-1.5 text-[#362857] no-underline hover:text-[#231B38]"
+        >
+          <PhoneCall className="size-3 shrink-0 text-[#584787]" />
+          <span>
+            In immediate crisis? Call <strong className="font-semibold">Tele-MANAS 24×7 (14416)</strong>
+          </span>
+        </a>
+      </div>
+
+      <header className="sticky top-0 z-20 border-b border-[#E6E0F3] bg-[#F8F6FC]/92 backdrop-blur-md">
+        <div className="mx-auto flex h-14 sm:h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+          <Link href="/" className="flex items-center gap-2.5 text-[#231B38] no-underline min-w-0">
             <img
               src="/psycbridge-logo.png"
               alt="psycBridge"
-              width={32}
-              height={32}
-              className="size-8 shrink-0 rounded-lg object-cover"
+              width={34}
+              height={34}
+              className="size-8.5 shrink-0 rounded-xl object-cover ring-1 ring-[#DDD4F0]"
             />
             <span className="truncate">
               <strong className="block text-sm font-semibold leading-tight">psycBridge</strong>
-              <span className="hidden sm:block text-[11px] text-[#64748B]">Private Mental Health Support</span>
+              <span className="hidden sm:block text-[11px] text-[#6B6285]">Private Mental Health Support</span>
             </span>
           </Link>
 
           <Link
             href="/seeker"
-            className="shrink-0 text-xs font-medium text-[#0F5257] hover:underline no-underline"
+            className="inline-flex h-9 shrink-0 items-center rounded-xl border border-[#D4C6EE] bg-white px-3 text-xs font-semibold text-[#4D3C7A] hover:bg-[#F2EEFA] no-underline"
           >
             Talk anonymously
           </Link>
@@ -195,24 +209,27 @@ export default function LoginPage() {
       </header>
 
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-6 sm:py-10">
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-8 shadow-[0_1px_3px_rgba(10,37,64,0.06)]">
-          <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#0A2540]">
-            Sign in
+        <div className="rounded-3xl border border-[#E5DFF2] bg-white/95 p-6 sm:p-8 shadow-[0_12px_34px_rgba(59,45,92,0.08)]">
+          <p className="font-pro-mono text-[10.5px] font-semibold uppercase tracking-wider text-[#584787]">
+            Private Client Access
+          </p>
+          <h1 className="font-editorial mt-1 text-2xl sm:text-[28px] font-semibold tracking-tight text-[#231B38]">
+            Welcome back
           </h1>
-          <p className="mt-1 text-sm text-[#64748B]">
+          <p className="mt-1 text-sm text-[#52496B]">
             {stage === 'otp'
               ? `Enter the 6-digit code sent to ${maskedTarget}.`
-              : 'Enter your email or phone number to continue.'}
+              : 'Sign in with email, phone number, or Google to book sessions and sync your alias.'}
           </p>
 
           {notice && !err && (
-            <div className="mt-4 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2 text-xs text-[#1D4ED8]">
+            <div className="mt-4 rounded-xl border border-[#D4C6EE] bg-[#F3EFFB] px-3.5 py-2.5 text-xs text-[#3B2D5C]">
               {notice}
             </div>
           )}
 
           {err && (
-            <div className="mt-4 flex items-center gap-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
+            <div className="mt-4 flex items-center gap-2 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-xs text-[#B91C1C]">
               <AlertCircle className="size-4 shrink-0" />
               <span>{err}</span>
             </div>
@@ -221,11 +238,11 @@ export default function LoginPage() {
           <div className="mt-5 space-y-4">
             {stage === 'granted' ? (
               <div className="flex flex-col items-center py-6 text-center">
-                <span className="grid size-11 place-items-center rounded-full bg-[#ECFDF5] text-[#059669]">
-                  <ShieldCheck className="size-5" />
+                <span className="grid size-12 place-items-center rounded-full bg-[#ECFDF5] text-[#059669]">
+                  <ShieldCheck className="size-5.5" />
                 </span>
-                <p className="mt-3 text-sm font-semibold text-[#0A2540]">Signed in — opening your portal…</p>
-                <Loader2 className="mt-3 size-4 animate-spin text-[#0F5257]" />
+                <p className="mt-3 text-sm font-semibold text-[#231B38]">Signed in — opening your space…</p>
+                <Loader2 className="mt-3 size-4 animate-spin text-[#584787]" />
               </div>
             ) : stage === 'otp' ? (
               <form
@@ -235,9 +252,9 @@ export default function LoginPage() {
                 }}
                 className="space-y-4"
               >
-                {otpNote && <p className="text-xs text-[#0F5257]">{otpNote}</p>}
+                {otpNote && <p className="text-xs text-[#4D3C7A]">{otpNote}</p>}
                 {devOtp && (
-                  <div className="rounded-lg border border-[#BAE6FD] bg-[#F0F9FF] px-3 py-2 text-xs text-[#0369A1]">
+                  <div className="rounded-xl border border-[#D4C6EE] bg-[#F3EFFB] px-3.5 py-2.5 text-xs text-[#3B2D5C]">
                     Local dev code ({channel}): <strong className="font-pro-mono">{devOtp}</strong>
                   </div>
                 )}
@@ -249,14 +266,14 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={busy || digits.join('').length < 6}
-                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#0F5257] px-5 text-sm font-medium text-white hover:bg-[#0B3F43] disabled:opacity-50"
+                  className="inline-flex h-11.5 w-full items-center justify-center gap-2 rounded-xl bg-[#584787] px-5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#473772] disabled:opacity-50"
                 >
                   {busy ? 'Verifying…' : 'Verify & Sign in'} <ArrowRight className="size-4" />
                 </button>
                 <div className="flex items-center justify-between pt-1 text-xs">
                   <button
                     type="button"
-                    className="text-[#64748B] hover:text-[#0A2540]"
+                    className="text-[#6B6285] hover:text-[#231B38]"
                     onClick={() => {
                       setStage('input')
                       setErr('')
@@ -265,11 +282,11 @@ export default function LoginPage() {
                     ← Change email or phone
                   </button>
                   {resendIn > 0 ? (
-                    <span className="text-[#64748B]">Resend in {resendIn}s</span>
+                    <span className="text-[#6B6285]">Resend in {resendIn}s</span>
                   ) : (
                     <button
                       type="button"
-                      className="font-semibold text-[#0F5257] hover:underline"
+                      className="font-semibold text-[#584787] hover:underline"
                       onClick={() => void sendOtp()}
                     >
                       Resend code
@@ -288,16 +305,16 @@ export default function LoginPage() {
                 >
                   <div>
                     <label
-                      className="mb-1.5 block text-[13px] font-medium text-[#1E293B]"
+                      className="mb-1.5 block text-[13px] font-medium text-[#2E2448]"
                       htmlFor="client-identifier"
                     >
                       Email or phone number
                     </label>
-                    <div className="flex h-11 items-center gap-2.5 rounded-lg border border-[#CBD5E1] bg-white px-3 transition-all hover:border-[#94A3B8] focus-within:border-[#0F5257] focus-within:ring-3 focus-within:ring-[#0F5257]/12">
+                    <div className="flex h-11.5 items-center gap-2.5 rounded-xl border border-[#D4CBE6] bg-white px-3.5 transition-all hover:border-[#B6A6D4] focus-within:border-[#584787] focus-within:ring-3 focus-within:ring-[#584787]/12">
                       {phoneMode ? (
-                        <Phone className="size-4 shrink-0 text-[#64748B]" />
+                        <Phone className="size-4 shrink-0 text-[#766E8F]" />
                       ) : (
-                        <Mail className="size-4 shrink-0 text-[#64748B]" />
+                        <Mail className="size-4 shrink-0 text-[#766E8F]" />
                       )}
                       <input
                         id="client-identifier"
@@ -310,8 +327,8 @@ export default function LoginPage() {
                           setIdentifier(e.target.value)
                           if (err) setErr('')
                         }}
-                        placeholder="you@example.com or 98765 43210"
-                        className="h-full w-full min-w-0 bg-transparent text-sm text-[#0A2540] outline-none placeholder:text-[#94A3B8]"
+                        placeholder="Email or 10-digit phone"
+                        className="h-full w-full min-w-0 bg-transparent text-sm text-[#231B38] outline-none placeholder:text-[#9A91B2]"
                         required
                       />
                     </div>
@@ -320,17 +337,17 @@ export default function LoginPage() {
                   <button
                     type="submit"
                     disabled={busy}
-                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#0F5257] px-5 text-sm font-medium text-white hover:bg-[#0B3F43] disabled:opacity-50"
+                    className="inline-flex h-11.5 w-full items-center justify-center gap-2 rounded-xl bg-[#584787] px-5 text-sm font-semibold text-white shadow-[0_6px_18px_rgba(88,71,135,0.22)] transition-colors hover:bg-[#473772] disabled:opacity-50"
                   >
                     {busy ? 'Sending code…' : 'Continue'} <ArrowRight className="size-4" />
                   </button>
                 </form>
 
                 {/* Standard secondary Google option */}
-                <div className="flex items-center gap-3 text-xs text-[#94A3B8]">
-                  <span className="h-px flex-1 bg-[#E2E8F0]" />
+                <div className="flex items-center gap-3 text-xs text-[#8D84A6]">
+                  <span className="h-px flex-1 bg-[#E6E0F3]" />
                   <span>or</span>
-                  <span className="h-px flex-1 bg-[#E2E8F0]" />
+                  <span className="h-px flex-1 bg-[#E6E0F3]" />
                 </div>
 
                 <GoogleSignInButton
@@ -340,7 +357,7 @@ export default function LoginPage() {
                 />
 
                 {googleConfigured === false && (
-                  <p className="text-center text-[11px] text-[#64748B]">
+                  <p className="text-center text-[11px] text-[#6B6285]">
                     Google sign-in is currently unavailable. Use email or phone above.
                   </p>
                 )}
@@ -348,10 +365,10 @@ export default function LoginPage() {
             )}
           </div>
 
-          <div className="mt-6 border-t border-[#F1F5F9] pt-4 text-center">
+          <div className="mt-6 border-t border-[#EFEAF9] pt-4 text-center">
             <Link
               href="/seeker"
-              className="text-xs font-medium text-[#64748B] hover:text-[#0F5257] no-underline"
+              className="text-xs font-medium text-[#6B6285] hover:text-[#584787] no-underline"
             >
               Continue anonymously without signing in →
             </Link>

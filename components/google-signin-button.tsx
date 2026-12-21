@@ -38,12 +38,12 @@ export default function GoogleSignInButton({
       type="button"
       onClick={handleClick}
       disabled={disabled || redirecting}
-      className={`inline-flex items-center justify-center gap-2.5 rounded-lg border border-[#CBD5E1] bg-white font-medium text-[#0A2540] shadow-[0_1px_2px_rgba(10,37,64,0.05)] transition-colors hover:bg-[#F8FAFC] hover:border-[#94A3B8] disabled:opacity-60 ${
+      className={`inline-flex items-center justify-center gap-2.5 rounded-xl border border-[#D4CBE6] bg-white font-medium text-[#231B38] shadow-[0_1px_2px_rgba(35,27,56,0.05)] transition-colors hover:bg-[#F5F1FC] hover:border-[#B6A6D4] disabled:opacity-60 ${
         compact ? 'h-9 px-3 text-xs' : 'h-11 w-full px-4 text-sm'
       } ${className}`}
     >
       {redirecting ? (
-        <Loader2 className="size-4 animate-spin text-[#0F5257]" />
+        <Loader2 className="size-4 animate-spin text-[#584787]" />
       ) : (
         <svg className={compact ? 'size-3.5 shrink-0' : 'size-4.5 shrink-0'} viewBox="0 0 24 24" aria-hidden="true">
           <path

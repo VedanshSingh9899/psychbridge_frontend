@@ -1,19 +1,31 @@
-// Minimal service worker: enables PWA installability + offline shell fallback for client routes.
-// Strictly skips /api/* (including OAuth redirects) and separate portal routes.
-const CACHE = 'psycbridge-v2'
-const SHELL = ['/', '/login', '/psycbridge-logo.png', '/icon-192x192.png', '/icon-512x512.png']
+// psycBridge Client PWA Service Worker
+// Enables installable WebApp on mobile & desktop, fast asset caching, and graceful offline fallback.
+// Strictly skips /api/* (including OAuth redirects), Next.js internals, and separate portal routes.
+const CACHE = 'psycbridge-v3'
+const SHELL = [
+  '/',
+  '/login',
+  '/seeker',
+  '/offline.html',
+  '/psycbridge-logo.png',
+  '/icon-192x192.png',
+  '/icon-512x512.png',
+  '/hero-counseling.png',
+]
 
-self.addEventListener('install', (e) => {
-  e.waitUntil(
+self.addEventListener('install', (event) => {
+  event.waitUntil(
     caches
       .open(CACHE)
-      .then((c) => c.addAll(SHELL))
+      .then((cache) =>
+        Promise.allSettled(SHELL.map((url) => cache.add(url).catch(() => undefined))),
+      )
       .then(() => self.skipWaiting()),
   )
 })
 
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
     caches
       .keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
@@ -21,11 +33,13 @@ self.addEventListener('activate', (e) => {
   )
 })
 
-self.addEventListener('fetch', (e) => {
-  const req = e.request
+self.addEventListener('fetch', (event) => {
+  const req = event.request
   if (req.method !== 'GET') return
   const url = new URL(req.url)
   if (url.origin !== self.location.origin) return
+
+  // Never intercept API calls, Next.js build/HMR chunks, or isolated portals
   if (
     url.pathname.startsWith('/api/') ||
     url.pathname.startsWith('/_next/') ||
@@ -35,7 +49,47 @@ self.addEventListener('fetch', (e) => {
   ) {
     return
   }
+
+  // Network-first for HTML page navigations, with cached route & offline fallback
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).catch(() => caches.match(req).then((r) => r || caches.match('/'))))
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res.ok && res.type === 'basic') {
+            const copy = res.clone()
+            caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => {})
+          }
+          return res
+        })
+        .catch(() =>
+          caches
+            .match(req)
+            .then((cached) => cached || caches.match('/offline.html') || caches.match('/')),
+        ),
+    )
+    return
+  }
+
+  // Stale-while-revalidate for static images & icons in /public
+  if (
+    req.destination === 'image' ||
+    url.pathname.endsWith('.png') ||
+    url.pathname.endsWith('.svg') ||
+    url.pathname.endsWith('.ico')
+  ) {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        const networkFetch = fetch(req)
+          .then((res) => {
+            if (res.ok && res.type === 'basic') {
+              const copy = res.clone()
+              caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => {})
+            }
+            return res
+          })
+          .catch(() => cached)
+        return cached || networkFetch
+      }),
+    )
   }
 })

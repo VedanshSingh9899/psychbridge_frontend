@@ -103,17 +103,17 @@ const STEP_TABLES = [
 
 export default function ProfessionalFieldGuidePage() {
   return (
-    <div className={`${proSans.className} min-h-screen bg-[#F6F8FA] text-[#0A2540]`}>
-      <header className="border-b border-[#E2E8F0] bg-white">
+    <div className={`${proSans.className} min-h-screen bg-[#F9F5FA] text-[#231B38]`}>
+      <header className="border-b border-[#E8DFEE] bg-white">
         <div className="mx-auto flex h-15 max-w-4xl items-center justify-between px-4 sm:px-6">
-          <Link href="/professional/register" className="flex items-center gap-2 text-xs font-semibold text-[#0F5257] hover:underline no-underline">
+          <Link href="/professional/register" className="flex items-center gap-2 text-xs font-semibold text-[#584787] hover:underline no-underline">
             <ArrowLeft className="size-4" /> Back to Registration
           </Link>
           <div className="flex items-center gap-4 text-xs">
-            <Link href="/professional/terms" className="text-[#475569] hover:text-[#0A2540] no-underline">
+            <Link href="/professional/terms" className="text-[#52496B] hover:text-[#231B38] no-underline">
               Terms &amp; Compliance
             </Link>
-            <Link href="/professional/login" className="font-semibold text-[#0F5257] hover:underline no-underline">
+            <Link href="/professional/login" className="font-semibold text-[#584787] hover:underline no-underline">
               Sign in
             </Link>
           </div>
@@ -121,31 +121,31 @@ export default function ProfessionalFieldGuidePage() {
       </header>
 
       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10 space-y-6">
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 sm:p-8 shadow-[0_1px_3px_rgba(10,37,64,0.06)]">
-          <p className={`${proMono.className} text-[11px] font-medium uppercase tracking-wider text-[#0F5257]`}>
+        <div className="rounded-xl border border-[#E8DFEE] bg-white p-6 sm:p-8 shadow-[0_1px_3px_rgba(10,37,64,0.06)]">
+          <p className={`${proMono.className} text-[11px] font-medium uppercase tracking-wider text-[#584787]`}>
             Practitioner Onboarding Guide
           </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#0A2540]">
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#231B38]">
             Required vs. Optional Information
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-[#475569]">
+          <p className="mt-2 text-sm leading-relaxed text-[#52496B]">
             psycBridge follows Indian statutory rules (NMC, RCI Act 1992, NCAHP Act 2021) and KYC best practices so clinical practitioners can onboard with minimal friction while keeping seekers safe.
           </p>
 
-          <div className="mt-6 overflow-x-auto rounded-lg border border-[#E2E8F0]">
+          <div className="mt-6 overflow-x-auto rounded-lg border border-[#E8DFEE]">
             <table className="w-full border-collapse text-left text-xs">
-              <thead className="bg-[#F8FAFC] text-[#334155]">
-                <tr className="border-b border-[#E2E8F0]">
+              <thead className="bg-[#FAF6FB] text-[#3B2D5C]">
+                <tr className="border-b border-[#E8DFEE]">
                   <th className="px-4 py-3 font-semibold">Category</th>
                   <th className="px-4 py-3 font-semibold">Regulator</th>
                   <th className="px-4 py-3 font-semibold">Mandatory License Rule</th>
                   <th className="px-4 py-3 font-semibold">Verification Check</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0] text-[#475569]">
+              <tbody className="divide-y divide-[#E8DFEE] text-[#52496B]">
                 {STATUTORY_ROWS.map((row) => (
                   <tr key={row.role}>
-                    <td className="px-4 py-3 font-medium text-[#0A2540]">{row.role}</td>
+                    <td className="px-4 py-3 font-medium text-[#231B38]">{row.role}</td>
                     <td className="px-4 py-3">{row.regulator}</td>
                     <td className="px-4 py-3">{row.mandatory}</td>
                     <td className="px-4 py-3">{row.check}</td>
@@ -158,14 +158,14 @@ export default function ProfessionalFieldGuidePage() {
 
         <div className="space-y-4">
           {STEP_TABLES.map((item) => (
-            <section key={item.step} className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-[0_1px_2px_rgba(10,37,64,0.04)]">
-              <h2 className="text-base font-semibold text-[#0A2540]">{item.step}</h2>
+            <section key={item.step} className="rounded-xl border border-[#E8DFEE] bg-white p-6 shadow-[0_1px_2px_rgba(10,37,64,0.04)]">
+              <h2 className="text-base font-semibold text-[#231B38]">{item.step}</h2>
               <div className="mt-4 grid gap-5 sm:grid-cols-2">
-                <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
-                  <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#0A2540]">
-                    <ShieldCheck className="size-4 text-[#0F5257]" /> Required
+                <div className="rounded-lg border border-[#E8DFEE] bg-[#FAF6FB] p-4">
+                  <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#231B38]">
+                    <ShieldCheck className="size-4 text-[#584787]" /> Required
                   </p>
-                  <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-[#334155]">
+                  <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-[#3B2D5C]">
                     {item.required.map((r) => (
                       <li key={r}>• {r}</li>
                     ))}

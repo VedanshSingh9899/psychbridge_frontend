@@ -8,7 +8,7 @@ import { getListenerSession, setListenerSession } from '@/lib/api'
 const PILOT_LISTENER_OTP = '123456'
 
 const INPUT =
-  'h-11 w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 text-sm text-[#0A2540] outline-none transition-all placeholder:text-[#94A3B8] hover:border-[#94A3B8] focus:border-[#0F5257] focus:ring-3 focus:ring-[#0F5257]/12'
+  'h-11 w-full rounded-lg border border-[#D8CBE6] bg-white px-3.5 text-sm text-[#231B38] outline-none transition-all placeholder:text-[#8D84A6] hover:border-[#8D84A6] focus:border-[#584787] focus:ring-3 focus:ring-[#584787]/12'
 
 export default function ListenerLogin() {
   const router = useRouter()
@@ -57,9 +57,9 @@ export default function ListenerLogin() {
 
   if (checkingSession) {
     return (
-      <div className="min-h-screen bg-[#F6F8FA] text-[#0A2540] grid place-items-center px-4">
-        <div className="flex items-center gap-2 text-sm text-[#475569]">
-          <Loader2 className="size-4 animate-spin text-[#0F5257]" />
+      <div className="min-h-screen bg-[#F9F5FA] text-[#231B38] grid place-items-center px-4">
+        <div className="flex items-center gap-2 text-sm text-[#52496B]">
+          <Loader2 className="size-4 animate-spin text-[#584787]" />
           <span>Checking listener session…</span>
         </div>
       </div>
@@ -67,24 +67,24 @@ export default function ListenerLogin() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F6F8FA] text-[#0A2540] flex flex-col justify-center px-4 py-10">
+    <div className="min-h-screen bg-[#F9F5FA] text-[#231B38] flex flex-col justify-center px-4 py-10">
       <div className="mx-auto w-full max-w-md">
-        <div className="mb-6 flex items-center justify-center gap-2.5 text-[#0A2540]">
+        <div className="mb-6 flex items-center justify-center gap-2.5 text-[#231B38]">
           <img src="/psycbridge-logo.png" alt="psycBridge" width={32} height={32} className="size-8 shrink-0 rounded-lg object-cover" />
           <span>
             <strong className="block text-sm font-semibold leading-tight">psycBridge</strong>
-            <span className="block text-[11px] text-[#64748B]">Listener Desk</span>
+            <span className="block text-[11px] text-[#6B6285]">Listener Desk</span>
           </span>
         </div>
 
-        <main className="rounded-xl border border-[#E2E8F0] bg-white p-6 sm:p-8 shadow-[0_1px_3px_rgba(10,37,64,0.06)]">
-          <div className="flex items-center gap-2 text-[#0F5257]">
+        <main className="rounded-xl border border-[#E8DFEE] bg-white p-6 sm:p-8 shadow-[0_1px_3px_rgba(10,37,64,0.06)]">
+          <div className="flex items-center gap-2 text-[#584787]">
             <Headphones className="size-4.5" />
             <p className="font-pro-mono text-[11px] font-medium uppercase tracking-wider">
               Supervised Listener Shift Sign-In
             </p>
           </div>
-          <h1 className="mt-2 text-xl font-semibold tracking-tight text-[#0A2540]">
+          <h1 className="mt-2 text-xl font-semibold tracking-tight text-[#231B38]">
             Sign in to Listener Desk
           </h1>
 
@@ -110,8 +110,8 @@ export default function ListenerLogin() {
               className="mt-5 space-y-4"
             >
               <div>
-                <label className="mb-1.5 block text-[13px] font-medium text-[#1E293B]" htmlFor="listener-name">
-                  Display alias <span className="font-normal text-[#64748B]">(Optional)</span>
+                <label className="mb-1.5 block text-[13px] font-medium text-[#2E2448]" htmlFor="listener-name">
+                  Display alias <span className="font-normal text-[#6B6285]">(Optional)</span>
                 </label>
                 <input
                   id="listener-name"
@@ -124,7 +124,7 @@ export default function ListenerLogin() {
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-[13px] font-medium text-[#1E293B]" htmlFor="listener-phone">
+                <label className="mb-1.5 block text-[13px] font-medium text-[#2E2448]" htmlFor="listener-phone">
                   Registered shift phone (10-digit)
                 </label>
                 <input
@@ -142,7 +142,7 @@ export default function ListenerLogin() {
               </div>
               <button
                 type="submit"
-                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#0F5257] px-5 text-sm font-medium text-white hover:bg-[#0B3F43]"
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#584787] px-5 text-sm font-medium text-white hover:bg-[#473772]"
               >
                 Send Shift Code <ArrowRight className="size-4" />
               </button>
@@ -155,14 +155,14 @@ export default function ListenerLogin() {
               }}
               className="mt-5 space-y-4"
             >
-              <p className="text-sm text-[#475569]">
-                Pilot shift code for <strong className="text-[#0A2540]">{phone}</strong>{' '}
-                <span className="text-xs text-[#64748B]">
-                  (Phase 1 pilot code: <code className="font-pro-mono font-semibold text-[#0A2540]">{PILOT_LISTENER_OTP}</code>)
+              <p className="text-sm text-[#52496B]">
+                Pilot shift code for <strong className="text-[#231B38]">{phone}</strong>{' '}
+                <span className="text-xs text-[#6B6285]">
+                  (Phase 1 pilot code: <code className="font-pro-mono font-semibold text-[#231B38]">{PILOT_LISTENER_OTP}</code>)
                 </span>
               </p>
               <div>
-                <label className="mb-1.5 block text-[13px] font-medium text-[#1E293B]" htmlFor="listener-otp">
+                <label className="mb-1.5 block text-[13px] font-medium text-[#2E2448]" htmlFor="listener-otp">
                   6-digit shift code
                 </label>
                 <input
@@ -180,7 +180,7 @@ export default function ListenerLogin() {
               </div>
               <button
                 type="submit"
-                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#0F5257] px-5 text-sm font-medium text-white hover:bg-[#0B3F43]"
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#584787] px-5 text-sm font-medium text-white hover:bg-[#473772]"
               >
                 Open Listener Desk <ArrowRight className="size-4" />
               </button>
@@ -191,7 +191,7 @@ export default function ListenerLogin() {
                   setOtp('')
                   setErr('')
                 }}
-                className="text-xs text-[#64748B] hover:text-[#0A2540]"
+                className="text-xs text-[#6B6285] hover:text-[#231B38]"
               >
                 ← Wrong number? Go back
               </button>

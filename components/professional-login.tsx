@@ -114,9 +114,9 @@ export default function ProfessionalLoginPage() {
 
   if (checkingSession) {
     return (
-      <div className={`${proSans.className} min-h-screen bg-[#F6F8FA] text-[#0A2540] grid place-items-center px-4`}>
-        <div className="flex items-center gap-2 text-sm text-[#475569]">
-          <Loader2 className="size-4 animate-spin text-[#0F5257]" />
+      <div className={`${proSans.className} min-h-screen bg-[#F9F5FA] text-[#231B38] grid place-items-center px-4`}>
+        <div className="flex items-center gap-2 text-sm text-[#52496B]">
+          <Loader2 className="size-4 animate-spin text-[#584787]" />
           <span>Checking practitioner session…</span>
         </div>
       </div>
@@ -124,18 +124,18 @@ export default function ProfessionalLoginPage() {
   }
 
   return (
-    <div className={`${proSans.className} min-h-screen bg-[#F6F8FA] text-[#0A2540] flex flex-col justify-center px-4 py-10`}>
+    <div className={`${proSans.className} min-h-screen bg-[#F9F5FA] text-[#231B38] flex flex-col justify-center px-4 py-10`}>
       <div className="mx-auto w-full max-w-md">
-        <Link href="/professional" className="mb-7 flex items-center gap-2.5 text-[#0A2540] no-underline">
+        <Link href="/professional" className="mb-7 flex items-center gap-2.5 text-[#231B38] no-underline">
           <img src="/psycbridge-logo.png" alt="psycBridge" width={32} height={32} className="size-8 shrink-0 rounded-lg object-cover" />
           <span>
             <strong className="block text-sm font-semibold leading-tight">psycBridge</strong>
-            <span className="block text-[11px] text-[#64748B]">Practitioner Portal</span>
+            <span className="block text-[11px] text-[#6B6285]">Practitioner Portal</span>
           </span>
         </Link>
 
-        <main className="rounded-xl border border-[#E2E8F0] bg-white p-6 sm:p-8 shadow-[0_1px_3px_rgba(10,37,64,0.06)]">
-          <p className={`${proMono.className} text-[11px] font-medium uppercase tracking-wider text-[#0F5257]`}>
+        <main className="rounded-xl border border-[#E8DFEE] bg-white p-6 sm:p-8 shadow-[0_1px_3px_rgba(10,37,64,0.06)]">
+          <p className={`${proMono.className} text-[11px] font-medium uppercase tracking-wider text-[#584787]`}>
             Practitioner Sign-In
           </p>
 
@@ -150,19 +150,19 @@ export default function ProfessionalLoginPage() {
               <span className="grid size-12 place-items-center rounded-full bg-[#ECFDF5] text-[#059669]">
                 <ShieldCheck className="size-6" />
               </span>
-              <h1 className="mt-4 text-xl font-semibold text-[#0A2540]">Welcome back</h1>
-              <p className="mt-1 text-sm text-[#64748B]">Opening your workspace…</p>
-              <Loader2 className="mt-4 size-4 animate-spin text-[#0F5257]" />
+              <h1 className="mt-4 text-xl font-semibold text-[#231B38]">Welcome back</h1>
+              <p className="mt-1 text-sm text-[#6B6285]">Opening your workspace…</p>
+              <Loader2 className="mt-4 size-4 animate-spin text-[#584787]" />
             </div>
           ) : stage === 'otp' ? (
             <>
-              <h1 className="mt-1 text-xl font-semibold tracking-tight text-[#0A2540]">
+              <h1 className="mt-1 text-xl font-semibold tracking-tight text-[#231B38]">
                 Verify {deliveryChannel === 'email' ? 'your email OTP' : 'your mobile OTP'}
               </h1>
-              <p className="mt-1 text-sm text-[#475569]">
-                Enter the 6-digit code sent to <strong className="text-[#0A2540]">{maskedTarget}</strong>.
+              <p className="mt-1 text-sm text-[#52496B]">
+                Enter the 6-digit code sent to <strong className="text-[#231B38]">{maskedTarget}</strong>.
               </p>
-              {deliveryNote && <p className="mt-1.5 text-xs text-[#0F5257]">{deliveryNote}</p>}
+              {deliveryNote && <p className="mt-1.5 text-xs text-[#584787]">{deliveryNote}</p>}
 
               <div className="mt-5">
                 <OtpBoxes digits={digits} setDigits={setDigits} invalid={!!err && digits.join('').length === 6} />
@@ -179,7 +179,7 @@ export default function ProfessionalLoginPage() {
                 type="button"
                 onClick={() => void verify()}
                 disabled={busy || digits.join('').length < 6}
-                className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#0F5257] px-5 text-sm font-medium text-white hover:bg-[#0B3F43] disabled:opacity-50"
+                className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#584787] px-5 text-sm font-medium text-white hover:bg-[#473772] disabled:opacity-50"
               >
                 {busy ? 'Verifying…' : 'Verify & continue'} <ArrowRight className="size-4" />
               </button>
@@ -187,7 +187,7 @@ export default function ProfessionalLoginPage() {
               <div className="mt-4 flex items-center justify-between text-xs">
                 <button
                   type="button"
-                  className="text-[#64748B] hover:text-[#0A2540]"
+                  className="text-[#6B6285] hover:text-[#231B38]"
                   onClick={() => {
                     setStage('identifier')
                     setErr('')
@@ -196,9 +196,9 @@ export default function ProfessionalLoginPage() {
                   ← Change ID / email
                 </button>
                 {resendIn > 0 ? (
-                  <span className="text-[#64748B]">Resend in {resendIn}s</span>
+                  <span className="text-[#6B6285]">Resend in {resendIn}s</span>
                 ) : (
-                  <button type="button" className="font-semibold text-[#0F5257] hover:underline" onClick={() => void resend()}>
+                  <button type="button" className="font-semibold text-[#584787] hover:underline" onClick={() => void resend()}>
                     Resend code
                   </button>
                 )}
@@ -206,17 +206,17 @@ export default function ProfessionalLoginPage() {
             </>
           ) : (
             <>
-              <h1 className="mt-1 text-xl font-semibold tracking-tight text-[#0A2540]">Sign in to your practice</h1>
-              <p className="mt-1 text-sm text-[#475569]">
+              <h1 className="mt-1 text-xl font-semibold tracking-tight text-[#231B38]">Sign in to your practice</h1>
+              <p className="mt-1 text-sm text-[#52496B]">
                 Use your <strong>Temporary Login ID</strong> (<code className={proMono.className}>PB-PROV-XXXXXX</code>), registered email, or mobile number to receive a live 6-digit OTP.
               </p>
 
               <div className="mt-5">
-                <label htmlFor="login-identifier" className="mb-1.5 block text-[13px] font-medium text-[#1E293B]">
+                <label htmlFor="login-identifier" className="mb-1.5 block text-[13px] font-medium text-[#2E2448]">
                   Temporary Login ID, Email, or Mobile
                 </label>
-                <div className="flex h-11 items-center gap-2.5 rounded-lg border border-[#CBD5E1] bg-white px-3 focus-within:border-[#0F5257] focus-within:ring-3 focus-within:ring-[#0F5257]/12">
-                  <KeyRound className="size-4 shrink-0 text-[#64748B]" />
+                <div className="flex h-11 items-center gap-2.5 rounded-lg border border-[#D8CBE6] bg-white px-3 focus-within:border-[#584787] focus-within:ring-3 focus-within:ring-[#584787]/12">
+                  <KeyRound className="size-4 shrink-0 text-[#6B6285]" />
                   <input
                     id="login-identifier"
                     value={identifier}
@@ -226,7 +226,7 @@ export default function ProfessionalLoginPage() {
                     }}
                     placeholder="PB-PROV-481920 or you@example.com"
                     autoFocus
-                    className="h-full w-full bg-transparent text-sm text-[#0A2540] outline-none placeholder:text-[#94A3B8]"
+                    className="h-full w-full bg-transparent text-sm text-[#231B38] outline-none placeholder:text-[#8D84A6]"
                   />
                 </div>
               </div>
@@ -242,22 +242,22 @@ export default function ProfessionalLoginPage() {
                 type="button"
                 onClick={() => void sendCode()}
                 disabled={busy}
-                className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#0F5257] px-5 text-sm font-medium text-white hover:bg-[#0B3F43] disabled:opacity-50"
+                className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#584787] px-5 text-sm font-medium text-white hover:bg-[#473772] disabled:opacity-50"
               >
                 {busy ? 'Sending OTP…' : 'Send OTP'} <ArrowRight className="size-4" />
               </button>
             </>
           )}
 
-          <div className="mt-6 border-t border-[#E2E8F0] pt-4 text-center text-xs text-[#475569]">
+          <div className="mt-6 border-t border-[#E8DFEE] pt-4 text-center text-xs text-[#52496B]">
             New to psycBridge?{' '}
-            <Link href="/professional/register" className="font-semibold text-[#0F5257] hover:underline no-underline">
+            <Link href="/professional/register" className="font-semibold text-[#584787] hover:underline no-underline">
               Register your practice
             </Link>
           </div>
         </main>
 
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-4 text-xs text-[#64748B]">
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-4 text-xs text-[#6B6285]">
           <span className="flex items-center gap-1.5">
             <Mail className="size-3.5" /> support@psycbridge.in
           </span>

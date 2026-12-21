@@ -85,32 +85,32 @@ export default function PaymentCheckoutModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0A2540]/55 p-0 sm:p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#231B38]/55 p-0 sm:p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-label="Payment Gateway Checkout"
     >
-      <div className="flex max-h-[92dvh] w-full max-w-md flex-col overflow-hidden rounded-t-2xl sm:rounded-2xl border border-[#E2E8F0] bg-white shadow-2xl">
+      <div className="flex max-h-[92dvh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl sm:rounded-2xl border border-[#E5DFF2] bg-white shadow-2xl">
         {/* Header */}
-        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#E2E8F0] bg-[#0A2540] px-4 sm:px-5 py-4 text-white">
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#3D2E63] bg-[#291E44] px-4 sm:px-5 py-4 text-white">
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-pro-mono text-[10px] font-semibold uppercase tracking-wider text-[#5EEAD4]">
+              <span className="font-pro-mono text-[10px] font-semibold uppercase tracking-wider text-[#D4C2F8]">
                 psycBridge Secure Checkout
               </span>
-              <span className="rounded bg-white/15 px-1.5 py-0.5 font-pro-mono text-[10px] font-medium text-white">
+              <span className="rounded-md bg-white/15 px-1.5 py-0.5 font-pro-mono text-[10px] font-medium text-white">
                 {isPlaceholder ? 'GATEWAY SANDBOX' : order.provider.toUpperCase()}
               </span>
             </div>
-            <h2 className="mt-1 text-base font-semibold">{title}</h2>
-            <p className="mt-0.5 text-xs text-[#CBD5E1]">{subtitle}</p>
+            <h2 className="font-editorial mt-1 text-lg font-semibold">{title}</h2>
+            <p className="mt-0.5 text-xs text-[#D5CCE8]">{subtitle}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             disabled={busy}
             aria-label="Close checkout"
-            className="rounded-lg p-1 text-[#CBD5E1] hover:bg-white/10 hover:text-white disabled:opacity-50"
+            className="rounded-lg p-1 text-[#D5CCE8] hover:bg-white/10 hover:text-white disabled:opacity-50"
           >
             <X className="size-4" />
           </button>
@@ -119,24 +119,24 @@ export default function PaymentCheckoutModal({
         {/* Body */}
         <div className="overflow-y-auto p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-5 space-y-4">
           {/* Itemized Breakdown */}
-          <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 space-y-2 text-xs">
+          <div className="rounded-xl border border-[#E6E0F3] bg-[#F8F6FC] p-3.5 space-y-2 text-xs">
             {lineItems.map((item) => (
               <div key={item.label} className="flex items-center justify-between gap-2">
-                <span className={item.highlight ? 'font-medium text-[#B45309]' : 'text-[#475569]'}>
+                <span className={item.highlight ? 'font-medium text-[#B45309]' : 'text-[#52496B]'}>
                   {item.label}
                 </span>
                 <span
                   className={`font-pro-mono font-semibold ${
-                    item.highlight ? 'text-[#B45309]' : 'text-[#0A2540]'
+                    item.highlight ? 'text-[#B45309]' : 'text-[#231B38]'
                   }`}
                 >
                   ₹{item.amountInr.toLocaleString('en-IN')}
                 </span>
               </div>
             ))}
-            <div className="flex items-center justify-between border-t border-[#E2E8F0] pt-2 text-sm">
-              <strong className="text-[#0A2540]">Total Payable</strong>
-              <strong className="font-pro-mono text-base text-[#0F5257]">
+            <div className="flex items-center justify-between border-t border-[#E6E0F3] pt-2 text-sm">
+              <strong className="text-[#231B38]">Total Payable</strong>
+              <strong className="font-pro-mono text-base text-[#4D3C7A]">
                 ₹{order.amountInr.toLocaleString('en-IN')}
               </strong>
             </div>
@@ -144,7 +144,7 @@ export default function PaymentCheckoutModal({
 
           {/* Method selector */}
           <div className="space-y-2">
-            <p className="text-xs font-semibold text-[#1E293B]">Select Payment Method</p>
+            <p className="text-xs font-semibold text-[#2E2448]">Select Payment Method</p>
             <div className="grid grid-cols-3 gap-2">
               {METHODS.map((m) => {
                 const Icon = m.icon
@@ -154,10 +154,10 @@ export default function PaymentCheckoutModal({
                     key={m.id}
                     type="button"
                     onClick={() => setMethod(m.id)}
-                    className={`flex flex-col items-center gap-1 rounded-lg border py-3 px-2 text-center transition-all ${
+                    className={`flex flex-col items-center gap-1 rounded-xl border py-3 px-2 text-center transition-all ${
                       active
-                        ? 'border-2 border-[#0F5257] bg-[#F0FDFA] text-[#0F5257]'
-                        : 'border-[#CBD5E1] bg-white text-[#475569] hover:border-[#94A3B8]'
+                        ? 'border-2 border-[#584787] bg-[#F3EFFB] text-[#3F3068]'
+                        : 'border-[#D4CBE6] bg-white text-[#52496B] hover:border-[#B6A6D4]'
                     }`}
                   >
                     <Icon className="size-4" />
@@ -168,7 +168,7 @@ export default function PaymentCheckoutModal({
             </div>
             {method === 'upi' && (
               <div className="pt-1">
-                <label className="mb-1 block text-[11px] font-medium text-[#475569]" htmlFor="pb-pay-upi">
+                <label className="mb-1 block text-[11px] font-medium text-[#52496B]" htmlFor="pb-pay-upi">
                   UPI ID (Sandbox test handle)
                 </label>
                 <input
@@ -177,14 +177,14 @@ export default function PaymentCheckoutModal({
                   value={upiInput}
                   onChange={(e) => setUpiInput(e.target.value)}
                   placeholder="yourname@upi"
-                  className="h-10.5 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#0A2540] outline-none focus:border-[#0F5257]"
+                  className="h-10.5 w-full rounded-xl border border-[#D4CBE6] bg-white px-3 text-sm text-[#231B38] outline-none focus:border-[#584787]"
                 />
               </div>
             )}
           </div>
 
           {isPlaceholder && (
-            <div className="rounded-lg border border-[#BAE6FD] bg-[#F0F9FF] px-3 py-2 text-[11px] text-[#0369A1]">
+            <div className="rounded-xl border border-[#D4C6EE] bg-[#F3EFFB] px-3 py-2 text-[11px] text-[#3B2D5C]">
               <strong className="font-semibold">Gateway Integration Ready:</strong> Running in sandbox placeholder
               mode with real server-side HMAC-SHA256 signature verification. Order{' '}
               <code className="font-pro-mono">{order.providerOrderId}</code>.
@@ -192,7 +192,7 @@ export default function PaymentCheckoutModal({
           )}
 
           {err && (
-            <div className="flex items-center gap-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
+            <div className="flex items-center gap-2 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
               <AlertCircle className="size-4 shrink-0" />
               <span>{err}</span>
             </div>
@@ -204,7 +204,7 @@ export default function PaymentCheckoutModal({
               type="button"
               onClick={onClose}
               disabled={busy}
-              className="h-11 rounded-lg border border-[#CBD5E1] bg-white px-4 text-xs font-medium text-[#334155] hover:bg-[#F8FAFC] disabled:opacity-50"
+              className="h-11 rounded-xl border border-[#D4CBE6] bg-white px-4 text-xs font-medium text-[#3B2D5C] hover:bg-[#F5F1FC] disabled:opacity-50"
             >
               Cancel
             </button>
@@ -212,7 +212,7 @@ export default function PaymentCheckoutModal({
               type="button"
               onClick={() => void handlePay()}
               disabled={busy}
-              className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-[#0F5257] px-4 text-sm font-semibold text-white hover:bg-[#0B3F43] disabled:opacity-60"
+              className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#584787] px-4 text-sm font-semibold text-white hover:bg-[#473772] disabled:opacity-60"
             >
               {busy ? (
                 <>
@@ -226,12 +226,12 @@ export default function PaymentCheckoutModal({
             </button>
           </div>
 
-          <div className="flex items-center justify-between text-[11px] text-[#64748B] pt-1 border-t border-[#F1F5F9]">
+          <div className="flex items-center justify-between text-[11px] text-[#6B6285] pt-1 border-t border-[#EFEAF9]">
             <span className="inline-flex items-center gap-1">
               <LockKeyhole className="size-3 text-[#059669]" /> 256-bit encrypted checkout
             </span>
             <span className="inline-flex items-center gap-1">
-              <ShieldCheck className="size-3 text-[#0F5257]" /> HMAC verified
+              <ShieldCheck className="size-3 text-[#584787]" /> HMAC verified
             </span>
           </div>
         </div>

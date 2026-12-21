@@ -145,9 +145,9 @@ export default function VideoCallRoom({ roomId }: VideoCallRoomProps) {
 
   if (loading) {
     return (
-      <div className="min-h-dvh bg-[#0A2540] text-white grid place-items-center px-4">
-        <div className="flex items-center gap-2.5 text-sm text-[#CBD5E1]">
-          <Loader2 className="size-5 animate-spin text-[#5EEAD4]" />
+      <div className="min-h-dvh bg-[#1C152E] text-white grid place-items-center px-4">
+        <div className="flex items-center gap-2.5 text-sm text-[#D5CCE8]">
+          <Loader2 className="size-5 animate-spin text-[#C8B6F6]" />
           <span>Verifying encrypted consultation room…</span>
         </div>
       </div>
@@ -156,25 +156,25 @@ export default function VideoCallRoom({ roomId }: VideoCallRoomProps) {
 
   if (error || !room) {
     return (
-      <div className="min-h-dvh bg-[#F6F8FA] text-[#0A2540] grid place-items-center px-4">
-        <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-7 text-center shadow-sm space-y-4">
+      <div className="min-h-dvh lavender-paper-bg text-[#231B38] grid place-items-center px-4">
+        <div className="w-full max-w-md rounded-2xl border border-[#E5DFF2] bg-white p-7 text-center shadow-[0_8px_28px_rgba(35,27,56,0.06)] space-y-4">
           <span className="mx-auto grid size-12 place-items-center rounded-full bg-[#FEF2F2] text-[#DC2626]">
             <AlertCircle className="size-6" />
           </span>
-          <h1 className="text-lg font-semibold">Consultation Room Unavailable</h1>
-          <p className="text-sm text-[#475569]">{error}</p>
+          <h1 className="font-editorial text-2xl font-semibold text-[#231B38]">Consultation Room Unavailable</h1>
+          <p className="text-sm text-[#52496B]">{error}</p>
           <div className="flex flex-wrap justify-center gap-2.5 pt-2">
             {authNeeded && (
               <Link
                 href={`/login?next=${encodeURIComponent(`/video-call/${roomId}`)}`}
-                className="inline-flex h-10 items-center rounded-lg bg-[#0F5257] px-4 text-xs font-semibold text-white hover:bg-[#0B3F43] no-underline"
+                className="inline-flex h-10 items-center rounded-xl bg-[#584787] px-4 text-xs font-semibold text-white hover:bg-[#473772] no-underline"
               >
                 Sign in to join room
               </Link>
             )}
             <Link
               href="/seeker"
-              className="inline-flex h-10 items-center rounded-lg border border-[#CBD5E1] bg-white px-4 text-xs font-medium text-[#0A2540] hover:bg-[#F8FAFC] no-underline"
+              className="inline-flex h-10 items-center rounded-xl border border-[#D4CBE6] bg-white px-4 text-xs font-medium text-[#231B38] hover:bg-[#F5F1FC] no-underline"
             >
               Return to Portal
             </Link>
@@ -187,15 +187,15 @@ export default function VideoCallRoom({ roomId }: VideoCallRoomProps) {
   const returnHref = room.participantRole === 'practitioner' ? '/professional/dashboard' : '/seeker'
 
   return (
-    <div className="min-h-dvh bg-[#0B1626] text-white flex flex-col">
+    <div className="min-h-dvh bg-[#171126] text-white flex flex-col">
       {/* Header */}
-      <header className="sticky top-0 z-20 border-b border-white/10 bg-[#0A2540]/95 px-3.5 sm:px-6 backdrop-blur-sm">
+      <header className="sticky top-0 z-20 border-b border-white/10 bg-[#221938]/95 px-3.5 sm:px-6 backdrop-blur-sm">
         <div className="mx-auto flex h-14 sm:h-15 max-w-6xl items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <img src="/psycbridge-logo.png" alt="psycBridge" width={30} height={30} className="size-7.5 shrink-0 rounded-lg object-cover" />
             <div className="min-w-0">
               <strong className="block truncate text-xs sm:text-sm font-semibold leading-tight">psycBridge Video Room</strong>
-              <span className="block truncate font-pro-mono text-[10px] sm:text-[11px] text-[#5EEAD4]">{room.roomId}</span>
+              <span className="block truncate font-pro-mono text-[10px] sm:text-[11px] text-[#C8B6F6]">{room.roomId}</span>
             </div>
           </div>
 
@@ -206,14 +206,14 @@ export default function VideoCallRoom({ roomId }: VideoCallRoomProps) {
             <button
               type="button"
               onClick={() => void handleCopy()}
-              className="inline-flex h-8.5 items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-2.5 sm:px-3 font-medium text-white hover:bg-white/10"
+              className="inline-flex h-8.5 items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-2.5 sm:px-3 font-medium text-white hover:bg-white/10"
             >
-              {copied ? <Check className="size-3.5 text-[#5EEAD4]" /> : <Copy className="size-3.5" />}
+              {copied ? <Check className="size-3.5 text-[#C8B6F6]" /> : <Copy className="size-3.5" />}
               <span>{copied ? 'Copied' : 'Copy'}</span>
             </button>
             <Link
               href={returnHref}
-              className="inline-flex h-8.5 items-center rounded-lg border border-white/15 bg-white/5 px-2.5 sm:px-3 font-medium text-[#CBD5E1] hover:bg-white/10 no-underline"
+              className="inline-flex h-8.5 items-center rounded-xl border border-white/15 bg-white/5 px-2.5 sm:px-3 font-medium text-[#D5CCE8] hover:bg-white/10 no-underline"
             >
               Exit
             </Link>
@@ -224,7 +224,7 @@ export default function VideoCallRoom({ roomId }: VideoCallRoomProps) {
       {/* Main Call Stage */}
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 sm:gap-5 px-3.5 py-4 sm:px-6 sm:py-6 lg:flex-row">
         <div className="flex-1 flex flex-col gap-3.5 sm:gap-4">
-          <div className="relative flex-1 min-h-[280px] sm:min-h-[360px] overflow-hidden rounded-2xl border border-white/10 bg-[#112238] flex flex-col items-center justify-center p-4 sm:p-6">
+          <div className="relative flex-1 min-h-[280px] sm:min-h-[360px] overflow-hidden rounded-2xl border border-white/10 bg-[#241B3B] flex flex-col items-center justify-center p-4 sm:p-6">
             {inCall ? (
               <>
                 <video
@@ -236,7 +236,7 @@ export default function VideoCallRoom({ roomId }: VideoCallRoomProps) {
                 />
                 {!camOn && (
                   <div className="flex flex-col items-center gap-3 text-center">
-                    <span className="grid size-20 place-items-center rounded-full bg-[#0F5257] text-2xl font-bold">
+                    <span className="grid size-20 place-items-center rounded-full bg-[#584787] text-2xl font-bold">
                       {(room.participantRole === 'practitioner' ? room.practitionerName : room.seekerAlias).slice(0, 2).toUpperCase()}
                     </span>
                     <p className="text-sm font-medium text-white">Camera paused · Audio room active</p>
@@ -248,22 +248,22 @@ export default function VideoCallRoom({ roomId }: VideoCallRoomProps) {
               </>
             ) : callEnded ? (
               <div className="max-w-sm text-center space-y-3">
-                <ShieldCheck className="mx-auto size-10 text-[#5EEAD4]" />
-                <h2 className="text-xl font-semibold">Consultation Call Ended</h2>
-                <p className="text-xs text-[#94A3B8]">
+                <ShieldCheck className="mx-auto size-10 text-[#C8B6F6]" />
+                <h2 className="font-editorial text-2xl font-semibold">Consultation Call Ended</h2>
+                <p className="text-xs text-[#BEB4D6]">
                   Duration: {mm}:{ss}. Your session record remains private and compliant with MHCA 2017 &amp; DPDP Act 2023.
                 </p>
                 <div className="flex justify-center gap-2.5 pt-2">
                   <button
                     type="button"
                     onClick={() => void joinCall()}
-                    className="h-10 rounded-lg bg-[#0F5257] px-4 text-xs font-semibold text-white hover:bg-[#0B3F43]"
+                    className="h-10 rounded-xl bg-[#584787] px-4 text-xs font-semibold text-white hover:bg-[#6A579F]"
                   >
                     Rejoin Room
                   </button>
                   <Link
                     href={returnHref}
-                    className="inline-flex h-10 items-center rounded-lg border border-white/15 bg-white/5 px-4 text-xs font-medium text-white no-underline hover:bg-white/10"
+                    className="inline-flex h-10 items-center rounded-xl border border-white/15 bg-white/5 px-4 text-xs font-medium text-white no-underline hover:bg-white/10"
                   >
                     Back to Dashboard
                   </Link>
@@ -271,12 +271,12 @@ export default function VideoCallRoom({ roomId }: VideoCallRoomProps) {
               </div>
             ) : (
               <div className="max-w-md text-center space-y-4">
-                <span className="mx-auto grid size-16 place-items-center rounded-2xl bg-[#0F5257]/30 border border-[#5EEAD4]/30 text-[#5EEAD4]">
+                <span className="mx-auto grid size-16 place-items-center rounded-2xl bg-[#584787]/35 border border-[#C8B6F6]/30 text-[#D8CAFA]">
                   <Video className="size-8" />
                 </span>
                 <div>
-                  <h1 className="text-xl font-semibold">Ready to join your Online Consultation?</h1>
-                  <p className="mt-1 text-xs text-[#94A3B8]">
+                  <h1 className="font-editorial text-2xl font-semibold">Ready to join your Online Consultation?</h1>
+                  <p className="mt-1 text-xs text-[#BEB4D6]">
                     You are authenticated as{' '}
                     <strong className="text-white">
                       {room.participantRole === 'practitioner' ? room.practitionerName : room.seekerAlias}
@@ -287,7 +287,7 @@ export default function VideoCallRoom({ roomId }: VideoCallRoomProps) {
                 <button
                   type="button"
                   onClick={() => void joinCall()}
-                  className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#0F5257] px-6 text-sm font-semibold text-white hover:bg-[#136A70]"
+                  className="inline-flex h-11.5 items-center gap-2 rounded-xl bg-[#6A579F] px-6 text-sm font-semibold text-white hover:bg-[#7A66B3]"
                 >
                   <Video className="size-4" /> Join Video Call Now
                 </button>
@@ -296,14 +296,14 @@ export default function VideoCallRoom({ roomId }: VideoCallRoomProps) {
           </div>
 
           {mediaNotice && (
-            <div className="rounded-lg border border-amber-400/30 bg-amber-500/10 px-3.5 py-2 text-xs text-amber-200">
+            <div className="rounded-xl border border-amber-400/30 bg-amber-500/10 px-3.5 py-2 text-xs text-amber-200">
               {mediaNotice}
             </div>
           )}
 
           {/* Call Controls Bar */}
           {inCall && (
-            <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 rounded-2xl border border-white/10 bg-[#0F1E33] px-3 sm:px-5 py-3">
+            <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 rounded-2xl border border-white/10 bg-[#221938] px-3 sm:px-5 py-3">
               <button
                 type="button"
                 onClick={toggleMic}
@@ -336,33 +336,33 @@ export default function VideoCallRoom({ roomId }: VideoCallRoomProps) {
         </div>
 
         {/* Session Info Sidebar */}
-        <aside className="w-full lg:w-80 rounded-2xl border border-white/10 bg-[#0F1E33] p-5 space-y-4">
+        <aside className="w-full lg:w-80 rounded-2xl border border-white/10 bg-[#221938] p-5 space-y-4">
           <div>
-            <p className="font-pro-mono text-[10px] font-semibold uppercase tracking-wider text-[#5EEAD4]">
+            <p className="font-pro-mono text-[10px] font-semibold uppercase tracking-wider text-[#C8B6F6]">
               Consultation Details
             </p>
-            <h2 className="mt-1 text-base font-semibold text-white">{room.practitionerName}</h2>
-            <p className="text-xs text-[#94A3B8]">{room.practitionerCategory}</p>
+            <h2 className="font-editorial mt-1 text-lg font-semibold text-white">{room.practitionerName}</h2>
+            <p className="text-xs text-[#BEB4D6]">{room.practitionerCategory}</p>
             <div className="mt-2">
               {room.practitionerTier === 'psychologist_gold' ? (
                 <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">
                   <Crown className="size-3" /> {room.practitionerTierLabel}
                 </span>
               ) : (
-                <span className="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-[#CBD5E1]">
+                <span className="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-[#D5CCE8]">
                   {room.practitionerTierLabel}
                 </span>
               )}
             </div>
           </div>
 
-          <div className="space-y-2 border-t border-white/10 pt-3 text-xs text-[#CBD5E1]">
+          <div className="space-y-2 border-t border-white/10 pt-3 text-xs text-[#D5CCE8]">
             <div className="flex justify-between">
-              <span className="text-[#94A3B8]">Client Alias</span>
+              <span className="text-[#BEB4D6]">Client Alias</span>
               <strong className="text-white">{room.seekerAlias}</strong>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#94A3B8]">Scheduled</span>
+              <span className="text-[#BEB4D6]">Scheduled</span>
               <strong className="text-white">
                 {new Date(room.scheduledStartAt).toLocaleString('en-IN', {
                   day: 'numeric',
@@ -373,12 +373,12 @@ export default function VideoCallRoom({ roomId }: VideoCallRoomProps) {
               </strong>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#94A3B8]">Status</span>
+              <span className="text-[#BEB4D6]">Status</span>
               <strong className="text-emerald-300 uppercase font-pro-mono">{room.status}</strong>
             </div>
           </div>
 
-          <div className="rounded-xl border border-white/10 bg-white/5 p-3 text-[11px] text-[#94A3B8] leading-relaxed">
+          <div className="rounded-xl border border-white/10 bg-white/5 p-3 text-[11px] text-[#BEB4D6] leading-relaxed">
             This room is hosted on psycBridge&apos;s internal video call route and restricted exclusively to the
             confirmed client and assigned psychologist.
           </div>

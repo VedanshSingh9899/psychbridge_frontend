@@ -151,8 +151,8 @@ const PRACTICE_SETTINGS = [
 
 // Stripe Connect / Zocdoc / Cal.com crisp light input styling
 const INPUT =
-  'h-11 w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 text-sm text-[#0A2540] outline-none transition-all placeholder:text-[#94A3B8] hover:border-[#94A3B8] focus:border-[#0F5257] focus:ring-3 focus:ring-[#0F5257]/12'
-const LABEL = 'mb-1.5 block text-[13px] font-medium text-[#1E293B]'
+  'h-11 w-full rounded-lg border border-[#D8CBE6] bg-white px-3.5 text-sm text-[#231B38] outline-none transition-all placeholder:text-[#8D84A6] hover:border-[#8D84A6] focus:border-[#584787] focus:ring-3 focus:ring-[#584787]/12'
+const LABEL = 'mb-1.5 block text-[13px] font-medium text-[#2E2448]'
 
 function FieldLabel({
   htmlFor,
@@ -167,7 +167,7 @@ function FieldLabel({
     <label className={LABEL} htmlFor={htmlFor}>
       {children}{' '}
       {optional ? (
-        <span className="font-normal text-[#64748B]">(Optional)</span>
+        <span className="font-normal text-[#6B6285]">(Optional)</span>
       ) : (
         <span className="text-[#DC2626]">*</span>
       )}
@@ -904,9 +904,9 @@ export default function ProfessionalRegisterPage() {
 
   if (hydrating) {
     return (
-      <div className={`${proSans.className} min-h-screen bg-[#F6F8FA] text-[#0A2540] grid place-items-center px-4`}>
-        <div className="flex items-center gap-2 text-sm text-[#475569]">
-          <Loader2 className="size-4 animate-spin text-[#0F5257]" />
+      <div className={`${proSans.className} min-h-screen bg-[#F9F5FA] text-[#231B38] grid place-items-center px-4`}>
+        <div className="flex items-center gap-2 text-sm text-[#52496B]">
+          <Loader2 className="size-4 animate-spin text-[#584787]" />
           <span>Loading your registration progress…</span>
         </div>
       </div>
@@ -919,22 +919,22 @@ export default function ProfessionalRegisterPage() {
   if (step === 5 && receipt) {
     const tempId = receipt.temporaryLoginId || receipt.provisionalWorkspaceId
     return (
-      <div className={`${proSans.className} min-h-screen bg-[#F6F8FA] text-[#0A2540]`}>
-        <header className="border-b border-[#E2E8F0] bg-white">
+      <div className={`${proSans.className} min-h-screen bg-[#F9F5FA] text-[#231B38]`}>
+        <header className="border-b border-[#E8DFEE] bg-white">
           <div className="mx-auto flex h-15 max-w-5xl items-center justify-between px-4 sm:px-6">
-            <Link href="/professional" className="flex items-center gap-2.5 text-[#0A2540] no-underline">
+            <Link href="/professional" className="flex items-center gap-2.5 text-[#231B38] no-underline">
               <img src="/psycbridge-logo.png" alt="psycBridge" width={32} height={32} className="size-8 shrink-0 rounded-lg object-cover" />
               <span className="text-sm font-semibold tracking-tight">psycBridge · Practitioner Portal</span>
             </Link>
-            <Link href="/professional/dashboard" className="text-xs font-semibold text-[#0F5257] hover:underline no-underline">
+            <Link href="/professional/dashboard" className="text-xs font-semibold text-[#584787] hover:underline no-underline">
               Open Workspace →
             </Link>
           </div>
         </header>
 
         <main className="mx-auto max-w-2xl px-4 py-10">
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 sm:p-8 shadow-[0_1px_3px_rgba(10,37,64,0.06)]">
-            <div className="flex items-start gap-4 border-b border-[#E2E8F0] pb-6">
+          <div className="rounded-xl border border-[#E8DFEE] bg-white p-6 sm:p-8 shadow-[0_1px_3px_rgba(10,37,64,0.06)]">
+            <div className="flex items-start gap-4 border-b border-[#E8DFEE] pb-6">
               <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#ECFDF5] text-[#059669]">
                 <CheckCircle2 className="size-6" />
               </span>
@@ -942,21 +942,21 @@ export default function ProfessionalRegisterPage() {
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#059669]">
                   Application received · Provisional access active
                 </p>
-                <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#0A2540]">
+                <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#231B38]">
                   Thank you, {name.split(' ')[0]}
                 </h1>
-                <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
+                <p className="mt-1.5 text-sm leading-relaxed text-[#52496B]">
                   Your credentials and KYC documents are saved and queued for admin verification ({receipt.statutoryLookupQueue}). We will notify{' '}
-                  <span className="font-medium text-[#0A2540]">{email}</span>
+                  <span className="font-medium text-[#231B38]">{email}</span>
                   {phone ? (
                     <>
-                      {' '}and <span className="font-medium text-[#0A2540]">+91 {phone}</span>
+                      {' '}and <span className="font-medium text-[#231B38]">+91 {phone}</span>
                     </>
                   ) : null}{' '}
                   within {receipt.estimatedSlaHours}.
                 </p>
                 <div className="mt-4 flex flex-wrap gap-2 text-xs">
-                  <span className={`${proMono.className} rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-[#0A2540]`}>
+                  <span className={`${proMono.className} rounded-md border border-[#E8DFEE] bg-[#FAF6FB] px-2.5 py-1 text-[#231B38]`}>
                     App ID: <strong>{receipt.applicationId}</strong>
                   </span>
                   <span className={`${proMono.className} rounded-md border border-[#A7F3D0] bg-[#ECFDF5] px-2.5 py-1 text-[#047857]`}>
@@ -971,22 +971,22 @@ export default function ProfessionalRegisterPage() {
                         setTimeout(() => setCopiedId(false), 2000)
                       }
                     }}
-                    className="rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs font-medium text-[#0A2540] hover:bg-[#F8FAFC]"
+                    className="rounded-md border border-[#D8CBE6] bg-white px-2.5 py-1 text-xs font-medium text-[#231B38] hover:bg-[#FAF6FB]"
                   >
                     {copiedId ? 'Copied ✓' : 'Copy ID'}
                   </button>
                 </div>
                 {receipt.loginHint && (
-                  <p className="mt-2.5 text-xs text-[#475569]">{receipt.loginHint}</p>
+                  <p className="mt-2.5 text-xs text-[#52496B]">{receipt.loginHint}</p>
                 )}
               </div>
             </div>
 
             <div className="mt-6">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-[#6B6285]">
                 Verification checklist
               </h2>
-              <div className="mt-3 divide-y divide-[#E2E8F0] rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]">
+              <div className="mt-3 divide-y divide-[#E8DFEE] rounded-lg border border-[#E8DFEE] bg-[#FAF6FB]">
                 {[
                   {
                     title:
@@ -1013,10 +1013,10 @@ export default function ProfessionalRegisterPage() {
                 ].map((item) => (
                   <div key={item.title} className="flex items-center justify-between gap-4 px-4 py-3">
                     <div>
-                      <p className="text-sm font-medium text-[#0A2540]">{item.title}</p>
-                      <p className="text-xs text-[#64748B]">{item.sub}</p>
+                      <p className="text-sm font-medium text-[#231B38]">{item.title}</p>
+                      <p className="text-xs text-[#6B6285]">{item.sub}</p>
                     </div>
-                    <span className="shrink-0 rounded-md border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-medium text-[#475569]">
+                    <span className="shrink-0 rounded-md border border-[#E8DFEE] bg-white px-2.5 py-1 text-xs font-medium text-[#52496B]">
                       {item.tag}
                     </span>
                   </div>
@@ -1034,9 +1034,9 @@ export default function ProfessionalRegisterPage() {
                   <li>✓ Sandbox SOAP note templates</li>
                 </ul>
               </div>
-              <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
-                <p className="text-xs font-semibold text-[#334155]">Locked until audit clears</p>
-                <ul className="mt-2 space-y-1.5 text-xs text-[#64748B]">
+              <div className="rounded-lg border border-[#E8DFEE] bg-[#FAF6FB] p-4">
+                <p className="text-xs font-semibold text-[#3B2D5C]">Locked until audit clears</p>
+                <ul className="mt-2 space-y-1.5 text-xs text-[#6B6285]">
                   <li>• Accepting live paying / Talk Now clients</li>
                   <li>• Public verified directory profile</li>
                   <li>• Circle referral handoffs (up to 3 hops)</li>
@@ -1045,14 +1045,14 @@ export default function ProfessionalRegisterPage() {
               </div>
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] pt-5">
-              <p className="text-xs text-[#64748B]">
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E8DFEE] pt-5">
+              <p className="text-xs text-[#6B6285]">
                 You are already signed in. Save your Temporary Login ID for future sign-ins.
               </p>
               <Link href="/professional/dashboard" className="no-underline">
                 <button
                   type="button"
-                  className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#0F5257] px-5 text-sm font-medium text-white hover:bg-[#0B3F43]"
+                  className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#584787] px-5 text-sm font-medium text-white hover:bg-[#473772]"
                 >
                   Open Your Workspace <ArrowRight className="size-4" />
                 </button>
@@ -1065,15 +1065,15 @@ export default function ProfessionalRegisterPage() {
   }
 
   return (
-    <div className={`${proSans.className} min-h-screen bg-[#F6F8FA] text-[#0A2540]`}>
+    <div className={`${proSans.className} min-h-screen bg-[#F9F5FA] text-[#231B38]`}>
       {/* Clean Top Bar */}
-      <header className="sticky top-0 z-20 border-b border-[#E2E8F0] bg-white">
+      <header className="sticky top-0 z-20 border-b border-[#E8DFEE] bg-white">
         <div className="mx-auto flex h-15 max-w-3xl items-center justify-between gap-3 px-4 sm:px-6">
-          <Link href="/professional" className="flex items-center gap-2.5 text-[#0A2540] no-underline">
+          <Link href="/professional" className="flex items-center gap-2.5 text-[#231B38] no-underline">
             <img src="/psycbridge-logo.png" alt="psycBridge" width={32} height={32} className="size-8 shrink-0 rounded-lg object-cover" />
             <span>
               <strong className="block text-sm font-semibold leading-tight">psycBridge</strong>
-              <span className="block text-[11px] text-[#64748B]">Practitioner Registration</span>
+              <span className="block text-[11px] text-[#6B6285]">Practitioner Registration</span>
             </span>
           </Link>
 
@@ -1082,7 +1082,7 @@ export default function ProfessionalRegisterPage() {
               href="/professional/field-guide"
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:inline-block text-[11px] text-[#64748B] hover:text-[#0A2540] hover:underline no-underline"
+              className="hidden sm:inline-block text-[11px] text-[#6B6285] hover:text-[#231B38] hover:underline no-underline"
             >
               Required vs Optional ↗
             </Link>
@@ -1090,13 +1090,13 @@ export default function ProfessionalRegisterPage() {
               href="/professional/terms"
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:inline-block text-[11px] text-[#64748B] hover:text-[#0A2540] hover:underline no-underline"
+              className="hidden sm:inline-block text-[11px] text-[#6B6285] hover:text-[#231B38] hover:underline no-underline"
             >
               Terms ↗
             </Link>
             <Link
               href="/professional/login"
-              className="font-semibold text-[#0F5257] hover:underline no-underline"
+              className="font-semibold text-[#584787] hover:underline no-underline"
             >
               Sign in
             </Link>
@@ -1106,7 +1106,7 @@ export default function ProfessionalRegisterPage() {
 
       <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
         {/* Horizontal Steps on Top */}
-        <nav aria-label="Registration steps" className="mb-6 rounded-xl border border-[#E2E8F0] bg-white px-4 py-3.5 sm:px-6 shadow-[0_1px_2px_rgba(10,37,64,0.04)]">
+        <nav aria-label="Registration steps" className="mb-6 rounded-xl border border-[#E8DFEE] bg-white px-4 py-3.5 sm:px-6 shadow-[0_1px_2px_rgba(10,37,64,0.04)]">
           <ol className="flex items-center justify-between gap-2">
             {STEPS.map((s, i) => {
               const done = i < step
@@ -1132,27 +1132,27 @@ export default function ProfessionalRegisterPage() {
                         done
                           ? 'border border-[#A7F3D0] bg-[#ECFDF5] text-[#059669]'
                           : active
-                            ? 'bg-[#0F5257] text-white'
-                            : 'bg-[#E2E8F0] text-[#475569]'
+                            ? 'bg-[#584787] text-white'
+                            : 'bg-[#E8DFEE] text-[#52496B]'
                       }`}
                     >
                       {done ? <Check className="size-3.5" /> : i + 1}
                     </span>
                     <span className="hidden md:block whitespace-nowrap">
-                      <span className={`block text-xs font-semibold ${active ? 'text-[#0A2540]' : done ? 'text-[#059669]' : 'text-[#64748B]'}`}>
+                      <span className={`block text-xs font-semibold ${active ? 'text-[#231B38]' : done ? 'text-[#059669]' : 'text-[#6B6285]'}`}>
                         {s.title}
                       </span>
                     </span>
                   </button>
                   {i < STEPS.length - 1 && (
-                    <span className={`h-px flex-1 ${done ? 'bg-[#6EE7B7]' : 'bg-[#E2E8F0]'}`} />
+                    <span className={`h-px flex-1 ${done ? 'bg-[#6EE7B7]' : 'bg-[#E8DFEE]'}`} />
                   )}
                 </li>
               )
             })}
           </ol>
-          <div className="mt-2 flex items-center justify-between text-[11px] text-[#64748B] md:hidden">
-            <span className="font-medium text-[#0A2540]">
+          <div className="mt-2 flex items-center justify-between text-[11px] text-[#6B6285] md:hidden">
+            <span className="font-medium text-[#231B38]">
               Step {step + 1} of {STEPS.length}: {STEPS[step].title}
             </span>
             <span>{STEPS[step].sub}</span>
@@ -1173,19 +1173,19 @@ export default function ProfessionalRegisterPage() {
         )}
 
         {/* Main Centered Form Card */}
-        <main className="rounded-xl border border-[#E2E8F0] bg-white shadow-[0_1px_3px_rgba(10,37,64,0.06)]">
+        <main className="rounded-xl border border-[#E8DFEE] bg-white shadow-[0_1px_3px_rgba(10,37,64,0.06)]">
             <div className="p-6 sm:p-8">
               {/* ============================================================
                   STEP 1: PERSONAL & IDENTITY
                  ============================================================ */}
               {step === 0 && (
                 <>
-                  <div className="border-b border-[#E2E8F0] pb-4">
-                    <p className={`${proMono.className} text-[11px] font-medium text-[#0F5257]`}>STEP 1 OF 5</p>
-                    <h1 className="mt-1 text-xl sm:text-2xl font-semibold tracking-tight text-[#0A2540]">
+                  <div className="border-b border-[#E8DFEE] pb-4">
+                    <p className={`${proMono.className} text-[11px] font-medium text-[#584787]`}>STEP 1 OF 5</p>
+                    <h1 className="mt-1 text-xl sm:text-2xl font-semibold tracking-tight text-[#231B38]">
                       Personal &amp; identity details
                     </h1>
-                    <p className="mt-1 text-sm text-[#475569]">
+                    <p className="mt-1 text-sm text-[#52496B]">
                       Use your legal details as printed on your degree or council certificate. Seekers never see your private KYC data.
                     </p>
                   </div>
@@ -1200,7 +1200,7 @@ export default function ProfessionalRegisterPage() {
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                       />
-                      <p className="mt-1 text-xs text-[#64748B]">Matched during NMC / RCI / University verification.</p>
+                      <p className="mt-1 text-xs text-[#6B6285]">Matched during NMC / RCI / University verification.</p>
                     </div>
 
                     <div>
@@ -1214,7 +1214,7 @@ export default function ProfessionalRegisterPage() {
                         onChange={(e) => setDob(e.target.value)}
                       />
                       {dob && ageFromDob(dob) >= 0 && (
-                        <p className="mt-1 text-xs text-[#64748B]">Age: {ageFromDob(dob)} years</p>
+                        <p className="mt-1 text-xs text-[#6B6285]">Age: {ageFromDob(dob)} years</p>
                       )}
                     </div>
 
@@ -1266,14 +1266,14 @@ export default function ProfessionalRegisterPage() {
 
                     <div>
                       <FieldLabel htmlFor="pf-phone" optional>Mobile number</FieldLabel>
-                      <div className="flex h-11 items-center gap-2 rounded-lg border border-[#CBD5E1] bg-white px-3 focus-within:border-[#0F5257] focus-within:ring-3 focus-within:ring-[#0F5257]/12">
-                        <span className={`${proMono.className} text-sm font-medium text-[#64748B]`}>+91</span>
-                        <span className="h-5 w-px bg-[#E2E8F0]" />
+                      <div className="flex h-11 items-center gap-2 rounded-lg border border-[#D8CBE6] bg-white px-3 focus-within:border-[#584787] focus-within:ring-3 focus-within:ring-[#584787]/12">
+                        <span className={`${proMono.className} text-sm font-medium text-[#6B6285]`}>+91</span>
+                        <span className="h-5 w-px bg-[#E8DFEE]" />
                         <input
                           id="pf-phone"
                           inputMode="numeric"
                           maxLength={10}
-                          className={`${proMono.className} h-full w-full bg-transparent text-sm text-[#0A2540] outline-none placeholder:text-[#94A3B8]`}
+                          className={`${proMono.className} h-full w-full bg-transparent text-sm text-[#231B38] outline-none placeholder:text-[#8D84A6]`}
                           placeholder="9876543210"
                           value={phone}
                           onChange={(e) => {
@@ -1284,8 +1284,8 @@ export default function ProfessionalRegisterPage() {
                       </div>
                     </div>
 
-                    <div className="sm:col-span-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-4">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+                    <div className="sm:col-span-2 rounded-lg border border-[#E8DFEE] bg-[#FAF6FB] p-4 space-y-4">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-[#6B6285]">
                         Optional Profile Details
                       </p>
                       <div className="grid gap-4 sm:grid-cols-2">
@@ -1318,17 +1318,17 @@ export default function ProfessionalRegisterPage() {
                         <button
                           type="button"
                           onClick={detectLocation}
-                          className="inline-flex items-center gap-1.5 rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-medium text-[#334155] hover:bg-[#F1F5F9]"
+                          className="inline-flex items-center gap-1.5 rounded-md border border-[#D8CBE6] bg-white px-2.5 py-1.5 text-xs font-medium text-[#3B2D5C] hover:bg-[#F3ECF8]"
                         >
                           {geoBusy ? <Loader2 className="size-3.5 animate-spin" /> : <Navigation className="size-3.5" />}
                           {geoBusy ? 'Detecting…' : 'Attach GPS location (Optional)'}
                         </button>
                         {geoChip && (
-                          <span className={`${proMono.className} inline-flex items-center gap-1 rounded-md border border-[#CBD5E1] bg-white px-2 py-1 text-xs text-[#0F5257]`}>
+                          <span className={`${proMono.className} inline-flex items-center gap-1 rounded-md border border-[#D8CBE6] bg-white px-2 py-1 text-xs text-[#584787]`}>
                             <MapPin className="size-3" /> {geoChip}
                           </span>
                         )}
-                        {geoNote && <span className="text-xs text-[#64748B]">{geoNote}</span>}
+                        {geoNote && <span className="text-xs text-[#6B6285]">{geoNote}</span>}
                       </div>
                     </div>
                   </div>
@@ -1340,12 +1340,12 @@ export default function ProfessionalRegisterPage() {
                  ============================================================ */}
               {step === 1 && (
                 <>
-                  <div className="border-b border-[#E2E8F0] pb-4">
-                    <p className={`${proMono.className} text-[11px] font-medium text-[#0F5257]`}>STEP 2 OF 5</p>
-                    <h1 className="mt-1 text-xl sm:text-2xl font-semibold tracking-tight text-[#0A2540]">
+                  <div className="border-b border-[#E8DFEE] pb-4">
+                    <p className={`${proMono.className} text-[11px] font-medium text-[#584787]`}>STEP 2 OF 5</p>
+                    <h1 className="mt-1 text-xl sm:text-2xl font-semibold tracking-tight text-[#231B38]">
                       Verify your email address
                     </h1>
-                    <p className="mt-1 text-sm text-[#475569]">
+                    <p className="mt-1 text-sm text-[#52496B]">
                       Email verification is mandatory. We send a real 6-digit OTP and verification link to your inbox and validate it via Redis.
                     </p>
                   </div>
@@ -1363,15 +1363,15 @@ export default function ProfessionalRegisterPage() {
                       }}
                       className={`flex items-center justify-between gap-3 rounded-lg border p-3.5 text-left transition-all disabled:cursor-not-allowed ${
                         channel === 'email'
-                          ? 'border-2 border-[#0F5257] bg-[#F0FDFA]'
-                          : 'border-[#E2E8F0] bg-white hover:border-[#94A3B8]'
+                          ? 'border-2 border-[#584787] bg-[#FCEBF0]'
+                          : 'border-[#E8DFEE] bg-white hover:border-[#8D84A6]'
                       }`}
                     >
                       <span className="flex items-center gap-3 min-w-0">
-                        <Mail className="size-4 shrink-0 text-[#0F5257]" />
+                        <Mail className="size-4 shrink-0 text-[#584787]" />
                         <span className="min-w-0">
-                          <strong className="block truncate text-sm font-semibold text-[#0A2540]">{email}</strong>
-                          <span className="block text-xs text-[#64748B]">Required · Email OTP</span>
+                          <strong className="block truncate text-sm font-semibold text-[#231B38]">{email}</strong>
+                          <span className="block text-xs text-[#6B6285]">Required · Email OTP</span>
                         </span>
                       </span>
                       {emailVerified && (
@@ -1393,17 +1393,17 @@ export default function ProfessionalRegisterPage() {
                       }}
                       className={`flex items-center justify-between gap-3 rounded-lg border p-3.5 text-left transition-all disabled:cursor-not-allowed disabled:opacity-50 ${
                         channel === 'phone'
-                          ? 'border-2 border-[#0F5257] bg-[#F0FDFA]'
-                          : 'border-[#E2E8F0] bg-white hover:border-[#94A3B8]'
+                          ? 'border-2 border-[#584787] bg-[#FCEBF0]'
+                          : 'border-[#E8DFEE] bg-white hover:border-[#8D84A6]'
                       }`}
                     >
                       <span className="flex items-center gap-3 min-w-0">
-                        <Phone className="size-4 shrink-0 text-[#475569]" />
+                        <Phone className="size-4 shrink-0 text-[#52496B]" />
                         <span className="min-w-0">
-                          <strong className="block text-sm font-semibold text-[#0A2540]">
+                          <strong className="block text-sm font-semibold text-[#231B38]">
                             {phone.trim() ? `Mobile (+91 ${phone})` : 'Mobile not provided'}
                           </strong>
-                          <span className="block text-xs text-[#64748B]">Optional</span>
+                          <span className="block text-xs text-[#6B6285]">Optional</span>
                         </span>
                       </span>
                       {phoneVerified && (
@@ -1424,34 +1424,34 @@ export default function ProfessionalRegisterPage() {
                         <button
                           type="button"
                           onClick={() => setChannel('phone')}
-                          className="text-xs font-semibold text-[#0A2540] underline"
+                          className="text-xs font-semibold text-[#231B38] underline"
                         >
                           Also verify mobile (Optional) →
                         </button>
                       )}
                     </div>
                   ) : !codeSent ? (
-                    <div className="mt-5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-5">
-                      <p className="text-sm text-[#334155]">
+                    <div className="mt-5 rounded-lg border border-[#E8DFEE] bg-[#FAF6FB] p-5">
+                      <p className="text-sm text-[#3B2D5C]">
                         We will send a real 6-digit verification code{channel === 'email' ? ' and one-click link' : ''} to{' '}
-                        <strong className="text-[#0A2540]">{contact}</strong>.
+                        <strong className="text-[#231B38]">{contact}</strong>.
                       </p>
                       <button
                         type="button"
                         onClick={sendCode}
                         disabled={busy}
-                        className="mt-4 inline-flex h-10.5 items-center gap-2 rounded-lg bg-[#0F5257] px-5 text-sm font-medium text-white hover:bg-[#0B3F43] disabled:opacity-50"
+                        className="mt-4 inline-flex h-10.5 items-center gap-2 rounded-lg bg-[#584787] px-5 text-sm font-medium text-white hover:bg-[#473772] disabled:opacity-50"
                       >
                         {busy ? 'Sending…' : channel === 'email' ? 'Send Email OTP' : 'Send SMS OTP'} <ArrowRight className="size-4" />
                       </button>
                     </div>
                   ) : (
-                    <div className="mt-5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-5">
-                      <p className="text-sm text-[#334155]">
-                        Enter the 6-digit code sent to <strong className="text-[#0A2540]">{contact}</strong>.
+                    <div className="mt-5 rounded-lg border border-[#E8DFEE] bg-[#FAF6FB] p-5">
+                      <p className="text-sm text-[#3B2D5C]">
+                        Enter the 6-digit code sent to <strong className="text-[#231B38]">{contact}</strong>.
                       </p>
                       {otpNote && (
-                        <p className="mt-1.5 text-xs text-[#0F5257]">{otpNote}</p>
+                        <p className="mt-1.5 text-xs text-[#584787]">{otpNote}</p>
                       )}
                       <div className="mt-4">
                         <OtpBoxes digits={digits} setDigits={setDigits} invalid={!!err && digits.join('').length === 6} />
@@ -1461,7 +1461,7 @@ export default function ProfessionalRegisterPage() {
                           type="button"
                           onClick={verifyCode}
                           disabled={busy || digits.join('').length < 6}
-                          className="inline-flex h-10.5 items-center gap-2 rounded-lg bg-[#0F5257] px-5 text-sm font-medium text-white hover:bg-[#0B3F43] disabled:opacity-50"
+                          className="inline-flex h-10.5 items-center gap-2 rounded-lg bg-[#584787] px-5 text-sm font-medium text-white hover:bg-[#473772] disabled:opacity-50"
                         >
                           {busy ? 'Verifying…' : 'Confirm code'} <Check className="size-4" />
                         </button>
@@ -1470,15 +1470,15 @@ export default function ProfessionalRegisterPage() {
                             type="button"
                             disabled={busy}
                             onClick={refreshVerificationFromServer}
-                            className="inline-flex h-10.5 items-center rounded-lg border border-[#CBD5E1] bg-white px-3.5 text-xs font-medium text-[#0A2540] hover:bg-[#F1F5F9]"
+                            className="inline-flex h-10.5 items-center rounded-lg border border-[#D8CBE6] bg-white px-3.5 text-xs font-medium text-[#231B38] hover:bg-[#F3ECF8]"
                           >
                             I clicked the email link →
                           </button>
                         )}
                         {resendIn > 0 ? (
-                          <span className="text-xs text-[#64748B]">Resend in {resendIn}s</span>
+                          <span className="text-xs text-[#6B6285]">Resend in {resendIn}s</span>
                         ) : (
-                          <button type="button" onClick={sendCode} className="text-xs font-semibold text-[#0F5257] hover:underline">
+                          <button type="button" onClick={sendCode} className="text-xs font-semibold text-[#584787] hover:underline">
                             Resend code
                           </button>
                         )}
@@ -1493,34 +1493,34 @@ export default function ProfessionalRegisterPage() {
                  ============================================================ */}
               {step === 2 && (
                 <>
-                  <div className="border-b border-[#E2E8F0] pb-4">
-                    <p className={`${proMono.className} text-[11px] font-medium text-[#0F5257]`}>STEP 3 OF 5</p>
-                    <h1 className="mt-1 text-xl sm:text-2xl font-semibold tracking-tight text-[#0A2540]">
+                  <div className="border-b border-[#E8DFEE] pb-4">
+                    <p className={`${proMono.className} text-[11px] font-medium text-[#584787]`}>STEP 3 OF 5</p>
+                    <h1 className="mt-1 text-xl sm:text-2xl font-semibold tracking-tight text-[#231B38]">
                       Credentials, council &amp; practice scope
                     </h1>
-                    <p className="mt-1 text-sm text-[#475569]">
+                    <p className="mt-1 text-sm text-[#52496B]">
                       Registration fields adapt based on whether you are under NMC, RCI, NCAHP, or a supervised internship.
                     </p>
                   </div>
 
                   <div className="mt-6 space-y-5">
                     {/* Practice Tier */}
-                    <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+                    <div className="rounded-lg border border-[#E8DFEE] bg-[#FAF6FB] p-4">
                       <label className="flex cursor-pointer items-center justify-between gap-3">
                         <span className="flex items-center gap-3">
-                          <GraduationCap className="size-5 shrink-0 text-[#0F5257]" />
+                          <GraduationCap className="size-5 shrink-0 text-[#584787]" />
                           <span>
-                            <strong className="block text-sm font-semibold text-[#0A2540]">
+                            <strong className="block text-sm font-semibold text-[#231B38]">
                               Student / Supervised Clinical Intern
                             </strong>
-                            <span className="block text-xs text-[#64748B]">
+                            <span className="block text-xs text-[#6B6285]">
                               Zero years experience allowed · Independent license exempt · Supervisor details required
                             </span>
                           </span>
                         </span>
                         <input
                           type="checkbox"
-                          className="size-4.5 accent-[#0F5257]"
+                          className="size-4.5 accent-[#584787]"
                           checked={isStudent}
                           onChange={(e) => {
                             setIsStudent(e.target.checked)
@@ -1530,7 +1530,7 @@ export default function ProfessionalRegisterPage() {
                       </label>
 
                       {isStudent && (
-                        <div className="mt-4 grid gap-4 border-t border-[#E2E8F0] pt-4 sm:grid-cols-2">
+                        <div className="mt-4 grid gap-4 border-t border-[#E8DFEE] pt-4 sm:grid-cols-2">
                           <div>
                             <FieldLabel htmlFor="pf-sup-name">Clinical supervisor full name</FieldLabel>
                             <input
@@ -1661,8 +1661,8 @@ export default function ProfessionalRegisterPage() {
                             onClick={() => setDegreeMode(m.key)}
                             className={`rounded-lg border px-3.5 py-2.5 text-left text-xs font-medium transition-all ${
                               degreeMode === m.key
-                                ? 'border-2 border-[#0F5257] bg-[#F0FDFA] text-[#0A2540]'
-                                : 'border-[#CBD5E1] bg-white text-[#475569] hover:border-[#94A3B8]'
+                                ? 'border-2 border-[#584787] bg-[#FCEBF0] text-[#231B38]'
+                                : 'border-[#D8CBE6] bg-white text-[#52496B] hover:border-[#8D84A6]'
                             }`}
                           >
                             {m.label}
@@ -1675,19 +1675,19 @@ export default function ProfessionalRegisterPage() {
                     {category && (
                       <div
                         className={`rounded-lg border p-4 space-y-3 ${
-                          statutory.licenseRequired ? 'border-[#0F5257]/35 bg-[#F0FDFA]/60' : 'border-[#E2E8F0] bg-[#F8FAFC]'
+                          statutory.licenseRequired ? 'border-[#584787]/35 bg-[#FCEBF0]/60' : 'border-[#E8DFEE] bg-[#FAF6FB]'
                         }`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="flex items-center gap-2 text-sm font-semibold text-[#0A2540]">
-                            <ShieldCheck className="size-4 text-[#0F5257]" />
+                          <span className="flex items-center gap-2 text-sm font-semibold text-[#231B38]">
+                            <ShieldCheck className="size-4 text-[#584787]" />
                             {statutory.councilLabel}
                           </span>
-                          <span className="text-xs font-medium text-[#475569]">
+                          <span className="text-xs font-medium text-[#52496B]">
                             {statutory.licenseRequired ? `Required (${statutory.group})` : 'Optional'}
                           </span>
                         </div>
-                        <p className="text-xs text-[#475569]">{statutory.registryHint}</p>
+                        <p className="text-xs text-[#52496B]">{statutory.registryHint}</p>
 
                         <div className="grid gap-3 sm:grid-cols-2">
                           <div className={statutory.group === 'NCAHP_OR_ALLIED' || isStudent ? 'sm:col-span-2' : ''}>
@@ -1706,7 +1706,7 @@ export default function ProfessionalRegisterPage() {
                                 type="button"
                                 onClick={runLicensePrecheck}
                                 disabled={busy}
-                                className="shrink-0 rounded-lg border border-[#CBD5E1] bg-white px-3.5 text-xs font-semibold text-[#0F5257] hover:bg-[#F8FAFC]"
+                                className="shrink-0 rounded-lg border border-[#D8CBE6] bg-white px-3.5 text-xs font-semibold text-[#584787] hover:bg-[#FAF6FB]"
                               >
                                 Pre-check
                               </button>
@@ -1781,8 +1781,8 @@ export default function ProfessionalRegisterPage() {
                               onClick={() => toggleChip(languages, setLanguages, l)}
                               className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
                                 active
-                                  ? 'border-[#0F5257] bg-[#0F5257] text-white'
-                                  : 'border-[#CBD5E1] bg-white text-[#334155] hover:bg-[#F8FAFC]'
+                                  ? 'border-[#584787] bg-[#584787] text-white'
+                                  : 'border-[#D8CBE6] bg-white text-[#3B2D5C] hover:bg-[#FAF6FB]'
                               }`}
                             >
                               {l}
@@ -1794,8 +1794,8 @@ export default function ProfessionalRegisterPage() {
                           onClick={() => setShowOtherLanguage((v) => !v)}
                           className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
                             showOtherLanguage
-                              ? 'border-[#0F5257] bg-[#0F5257] text-white'
-                              : 'border-[#CBD5E1] bg-white text-[#334155] hover:bg-[#F8FAFC]'
+                              ? 'border-[#584787] bg-[#584787] text-white'
+                              : 'border-[#D8CBE6] bg-white text-[#3B2D5C] hover:bg-[#FAF6FB]'
                           }`}
                         >
                           Other
@@ -1825,8 +1825,8 @@ export default function ProfessionalRegisterPage() {
                               onClick={() => toggleChip(focusAreas, setFocusAreas, area, 8)}
                               className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
                                 active
-                                  ? 'border-[#0A2540] bg-[#0A2540] text-white'
-                                  : 'border-[#CBD5E1] bg-white text-[#334155] hover:bg-[#F8FAFC]'
+                                  ? 'border-[#231B38] bg-[#231B38] text-white'
+                                  : 'border-[#D8CBE6] bg-white text-[#3B2D5C] hover:bg-[#FAF6FB]'
                               }`}
                             >
                               {area}
@@ -1838,8 +1838,8 @@ export default function ProfessionalRegisterPage() {
                           onClick={() => setShowOtherFocusArea((v) => !v)}
                           className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
                             showOtherFocusArea
-                              ? 'border-[#0A2540] bg-[#0A2540] text-white'
-                              : 'border-[#CBD5E1] bg-white text-[#334155] hover:bg-[#F8FAFC]'
+                              ? 'border-[#231B38] bg-[#231B38] text-white'
+                              : 'border-[#D8CBE6] bg-white text-[#3B2D5C] hover:bg-[#FAF6FB]'
                           }`}
                         >
                           Other
@@ -1857,7 +1857,7 @@ export default function ProfessionalRegisterPage() {
                     </div>
 
                     {/* Psychologist Tier & Service Modes (Online / Offline / At Home Premium) */}
-                    <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-4">
+                    <div className="rounded-lg border border-[#E8DFEE] bg-[#FAF6FB] p-4 space-y-4">
                       <div>
                         <FieldLabel>Psychologist Tier</FieldLabel>
                         <div className="grid gap-2 sm:grid-cols-2">
@@ -1872,12 +1872,12 @@ export default function ProfessionalRegisterPage() {
                             }}
                             className={`rounded-lg border p-3 text-left transition-all ${
                               practitionerTier === 'psychologist'
-                                ? 'border-2 border-[#0F5257] bg-[#F0FDFA]'
-                                : 'border-[#CBD5E1] bg-white hover:border-[#94A3B8]'
+                                ? 'border-2 border-[#584787] bg-[#FCEBF0]'
+                                : 'border-[#D8CBE6] bg-white hover:border-[#8D84A6]'
                             }`}
                           >
-                            <strong className="block text-xs font-semibold text-[#0A2540]">Psychologist</strong>
-                            <span className="mt-0.5 block text-[11px] text-[#64748B]">
+                            <strong className="block text-xs font-semibold text-[#231B38]">Psychologist</strong>
+                            <span className="mt-0.5 block text-[11px] text-[#6B6285]">
                               Standard tier · Eligible for Online &amp; Offline client bookings
                             </span>
                           </button>
@@ -1889,13 +1889,13 @@ export default function ProfessionalRegisterPage() {
                             className={`rounded-lg border p-3 text-left transition-all disabled:opacity-50 ${
                               practitionerTier === 'psychologist_gold'
                                 ? 'border-2 border-[#D97706] bg-[#FFFBEB]'
-                                : 'border-[#CBD5E1] bg-white hover:border-[#94A3B8]'
+                                : 'border-[#D8CBE6] bg-white hover:border-[#8D84A6]'
                             }`}
                           >
                             <strong className="block text-xs font-semibold text-[#92400E]">
                               Psychologist Gold / Premium
                             </strong>
-                            <span className="mt-0.5 block text-[11px] text-[#64748B]">
+                            <span className="mt-0.5 block text-[11px] text-[#6B6285]">
                               {canSelectGoldTier
                                 ? 'Experienced (5+ yrs) · Eligible for Online, Offline & At Home (Premium)'
                                 : 'Requires 5+ years experience & non-student status (or board promotion)'}
@@ -1929,8 +1929,8 @@ export default function ProfessionalRegisterPage() {
                                     active
                                       ? m.premium
                                         ? 'border-2 border-[#D97706] bg-[#FFFBEB] text-[#92400E]'
-                                        : 'border-2 border-[#0F5257] bg-[#F0FDFA] text-[#0A2540]'
-                                      : 'border-[#CBD5E1] bg-white text-[#475569] hover:border-[#94A3B8]'
+                                        : 'border-2 border-[#584787] bg-[#FCEBF0] text-[#231B38]'
+                                      : 'border-[#D8CBE6] bg-white text-[#52496B] hover:border-[#8D84A6]'
                                   }`}
                                 >
                                   {m.label}
@@ -1952,7 +1952,7 @@ export default function ProfessionalRegisterPage() {
                             value={sessionFeeInr}
                             onChange={(e) => setSessionFeeInr(e.target.value.replace(/\D/g, '').slice(0, 5))}
                           />
-                          <p className="mt-1 text-[11px] text-[#64748B]">Base consultation fee (max ₹20,000)</p>
+                          <p className="mt-1 text-[11px] text-[#6B6285]">Base consultation fee (max ₹20,000)</p>
                         </div>
                       </div>
 
@@ -1978,8 +1978,8 @@ export default function ProfessionalRegisterPage() {
                     </div>
 
                     {/* Optional Practice Boosters */}
-                    <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-4">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+                    <div className="rounded-lg border border-[#E8DFEE] bg-[#FAF6FB] p-4 space-y-4">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-[#6B6285]">
                         Optional Practice Preferences
                       </p>
 
@@ -1995,8 +1995,8 @@ export default function ProfessionalRegisterPage() {
                                 onClick={() => toggleChip(therapeuticApproaches, setTherapeuticApproaches, ap)}
                                 className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
                                   active
-                                    ? 'border-[#0F5257] bg-[#ECFDF5] text-[#047857]'
-                                    : 'border-[#CBD5E1] bg-white text-[#475569] hover:bg-[#F1F5F9]'
+                                    ? 'border-[#584787] bg-[#ECFDF5] text-[#047857]'
+                                    : 'border-[#D8CBE6] bg-white text-[#52496B] hover:bg-[#F3ECF8]'
                                 }`}
                               >
                                 {ap}
@@ -2006,18 +2006,18 @@ export default function ProfessionalRegisterPage() {
                         </div>
                       </div>
 
-                      <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-[#E2E8F0] bg-white p-3">
+                      <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-[#E8DFEE] bg-white p-3">
                         <input
                           type="checkbox"
-                          className="mt-0.5 size-4 shrink-0 accent-[#0F5257]"
+                          className="mt-0.5 size-4 shrink-0 accent-[#584787]"
                           checked={optInTalkNow}
                           onChange={(e) => setOptInTalkNow(e.target.checked)}
                         />
                         <span>
-                          <strong className="block text-xs font-semibold text-[#0A2540]">
+                          <strong className="block text-xs font-semibold text-[#231B38]">
                             Opt-in to occasional free 8–10 min &quot;Talk Now&quot; slots (7–11 PM IST)
                           </strong>
-                          <span className="block text-xs text-[#64748B]">
+                          <span className="block text-xs text-[#6B6285]">
                             Zero commission in Phase 1; helps seekers convert to regular follow-up clients.
                           </span>
                         </span>
@@ -2043,14 +2043,14 @@ export default function ProfessionalRegisterPage() {
                           <div className="flex items-center gap-2">
                             <input
                               type="checkbox"
-                              className="size-4 shrink-0 accent-[#0F5257]"
+                              className="size-4 shrink-0 accent-[#584787]"
                               checked={hasIndemnity}
                               onChange={(e) => setHasIndemnity(e.target.checked)}
                             />
                             <input
                               id="pf-indem"
                               disabled={!hasIndemnity}
-                              className={`${INPUT} disabled:bg-[#F1F5F9] disabled:text-[#94A3B8]`}
+                              className={`${INPUT} disabled:bg-[#F3ECF8] disabled:text-[#8D84A6]`}
                               placeholder={hasIndemnity ? 'Insurer / Policy No.' : 'Tick if insured'}
                               value={indemnityPolicyNo}
                               onChange={(e) => setIndemnityPolicyNo(e.target.value)}
@@ -2072,7 +2072,7 @@ export default function ProfessionalRegisterPage() {
                           value={bio}
                           onChange={(e) => setBio(e.target.value)}
                         />
-                        <p className="mt-1 text-right text-xs text-[#64748B]">{500 - bio.length} characters remaining</p>
+                        <p className="mt-1 text-right text-xs text-[#6B6285]">{500 - bio.length} characters remaining</p>
                       </div>
                     </div>
                   </div>
@@ -2084,12 +2084,12 @@ export default function ProfessionalRegisterPage() {
                  ============================================================ */}
               {step === 3 && (
                 <>
-                  <div className="border-b border-[#E2E8F0] pb-4">
-                    <p className={`${proMono.className} text-[11px] font-medium text-[#0F5257]`}>STEP 4 OF 5</p>
-                    <h1 className="mt-1 text-xl sm:text-2xl font-semibold tracking-tight text-[#0A2540]">
+                  <div className="border-b border-[#E8DFEE] pb-4">
+                    <p className={`${proMono.className} text-[11px] font-medium text-[#584787]`}>STEP 4 OF 5</p>
+                    <h1 className="mt-1 text-xl sm:text-2xl font-semibold tracking-tight text-[#231B38]">
                       Practice setting &amp; KYC addresses
                     </h1>
-                    <p className="mt-1 text-sm text-[#475569]">
+                    <p className="mt-1 text-sm text-[#52496B]">
                       Your residential address is used strictly for KYC and is never published. Clinic address is public only if you offer in-person visits.
                     </p>
                   </div>
@@ -2108,8 +2108,8 @@ export default function ProfessionalRegisterPage() {
                             }}
                             className={`rounded-lg border px-3.5 py-2.5 text-left text-xs font-medium transition-all ${
                               practiceSetting === ps.key
-                                ? 'border-2 border-[#0F5257] bg-[#F0FDFA] text-[#0A2540]'
-                                : 'border-[#CBD5E1] bg-white text-[#475569] hover:border-[#94A3B8]'
+                                ? 'border-2 border-[#584787] bg-[#FCEBF0] text-[#231B38]'
+                                : 'border-[#D8CBE6] bg-white text-[#52496B] hover:border-[#8D84A6]'
                             }`}
                           >
                             {ps.label}
@@ -2118,10 +2118,10 @@ export default function ProfessionalRegisterPage() {
                       </div>
                     </div>
 
-                    <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-3">
-                      <p className="flex items-center gap-2 text-sm font-semibold text-[#0A2540]">
-                        <Home className="size-4 text-[#0F5257]" /> Residential KYC address *{' '}
-                        <span className="text-xs font-normal text-[#64748B]">(Private · never shown to seekers)</span>
+                    <div className="rounded-lg border border-[#E8DFEE] bg-[#FAF6FB] p-4 space-y-3">
+                      <p className="flex items-center gap-2 text-sm font-semibold text-[#231B38]">
+                        <Home className="size-4 text-[#584787]" /> Residential KYC address *{' '}
+                        <span className="text-xs font-normal text-[#6B6285]">(Private · never shown to seekers)</span>
                       </p>
                       <input
                         className={INPUT}
@@ -2163,27 +2163,27 @@ export default function ProfessionalRegisterPage() {
                       </div>
                     </div>
 
-                    <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-[#E2E8F0] bg-white p-3.5">
+                    <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-[#E8DFEE] bg-white p-3.5">
                       <input
                         type="checkbox"
-                        className="mt-0.5 size-4 shrink-0 accent-[#0F5257]"
+                        className="mt-0.5 size-4 shrink-0 accent-[#584787]"
                         checked={sameAddress}
                         onChange={(e) => setSameAddress(e.target.checked)}
                       />
                       <span>
-                        <strong className="block text-sm font-medium text-[#0A2540]">
+                        <strong className="block text-sm font-medium text-[#231B38]">
                           My practice / tele-health base is the same as my residential address
                         </strong>
-                        <span className="block text-xs text-[#64748B]">
+                        <span className="block text-xs text-[#6B6285]">
                           If checked, only your city and state appear publicly.
                         </span>
                       </span>
                     </label>
 
                     {(!sameAddress || hasInPersonComponent) && (
-                      <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-3">
-                        <p className="flex items-center gap-2 text-sm font-semibold text-[#0A2540]">
-                          <Building2 className="size-4 text-[#0F5257]" /> Clinic / Hospital establishment details
+                      <div className="rounded-lg border border-[#E8DFEE] bg-[#FAF6FB] p-4 space-y-3">
+                        <p className="flex items-center gap-2 text-sm font-semibold text-[#231B38]">
+                          <Building2 className="size-4 text-[#584787]" /> Clinic / Hospital establishment details
                         </p>
                         <div>
                           <FieldLabel htmlFor="pf-clinic-name" optional={!hasInPersonComponent}>
@@ -2263,12 +2263,12 @@ export default function ProfessionalRegisterPage() {
                  ============================================================ */}
               {step === 4 && (
                 <>
-                  <div className="border-b border-[#E2E8F0] pb-4">
-                    <p className={`${proMono.className} text-[11px] font-medium text-[#0F5257]`}>STEP 5 OF 5</p>
-                    <h1 className="mt-1 text-xl sm:text-2xl font-semibold tracking-tight text-[#0A2540]">
+                  <div className="border-b border-[#E8DFEE] pb-4">
+                    <p className={`${proMono.className} text-[11px] font-medium text-[#584787]`}>STEP 5 OF 5</p>
+                    <h1 className="mt-1 text-xl sm:text-2xl font-semibold tracking-tight text-[#231B38]">
                       Verification documents &amp; declarations
                     </h1>
-                    <p className="mt-1 text-sm text-[#475569]">
+                    <p className="mt-1 text-sm text-[#52496B]">
                       Accepted formats: PDF, JPG, PNG (max 5 MB; signature max 2 MB). Submitting grants immediate Provisional Workspace access.
                     </p>
                   </div>
@@ -2348,14 +2348,14 @@ export default function ProfessionalRegisterPage() {
                     />
                   </div>
 
-                  <div className="mt-5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-3">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-[#475569]">
+                  <div className="mt-5 rounded-lg border border-[#E8DFEE] bg-[#FAF6FB] p-4 space-y-3">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#52496B]">
                       Statutory &amp; Ethical Attestation *
                     </p>
-                    <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-[#334155]">
+                    <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-[#3B2D5C]">
                       <input
                         type="checkbox"
-                        className="mt-0.5 size-4 shrink-0 accent-[#0F5257]"
+                        className="mt-0.5 size-4 shrink-0 accent-[#584787]"
                         checked={consentGoodStanding}
                         onChange={(e) => setConsentGoodStanding(e.target.checked)}
                       />
@@ -2363,16 +2363,16 @@ export default function ProfessionalRegisterPage() {
                         <strong>Good Standing Declaration:</strong> I confirm my documents are authentic and I have no active suspensions or disciplinary sanctions from NMC, RCI, NCAHP, or any medical/psychological board.
                       </span>
                     </label>
-                    <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-[#334155]">
+                    <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-[#3B2D5C]">
                       <input
                         type="checkbox"
-                        className="mt-0.5 size-4 shrink-0 accent-[#0F5257]"
+                        className="mt-0.5 size-4 shrink-0 accent-[#584787]"
                         checked={consentIndianLaws}
                         onChange={(e) => setConsentIndianLaws(e.target.checked)}
                       />
                       <span>
                         <strong>Indian Clinical &amp; Privacy Compliance:</strong> I agree to abide by the Mental Healthcare Act (MHCA) 2017, Telemedicine Practice Guidelines (including Schedule X / NDPS rules), DPDP Act 2023, and the{' '}
-                        <Link href="/professional/terms" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#0F5257] underline">
+                        <Link href="/professional/terms" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#584787] underline">
                           Practitioner Terms &amp; Compliance Policy ↗
                         </Link>
                         .
@@ -2390,19 +2390,19 @@ export default function ProfessionalRegisterPage() {
               )}
 
               {/* Persistent Card Footer (Stripe / Cal.com pattern) */}
-              <div className="mt-7 flex items-center justify-between gap-3 border-t border-[#E2E8F0] pt-5">
+              <div className="mt-7 flex items-center justify-between gap-3 border-t border-[#E8DFEE] pt-5">
                 {step > 0 ? (
                   <button
                     type="button"
                     onClick={back}
-                    className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-4 text-sm font-medium text-[#334155] hover:bg-[#F8FAFC]"
+                    className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-[#D8CBE6] bg-white px-4 text-sm font-medium text-[#3B2D5C] hover:bg-[#FAF6FB]"
                   >
                     <ArrowLeft className="size-4" /> Back
                   </button>
                 ) : (
                   <Link
                     href="/professional/login"
-                    className="text-sm font-medium text-[#475569] hover:text-[#0A2540] no-underline"
+                    className="text-sm font-medium text-[#52496B] hover:text-[#231B38] no-underline"
                   >
                     Already registered? Sign in
                   </Link>
@@ -2412,7 +2412,7 @@ export default function ProfessionalRegisterPage() {
                   type="button"
                   onClick={continueStep}
                   disabled={busy}
-                  className="inline-flex h-10.5 items-center gap-2 rounded-lg bg-[#0F5257] px-5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-[#0B3F43] disabled:opacity-50"
+                  className="inline-flex h-10.5 items-center gap-2 rounded-lg bg-[#584787] px-5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-[#473772] disabled:opacity-50"
                 >
                   {busy ? 'Saving…' : footerAction} <ArrowRight className="size-4" />
                 </button>
@@ -2421,7 +2421,7 @@ export default function ProfessionalRegisterPage() {
           </main>
 
         {/* Subtle Corner Utility Links */}
-        <footer className="mt-4 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-[#64748B]">
+        <footer className="mt-4 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-[#6B6285]">
           <span className="inline-flex items-center gap-1.5">
             <Lock className="size-3 text-[#059669]" /> Saved securely in PostgreSQL · KYC vault encrypted
           </span>
@@ -2430,7 +2430,7 @@ export default function ProfessionalRegisterPage() {
               href="/professional/field-guide"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#64748B] hover:text-[#0A2540] hover:underline no-underline"
+              className="text-[#6B6285] hover:text-[#231B38] hover:underline no-underline"
             >
               Required vs Optional ↗
             </Link>
@@ -2439,14 +2439,14 @@ export default function ProfessionalRegisterPage() {
               href="/professional/terms"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#64748B] hover:text-[#0A2540] hover:underline no-underline"
+              className="text-[#6B6285] hover:text-[#231B38] hover:underline no-underline"
             >
               Terms &amp; Conditions ↗
             </Link>
             <span>·</span>
             <Link
               href="/professional/login"
-              className="font-medium text-[#0F5257] hover:underline no-underline"
+              className="font-medium text-[#584787] hover:underline no-underline"
             >
               Sign in
             </Link>
@@ -2479,27 +2479,27 @@ function DocDropzone({
       className={`flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 rounded-lg border px-4 py-3.5 transition-colors ${
         file
           ? 'border-[#A7F3D0] bg-[#ECFDF5]/60'
-          : 'border-[1.5px] border-dashed border-[#CBD5E1] bg-[#F8FAFC] hover:border-[#94A3B8]'
+          : 'border-[1.5px] border-dashed border-[#D8CBE6] bg-[#FAF6FB] hover:border-[#8D84A6]'
       }`}
     >
       <div className="flex items-center gap-3 min-w-0">
         <span
           className={`grid size-10 shrink-0 place-items-center rounded-lg border ${
-            file ? 'border-[#A7F3D0] bg-white text-[#059669]' : 'border-[#E2E8F0] bg-white text-[#475569]'
+            file ? 'border-[#A7F3D0] bg-white text-[#059669]' : 'border-[#E8DFEE] bg-white text-[#52496B]'
           }`}
         >
-          {uploading ? <Loader2 className="size-4.5 animate-spin text-[#0F5257]" /> : file ? <Check className="size-4.5" /> : icon}
+          {uploading ? <Loader2 className="size-4.5 animate-spin text-[#584787]" /> : file ? <Check className="size-4.5" /> : icon}
         </span>
         <div className="min-w-0">
-          <p className="text-sm font-medium text-[#0A2540]">
+          <p className="text-sm font-medium text-[#231B38]">
             {title}{' '}
             {required ? (
               <span className="text-[#DC2626]">*</span>
             ) : (
-              <span className="text-xs font-normal text-[#64748B]">(Optional)</span>
+              <span className="text-xs font-normal text-[#6B6285]">(Optional)</span>
             )}
           </p>
-          <p className="truncate text-xs text-[#64748B]">
+          <p className="truncate text-xs text-[#6B6285]">
             {uploading
               ? 'Uploading & validating magic bytes via KYC worker…'
               : file
@@ -2513,13 +2513,13 @@ function DocDropzone({
         <button
           type="button"
           onClick={() => onPick(null)}
-          className="shrink-0 rounded-md border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-medium text-[#334155] hover:bg-[#F8FAFC]"
+          className="shrink-0 rounded-md border border-[#D8CBE6] bg-white px-3 py-1.5 text-xs font-medium text-[#3B2D5C] hover:bg-[#FAF6FB]"
         >
           Remove
         </button>
       ) : (
-        <label className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-medium text-[#0A2540] hover:bg-[#F1F5F9] ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
-          <UploadCloud className="size-3.5 text-[#0F5257]" />
+        <label className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#D8CBE6] bg-white px-3 py-1.5 text-xs font-medium text-[#231B38] hover:bg-[#F3ECF8] ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
+          <UploadCloud className="size-3.5 text-[#584787]" />
           {uploading ? 'Uploading…' : 'Upload'}
           <input
             type="file"

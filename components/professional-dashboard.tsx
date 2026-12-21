@@ -135,9 +135,9 @@ export default function ProfessionalDashboard() {
 
   if (loading && !me) {
     return (
-      <div className="min-h-screen bg-[#F6F8FA] text-[#0A2540] grid place-items-center px-4">
-        <div className="flex items-center gap-2 text-sm text-[#475569]">
-          <Loader2 className="size-4 animate-spin text-[#0F5257]" />
+      <div className="min-h-screen bg-[#F9F5FA] text-[#231B38] grid place-items-center px-4">
+        <div className="flex items-center gap-2 text-sm text-[#52496B]">
+          <Loader2 className="size-4 animate-spin text-[#584787]" />
           <span>{redirecting ? 'Redirecting…' : 'Loading your clinician workspace…'}</span>
         </div>
       </div>
@@ -146,9 +146,9 @@ export default function ProfessionalDashboard() {
 
   if (!me) {
     return (
-      <div className="min-h-screen bg-[#F6F8FA] text-[#0A2540] grid place-items-center px-4">
-        <div className="flex items-center gap-2 text-sm text-[#475569]">
-          <Loader2 className="size-4 animate-spin text-[#0F5257]" />
+      <div className="min-h-screen bg-[#F9F5FA] text-[#231B38] grid place-items-center px-4">
+        <div className="flex items-center gap-2 text-sm text-[#52496B]">
+          <Loader2 className="size-4 animate-spin text-[#584787]" />
           <span>Redirecting to Practitioner Sign-In…</span>
         </div>
       </div>
@@ -207,15 +207,15 @@ export default function ProfessionalDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F6F8FA] text-[#0A2540]">
+    <div className="min-h-screen bg-[#F9F5FA] text-[#231B38]">
       {/* Top Header */}
-      <header className="sticky top-0 z-20 border-b border-[#E2E8F0] bg-white px-4 sm:px-6">
+      <header className="sticky top-0 z-20 border-b border-[#E8DFEE] bg-white px-4 sm:px-6">
         <div className="mx-auto flex h-15 max-w-6xl items-center justify-between gap-4">
-          <Link href="/professional/dashboard" className="flex items-center gap-2.5 text-[#0A2540] no-underline">
+          <Link href="/professional/dashboard" className="flex items-center gap-2.5 text-[#231B38] no-underline">
             <img src="/psycbridge-logo.png" alt="psycBridge" width={32} height={32} className="size-8 shrink-0 rounded-lg object-cover" />
             <span>
               <strong className="block text-sm font-semibold leading-tight">psycBridge</strong>
-              <span className="block text-[11px] text-[#64748B]">Clinician Workspace</span>
+              <span className="block text-[11px] text-[#6B6285]">Clinician Workspace</span>
             </span>
           </Link>
 
@@ -223,7 +223,7 @@ export default function ProfessionalDashboard() {
             <button
               type="button"
               onClick={() => void loadProfile()}
-              className="inline-flex h-8.5 items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-2.5 font-medium text-[#0A2540] hover:bg-[#F8FAFC]"
+              className="inline-flex h-8.5 items-center gap-1.5 rounded-lg border border-[#D8CBE6] bg-white px-2.5 font-medium text-[#231B38] hover:bg-[#FAF6FB]"
             >
               <RefreshCw className={`size-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh status
             </button>
@@ -232,7 +232,7 @@ export default function ProfessionalDashboard() {
               disabled={availSaving || isSuspended || isRejected}
               value={availability}
               onChange={(e) => void handleAvailabilityChange(e.target.value as AvailMode)}
-              className="h-8.5 rounded-lg border border-[#CBD5E1] bg-white px-2.5 text-xs font-medium text-[#0A2540] outline-none disabled:opacity-50"
+              className="h-8.5 rounded-lg border border-[#D8CBE6] bg-white px-2.5 text-xs font-medium text-[#231B38] outline-none disabled:opacity-50"
             >
               <option value="scheduled_only">Scheduled Only</option>
               <option value="available">Available for Walk-Ins{provisional ? ' (Verified only)' : ''}</option>
@@ -241,7 +241,7 @@ export default function ProfessionalDashboard() {
             <button
               type="button"
               onClick={() => void handleLogout()}
-              className="inline-flex h-8.5 items-center gap-1 rounded-lg border border-[#CBD5E1] bg-white px-2.5 font-medium text-[#475569] hover:text-[#0A2540]"
+              className="inline-flex h-8.5 items-center gap-1 rounded-lg border border-[#D8CBE6] bg-white px-2.5 font-medium text-[#52496B] hover:text-[#231B38]"
             >
               <LogOut className="size-3.5" /> Sign out
             </button>
@@ -373,57 +373,57 @@ export default function ProfessionalDashboard() {
         )}
 
         {/* Header Card */}
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#E2E8F0] bg-white p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#E8DFEE] bg-white p-6">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-xl font-semibold text-[#0A2540]">{me.profile.fullLegalName}</h1>
+              <h1 className="text-xl font-semibold text-[#231B38]">{me.profile.fullLegalName}</h1>
               {me.profile.practitionerTier === 'psychologist_gold' ? (
                 <span className="inline-flex items-center gap-1 rounded-full border border-[#FCD34D] bg-[#FEF3C7] px-2.5 py-0.5 text-[11px] font-bold text-[#92400E]">
                   <Crown className="size-3" /> Psychologist Gold / Premium
                 </span>
               ) : (
-                <span className="inline-flex items-center rounded-full border border-[#CBD5E1] bg-[#F1F5F9] px-2.5 py-0.5 text-[11px] font-semibold text-[#334155]">
+                <span className="inline-flex items-center rounded-full border border-[#D8CBE6] bg-[#F3ECF8] px-2.5 py-0.5 text-[11px] font-semibold text-[#3B2D5C]">
                   Psychologist
                 </span>
               )}
               {me.temporaryLoginId && (
-                <span className="font-pro-mono rounded bg-[#F0FDFA] border border-[#99F6E4] px-2 py-0.5 text-xs font-medium text-[#0F5257]">
+                <span className="font-pro-mono rounded bg-[#FCEBF0] border border-[#F0C4D4] px-2 py-0.5 text-xs font-medium text-[#584787]">
                   {me.temporaryLoginId}
                 </span>
               )}
             </div>
-            <p className="mt-1 text-sm text-[#475569]">
+            <p className="mt-1 text-sm text-[#52496B]">
               {me.profile.category || 'Practitioner'}
               {me.credentials?.highestQualification ? ` · ${me.credentials.highestQualification}` : ''}
               {me.credentials?.licenseNumber ? ` · ${me.credentials.statutoryGroup} #${me.credentials.licenseNumber}` : ''}
             </p>
-            <p className="mt-1 text-xs text-[#64748B]">
+            <p className="mt-1 text-xs text-[#6B6285]">
               {me.profile.city}, {me.profile.state} · Languages: {me.profile.languages.join(', ') || '—'} · Email:{' '}
               {me.contact.maskedEmail} {me.contact.emailVerified ? '(Verified ✓)' : '(Unverified)'}
             </p>
           </div>
           <div className="flex gap-3">
-            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2 text-center">
-              <span className="block text-[11px] text-[#64748B]">Session Fee</span>
-              <strong className="font-pro-mono text-sm font-semibold text-[#0F5257]">
+            <div className="rounded-lg border border-[#E8DFEE] bg-[#FAF6FB] px-4 py-2 text-center">
+              <span className="block text-[11px] text-[#6B6285]">Session Fee</span>
+              <strong className="font-pro-mono text-sm font-semibold text-[#584787]">
                 ₹{me.profile.sessionFeeInr ?? 0}
               </strong>
             </div>
-            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2 text-center">
-              <span className="block text-[11px] text-[#64748B]">KYC Docs</span>
-              <strong className="font-pro-mono text-sm font-semibold text-[#0A2540]">{storedDocsCount}</strong>
+            <div className="rounded-lg border border-[#E8DFEE] bg-[#FAF6FB] px-4 py-2 text-center">
+              <span className="block text-[11px] text-[#6B6285]">KYC Docs</span>
+              <strong className="font-pro-mono text-sm font-semibold text-[#231B38]">{storedDocsCount}</strong>
             </div>
           </div>
         </div>
 
         {/* Verification Progress Stepper */}
         {!isRejected && !isSuspended && (
-          <section className="rounded-xl border border-[#E2E8F0] bg-white px-5 py-4">
+          <section className="rounded-xl border border-[#E8DFEE] bg-white px-5 py-4">
             <div className="flex items-center justify-between gap-2 mb-3">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-[#6B6285]">
                 Verification Workflow Progress
               </h2>
-              <span className="font-pro-mono text-[11px] text-[#0F5257] font-medium">
+              <span className="font-pro-mono text-[11px] text-[#584787] font-medium">
                 {me.applicationId || 'Pending ID'}
               </span>
             </div>
@@ -438,8 +438,8 @@ export default function ProfessionalDashboard() {
                       done
                         ? 'border-[#A7F3D0] bg-[#ECFDF5]/70 text-[#065F46]'
                         : active
-                          ? 'border-[#0F5257] bg-[#F0FDFA] text-[#0A2540] font-semibold'
-                          : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]'
+                          ? 'border-[#584787] bg-[#FCEBF0] text-[#231B38] font-semibold'
+                          : 'border-[#E8DFEE] bg-[#FAF6FB] text-[#6B6285]'
                     }`}
                   >
                     <span
@@ -447,8 +447,8 @@ export default function ProfessionalDashboard() {
                         done
                           ? 'bg-[#059669] text-white'
                           : active
-                            ? 'bg-[#0F5257] text-white'
-                            : 'bg-[#E2E8F0] text-[#475569]'
+                            ? 'bg-[#584787] text-white'
+                            : 'bg-[#E8DFEE] text-[#52496B]'
                       }`}
                     >
                       {done ? '✓' : idx + 1}
@@ -464,21 +464,21 @@ export default function ProfessionalDashboard() {
         <div className="grid gap-6 lg:grid-cols-12 items-start">
           {/* Left Column */}
           <div className="lg:col-span-7 space-y-6">
-            <section className="rounded-xl border border-[#E2E8F0] bg-white overflow-hidden">
-              <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-4">
+            <section className="rounded-xl border border-[#E8DFEE] bg-white overflow-hidden">
+              <div className="flex items-center justify-between border-b border-[#E8DFEE] px-5 py-4">
                 <div className="flex items-center gap-2">
-                  <Calendar className="size-4 text-[#0F5257]" />
-                  <h2 className="text-sm font-semibold text-[#0A2540]">Consultations &amp; Live Routing</h2>
+                  <Calendar className="size-4 text-[#584787]" />
+                  <h2 className="text-sm font-semibold text-[#231B38]">Consultations &amp; Live Routing</h2>
                 </div>
-                <span className="text-xs text-[#64748B]">{isVerified ? 'Live enabled' : 'Sandbox mode'}</span>
+                <span className="text-xs text-[#6B6285]">{isVerified ? 'Live enabled' : 'Sandbox mode'}</span>
               </div>
 
-              <div className="divide-y divide-[#E2E8F0]">
+              <div className="divide-y divide-[#E8DFEE]">
                 {liveBookings.length > 0 ? (
                   liveBookings.map((bk) => (
                     <div key={bk.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
                       <div className="flex items-start gap-3">
-                        <span className="font-pro-mono rounded border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-xs font-semibold text-[#0A2540]">
+                        <span className="font-pro-mono rounded border border-[#E8DFEE] bg-[#FAF6FB] px-2.5 py-1 text-xs font-semibold text-[#231B38]">
                           {new Date(bk.scheduledStartAt).toLocaleString('en-IN', {
                             day: 'numeric',
                             month: 'short',
@@ -487,11 +487,11 @@ export default function ProfessionalDashboard() {
                           })}
                         </span>
                         <div>
-                          <strong className="block text-sm font-medium text-[#0A2540]">
+                          <strong className="block text-sm font-medium text-[#231B38]">
                             {bk.seekerAlias} · {bk.serviceModeLabel}
                             {bk.isPremiumService ? ' (Premium)' : ''}
                           </strong>
-                          <span className="text-xs text-[#64748B]">
+                          <span className="text-xs text-[#6B6285]">
                             Status: {bk.status} · Fee: ₹{bk.totalFeeInr.toLocaleString('en-IN')}
                           </span>
                           {bk.serviceMode === 'at_home' && bk.homeVisitAddress && (
@@ -504,12 +504,12 @@ export default function ProfessionalDashboard() {
                       {bk.serviceMode === 'online' && bk.status === 'confirmed' && bk.videoCallPath ? (
                         <Link
                           href={bk.videoCallPath}
-                          className="inline-flex h-8.5 items-center gap-1.5 rounded-lg bg-[#0F5257] px-3 text-xs font-medium text-white hover:bg-[#0B3F43] no-underline"
+                          className="inline-flex h-8.5 items-center gap-1.5 rounded-lg bg-[#584787] px-3 text-xs font-medium text-white hover:bg-[#473772] no-underline"
                         >
                           <Video className="size-3.5" /> Join Video Call <ExternalLink className="size-3" />
                         </Link>
                       ) : (
-                        <span className="font-pro-mono rounded bg-[#F1F5F9] px-2.5 py-1 text-[11px] font-semibold uppercase text-[#475569]">
+                        <span className="font-pro-mono rounded bg-[#F3ECF8] px-2.5 py-1 text-[11px] font-semibold uppercase text-[#52496B]">
                           {bk.status.replace(/_/g, ' ')}
                         </span>
                       )}
@@ -519,12 +519,12 @@ export default function ProfessionalDashboard() {
                   SAMPLE_SLOTS.map((a) => (
                     <div key={a.time} className="flex items-center justify-between px-5 py-3.5">
                       <div className="flex items-center gap-3">
-                        <span className="font-pro-mono rounded border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-xs font-semibold text-[#0A2540]">
+                        <span className="font-pro-mono rounded border border-[#E8DFEE] bg-[#FAF6FB] px-2.5 py-1 text-xs font-semibold text-[#231B38]">
                           {a.time}
                         </span>
                         <div>
-                          <strong className="block text-sm font-medium text-[#0A2540]">{a.name}</strong>
-                          <span className="text-xs text-[#64748B]">{a.detail}</span>
+                          <strong className="block text-sm font-medium text-[#231B38]">{a.name}</strong>
+                          <span className="text-xs text-[#6B6285]">{a.detail}</span>
                         </div>
                       </div>
                       <button
@@ -533,7 +533,7 @@ export default function ProfessionalDashboard() {
                         onClick={() =>
                           setStatusMsg({ kind: 'ok', text: `Encrypted consultation room ready for ${a.time}.` })
                         }
-                        className="inline-flex h-8.5 items-center gap-1.5 rounded-lg bg-[#0F5257] px-3 text-xs font-medium text-white hover:bg-[#0B3F43] disabled:bg-[#E2E8F0] disabled:text-[#64748B]"
+                        className="inline-flex h-8.5 items-center gap-1.5 rounded-lg bg-[#584787] px-3 text-xs font-medium text-white hover:bg-[#473772] disabled:bg-[#E8DFEE] disabled:text-[#6B6285]"
                       >
                         <Video className="size-3.5" />
                         {provisional ? 'Locked' : 'Open Room'}
@@ -542,14 +542,14 @@ export default function ProfessionalDashboard() {
                   ))
                 )}
 
-                <div className="flex items-center justify-between bg-[#F8FAFC] px-5 py-3.5">
+                <div className="flex items-center justify-between bg-[#FAF6FB] px-5 py-3.5">
                   <div className="flex items-center gap-3">
-                    <span className="font-pro-mono rounded border border-[#CBD5E1] bg-white px-2 py-1 text-[11px] font-semibold text-[#0A2540]">
+                    <span className="font-pro-mono rounded border border-[#D8CBE6] bg-white px-2 py-1 text-[11px] font-semibold text-[#231B38]">
                       TALK NOW
                     </span>
                     <div>
-                      <strong className="block text-sm font-medium text-[#0A2540]">Walk-in distress matching pool</strong>
-                      <span className="text-xs text-[#64748B]">
+                      <strong className="block text-sm font-medium text-[#231B38]">Walk-in distress matching pool</strong>
+                      <span className="text-xs text-[#6B6285]">
                         {provisional
                           ? 'Locked until Clinical Quality Board approves your credentials'
                           : availability === 'available'
@@ -567,7 +567,7 @@ export default function ProfessionalDashboard() {
                     className={`h-8.5 rounded-lg border px-3 text-xs font-medium disabled:opacity-50 ${
                       availability === 'available' && !provisional
                         ? 'border-[#059669] bg-[#ECFDF5] text-[#047857]'
-                        : 'border-[#CBD5E1] bg-white text-[#0A2540] hover:bg-[#F1F5F9]'
+                        : 'border-[#D8CBE6] bg-white text-[#231B38] hover:bg-[#F3ECF8]'
                     }`}
                   >
                     {provisional ? 'Locked' : availability === 'available' ? 'Online ✓ (Pause)' : 'Go Online'}
@@ -577,11 +577,11 @@ export default function ProfessionalDashboard() {
             </section>
 
             {/* Sandbox / Encrypted SOAP Notes */}
-            <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 space-y-3">
+            <section className="rounded-xl border border-[#E8DFEE] bg-white p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <ClipboardList className="size-4 text-[#0F5257]" />
-                  <h2 className="text-sm font-semibold text-[#0A2540]">
+                  <ClipboardList className="size-4 text-[#584787]" />
+                  <h2 className="text-sm font-semibold text-[#231B38]">
                     Clinical SOAP Note {provisional ? '(Sandbox Template)' : '(Active Workspace)'}
                   </h2>
                 </div>
@@ -590,21 +590,21 @@ export default function ProfessionalDashboard() {
                 rows={4}
                 value={soapNote}
                 onChange={(e) => setSoapNote(e.target.value)}
-                className="w-full rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] p-3 text-xs leading-relaxed text-[#0A2540] outline-none focus:border-[#0F5257] focus:bg-white"
+                className="w-full rounded-lg border border-[#D8CBE6] bg-[#FAF6FB] p-3 text-xs leading-relaxed text-[#231B38] outline-none focus:border-[#584787] focus:bg-white"
               />
             </section>
           </div>
 
           {/* Right Column */}
           <aside className="lg:col-span-5 space-y-6">
-            <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 space-y-3">
-              <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
-                <h2 className="text-sm font-semibold text-[#0A2540]">Verification Checklist</h2>
-                <span className="font-pro-mono text-xs font-semibold text-[#0F5257]">
+            <section className="rounded-xl border border-[#E8DFEE] bg-white p-5 space-y-3">
+              <div className="flex items-center justify-between border-b border-[#E8DFEE] pb-3">
+                <h2 className="text-sm font-semibold text-[#231B38]">Verification Checklist</h2>
+                <span className="font-pro-mono text-xs font-semibold text-[#584787]">
                   {checklistDone} / 4
                 </span>
               </div>
-              <ul className="space-y-2.5 text-xs text-[#334155]">
+              <ul className="space-y-2.5 text-xs text-[#3B2D5C]">
                 <li className="flex items-center gap-2">
                   {me.contact.emailVerified ? (
                     <CheckCircle2 className="size-4 text-[#059669]" />
@@ -626,7 +626,7 @@ export default function ProfessionalDashboard() {
                   {me.applicationId ? (
                     <CheckCircle2 className="size-4 text-[#059669]" />
                   ) : (
-                    <Lock className="size-4 text-[#64748B]" />
+                    <Lock className="size-4 text-[#6B6285]" />
                   )}
                   MHCA 2017 &amp; DPDP 2023 declarations signed
                 </li>
@@ -643,18 +643,18 @@ export default function ProfessionalDashboard() {
               </ul>
             </section>
 
-            <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 space-y-3">
-              <h2 className="text-sm font-semibold text-[#0A2540]">Stored KYC Documents</h2>
+            <section className="rounded-xl border border-[#E8DFEE] bg-white p-5 space-y-3">
+              <h2 className="text-sm font-semibold text-[#231B38]">Stored KYC Documents</h2>
               {me.documents.length === 0 ? (
-                <p className="text-xs text-[#64748B]">No documents uploaded yet.</p>
+                <p className="text-xs text-[#6B6285]">No documents uploaded yet.</p>
               ) : (
-                <div className="divide-y divide-[#E2E8F0] text-xs">
+                <div className="divide-y divide-[#E8DFEE] text-xs">
                   {me.documents.map((d) => (
                     <div key={d.id} className="py-2.5 space-y-1.5">
                       <div className="flex items-center justify-between gap-2">
                         <span className="flex items-center gap-2 min-w-0">
-                          <FileText className="size-3.5 shrink-0 text-[#0F5257]" />
-                          <span className="truncate text-[#334155]">
+                          <FileText className="size-3.5 shrink-0 text-[#584787]" />
+                          <span className="truncate text-[#3B2D5C]">
                             <strong className="uppercase font-pro-mono text-[11px]">{d.kind}</strong> · {d.originalFilename}
                           </span>
                         </span>
@@ -664,7 +664,7 @@ export default function ProfessionalDashboard() {
                               ? 'bg-[#ECFDF5] text-[#047857]'
                               : d.reviewStatus === 'rejected'
                                 ? 'bg-[#FEF2F2] text-[#B91C1C]'
-                                : 'bg-[#F1F5F9] text-[#475569]'
+                                : 'bg-[#F3ECF8] text-[#52496B]'
                           }`}
                         >
                           {d.reviewStatus}
@@ -673,8 +673,8 @@ export default function ProfessionalDashboard() {
                       {d.reviewStatus === 'rejected' && (
                         <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#FECACA] bg-[#FEF2F2] px-2.5 py-1.5 text-[11px] text-[#991B1B]">
                           <span>{d.rejectionNote || 'Document rejected — upload a clearer replacement.'}</span>
-                          <label className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#CBD5E1] bg-white px-2 py-0.5 font-medium text-[#0A2540] hover:bg-[#F8FAFC]">
-                            <UploadCloud className="size-3 text-[#0F5257]" />
+                          <label className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#D8CBE6] bg-white px-2 py-0.5 font-medium text-[#231B38] hover:bg-[#FAF6FB]">
+                            <UploadCloud className="size-3 text-[#584787]" />
                             {reuploadingKind === d.kind ? 'Uploading…' : 'Re-upload'}
                             <input
                               type="file"
@@ -694,20 +694,20 @@ export default function ProfessionalDashboard() {
               )}
             </section>
 
-            <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 space-y-3">
-              <h2 className="text-sm font-semibold text-[#0A2540]">Unlocked Capabilities</h2>
-              <div className="divide-y divide-[#E2E8F0] text-xs">
+            <section className="rounded-xl border border-[#E8DFEE] bg-white p-5 space-y-3">
+              <h2 className="text-sm font-semibold text-[#231B38]">Unlocked Capabilities</h2>
+              <div className="divide-y divide-[#E8DFEE] text-xs">
                 <div className="flex items-center justify-between py-2.5">
-                  <span className="flex items-center gap-2 text-[#334155]">
-                    <Users className="size-4 text-[#0F5257]" /> Public Directory &amp; Circle Referrals
+                  <span className="flex items-center gap-2 text-[#3B2D5C]">
+                    <Users className="size-4 text-[#584787]" /> Public Directory &amp; Circle Referrals
                   </span>
                   <span className={provisional ? 'text-[#B45309] font-medium' : 'text-[#059669] font-semibold'}>
                     {provisional ? 'Locked' : 'Active'}
                   </span>
                 </div>
                 <div className="flex items-center justify-between py-2.5">
-                  <span className="flex items-center gap-2 text-[#334155]">
-                    <Wallet className="size-4 text-[#0F5257]" /> UPI / Bank Payouts
+                  <span className="flex items-center gap-2 text-[#3B2D5C]">
+                    <Wallet className="size-4 text-[#584787]" /> UPI / Bank Payouts
                   </span>
                   <span className={provisional ? 'text-[#B45309] font-medium' : 'text-[#059669] font-semibold'}>
                     {provisional ? 'Locked' : 'Enabled'}

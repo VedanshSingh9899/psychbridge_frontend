@@ -233,7 +233,7 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
   if (confirmedResult?.booking) {
     const b = confirmedResult.booking
     return (
-      <section className="mx-auto max-w-2xl rounded-2xl border border-[#A7F3D0] bg-white p-5 sm:p-8 shadow-[0_1px_3px_rgba(10,37,64,0.06)] space-y-5">
+      <section className="mx-auto max-w-2xl rounded-2xl border border-[#C6EBD9] bg-white/95 p-5 sm:p-8 shadow-[0_8px_28px_rgba(35,27,56,0.06)] space-y-5">
         <div className="flex items-start gap-3">
           <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#ECFDF5] text-[#059669]">
             <CheckCircle2 className="size-6" />
@@ -242,12 +242,12 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
             <p className="font-pro-mono text-[11px] font-semibold uppercase tracking-wider text-[#059669]">
               Payment Verified · Booking Confirmed
             </p>
-            <h2 className="mt-0.5 text-xl font-semibold text-[#0A2540]">
+            <h2 className="font-editorial mt-0.5 text-2xl font-semibold text-[#231B38]">
               Your {b.serviceModeLabel} session with {b.practitionerName} is booked
             </h2>
-            <p className="mt-1 text-xs text-[#475569]">
-              Tier: <strong className="text-[#0A2540]">{b.practitionerTierLabel}</strong> · Scheduled:{' '}
-              <strong className="text-[#0A2540]">
+            <p className="mt-1 text-xs text-[#52496B]">
+              Tier: <strong className="text-[#231B38]">{b.practitionerTierLabel}</strong> · Scheduled:{' '}
+              <strong className="text-[#231B38]">
                 {new Date(b.scheduledStartAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
               </strong>
             </p>
@@ -256,13 +256,13 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
 
         {/* Online Booking -> Internal Video Call Route */}
         {b.serviceMode === 'online' && b.videoCallPath && (
-          <div className="rounded-xl border border-[#99F6E4] bg-[#F0FDFA] p-4 space-y-3">
+          <div className="rounded-xl border border-[#D4C6EE] bg-[#F3EFFB] p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F5257]">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4D3C7A]">
                 <Video className="size-4" /> Internal Video Consultation Room Ready
               </span>
               {confirmedResult.notification?.delivered && (
-                <span className="rounded-full bg-[#CCFBF1] px-2.5 py-0.5 text-[11px] font-medium text-[#0F5257]">
+                <span className="rounded-full bg-[#E5DCF8] px-2.5 py-0.5 text-[11px] font-medium text-[#3B2D5C]">
                   Link sent via {confirmedResult.notification.channel}
                   {confirmedResult.notification.maskedTarget
                     ? ` (${confirmedResult.notification.maskedTarget})`
@@ -270,14 +270,14 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
                 </span>
               )}
             </div>
-            <div className="flex flex-wrap items-center gap-2 rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs">
-              <code className="font-pro-mono min-w-0 flex-1 truncate text-[#0A2540]">
+            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#D4CBE6] bg-white px-3 py-2 text-xs">
+              <code className="font-pro-mono min-w-0 flex-1 truncate text-[#231B38]">
                 {b.videoCallUrl || b.videoCallPath}
               </code>
               <button
                 type="button"
                 onClick={() => void copyVideoLink(b.videoCallUrl || `${window.location.origin}${b.videoCallPath}`)}
-                className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#CBD5E1] bg-[#F8FAFC] px-2.5 py-1.5 text-[11px] font-medium text-[#0A2540] hover:bg-[#F1F5F9]"
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#D4CBE6] bg-[#F8F6FC] px-2.5 py-1.5 text-[11px] font-medium text-[#231B38] hover:bg-[#EFEAF9]"
               >
                 {copiedLink ? <Check className="size-3.5 text-[#059669]" /> : <Copy className="size-3.5" />}
                 {copiedLink ? 'Copied' : 'Copy Link'}
@@ -286,7 +286,7 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
             <div className="flex flex-col sm:flex-row flex-wrap gap-2.5">
               <Link
                 href={b.videoCallPath}
-                className="inline-flex h-11 sm:h-10 w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-[#0F5257] px-4 text-xs font-semibold text-white hover:bg-[#0B3F43] no-underline"
+                className="inline-flex h-11 sm:h-10 w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#584787] px-4 text-xs font-semibold text-white hover:bg-[#473772] no-underline"
               >
                 <Video className="size-4" /> Join Internal Video Call <ExternalLink className="size-3.5" />
               </Link>
@@ -295,10 +295,10 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
         )}
 
         {/* Fee & Payment Receipt */}
-        <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-1.5 text-xs">
+        <div className="rounded-xl border border-[#E6E0F3] bg-[#F8F6FC] p-4 space-y-1.5 text-xs">
           <div className="flex justify-between">
-            <span className="text-[#64748B]">Base Consultation Fee</span>
-            <span className="font-pro-mono font-medium text-[#0A2540]">₹{b.baseFeeInr.toLocaleString('en-IN')}</span>
+            <span className="text-[#6B6285]">Base Consultation Fee</span>
+            <span className="font-pro-mono font-medium text-[#231B38]">₹{b.baseFeeInr.toLocaleString('en-IN')}</span>
           </div>
           {b.servicePremiumInr > 0 && (
             <div className="flex justify-between">
@@ -308,12 +308,12 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
               </span>
             </div>
           )}
-          <div className="flex justify-between border-t border-[#E2E8F0] pt-2 text-sm font-semibold">
-            <span className="text-[#0A2540]">Total Paid</span>
+          <div className="flex justify-between border-t border-[#E6E0F3] pt-2 text-sm font-semibold">
+            <span className="text-[#231B38]">Total Paid</span>
             <span className="font-pro-mono text-[#059669]">₹{b.totalFeeInr.toLocaleString('en-IN')}</span>
           </div>
           {confirmedResult.paymentOrder?.providerPaymentId && (
-            <p className="pt-1 font-pro-mono text-[11px] text-[#64748B]">
+            <p className="pt-1 font-pro-mono text-[11px] text-[#6B6285]">
               Receipt Ref: {confirmedResult.paymentOrder.providerPaymentId} · Booking ID: {b.id.slice(0, 8)}
             </p>
           )}
@@ -326,7 +326,7 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
             setSelected(null)
             setClientNotes('')
           }}
-          className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-4 text-xs font-semibold text-[#0A2540] hover:bg-[#F8FAFC]"
+          className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[#D4CBE6] bg-white px-4 text-xs font-semibold text-[#231B38] hover:bg-[#F5F1FC]"
         >
           Book another session
         </button>
@@ -337,15 +337,17 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
   return (
     <div className="space-y-6">
       {/* Step 1: 3 Service Modes (Online, Offline, At Home Premium — NO Hybrid) */}
-      <section className="rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-6 shadow-[0_1px_2px_rgba(10,37,64,0.04)]">
+      <section className="rounded-2xl border border-[#E5DFF2] bg-white/95 p-4 sm:p-6 shadow-[0_4px_18px_rgba(35,27,56,0.04)]">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p className="font-pro-mono text-[11px] font-semibold uppercase tracking-wider text-[#0F5257]">
+            <p className="font-pro-mono text-[11px] font-semibold uppercase tracking-wider text-[#584787]">
               Step 1 · Choose Service Mode
             </p>
-            <h1 className="mt-0.5 text-xl font-semibold text-[#0A2540]">Book a Psychologist Consultation</h1>
+            <h1 className="font-editorial mt-0.5 text-2xl font-semibold text-[#231B38]">
+              Book a Psychologist Consultation
+            </h1>
           </div>
-          <span className="text-xs text-[#64748B]">
+          <span className="text-xs text-[#6B6285]">
             3 focused modes · Online, Offline, or Premium At Home
           </span>
         </div>
@@ -359,21 +361,21 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
                 key={card.id}
                 type="button"
                 onClick={() => handleSelectServiceMode(card.id)}
-                className={`relative flex flex-col justify-between rounded-xl border p-4 text-left transition-all ${
+                className={`relative flex flex-col justify-between rounded-2xl border p-4 text-left transition-all ${
                   active
                     ? card.isPremium
                       ? 'border-2 border-[#D97706] bg-[#FFFBEB] ring-3 ring-[#F59E0B]/15'
-                      : 'border-2 border-[#0F5257] bg-[#F0FDFA] ring-3 ring-[#0F5257]/10'
-                    : 'border-[#E2E8F0] bg-white hover:border-[#94A3B8]'
+                      : 'border-2 border-[#584787] bg-[#F3EFFB] ring-3 ring-[#584787]/12'
+                    : 'border-[#E6E0F3] bg-white hover:border-[#B6A6D4]'
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <span
-                      className={`grid size-9 place-items-center rounded-lg ${
+                      className={`grid size-9.5 place-items-center rounded-xl ${
                         card.isPremium
                           ? 'bg-[#FEF3C7] text-[#B45309]'
-                          : 'bg-[#F0FDFA] text-[#0F5257]'
+                          : 'bg-[#EFEAF9] text-[#584787]'
                       }`}
                     >
                       <Icon className="size-4.5" />
@@ -384,8 +386,8 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
                       </span>
                     )}
                   </div>
-                  <strong className="mt-3 block text-sm font-semibold text-[#0A2540]">{card.label}</strong>
-                  <p className="mt-1 text-xs leading-relaxed text-[#475569]">{card.tagline}</p>
+                  <strong className="mt-3 block text-sm font-semibold text-[#231B38]">{card.label}</strong>
+                  <p className="mt-1 text-xs leading-relaxed text-[#52496B]">{card.tagline}</p>
                 </div>
                 {card.isPremium && (
                   <p className="mt-3 border-t border-[#FDE68A] pt-2 font-pro-mono text-[11px] font-semibold text-[#B45309]">
@@ -399,26 +401,26 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
       </section>
 
       {/* Step 2: Psychologist Tier Filter & Verified Directory */}
-      <section className="rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-6 space-y-4">
+      <section className="rounded-2xl border border-[#E5DFF2] bg-white/95 p-4 sm:p-6 space-y-4 shadow-[0_4px_18px_rgba(35,27,56,0.04)]">
         <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3">
           <div>
-            <p className="font-pro-mono text-[11px] font-semibold uppercase tracking-wider text-[#0F5257]">
+            <p className="font-pro-mono text-[11px] font-semibold uppercase tracking-wider text-[#584787]">
               Step 2 · Select Psychologist Tier &amp; Clinician
             </p>
-            <h2 className="mt-0.5 text-base font-semibold text-[#0A2540]">
+            <h2 className="font-editorial mt-0.5 text-xl font-semibold text-[#231B38]">
               Verified Professionals ({practitioners.length})
             </h2>
           </div>
 
           <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 w-full sm:w-auto">
             {/* Tier filter chips */}
-            <div className="flex items-center overflow-x-auto rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 text-xs">
+            <div className="flex items-center overflow-x-auto rounded-xl border border-[#E6E0F3] bg-[#F5F1FC] p-0.5 text-xs">
               <button
                 type="button"
                 disabled={serviceMode === 'at_home'}
                 onClick={() => setTierFilter('all')}
-                className={`whitespace-nowrap rounded-md px-2.5 py-1.5 font-medium transition-colors disabled:opacity-40 ${
-                  effectiveTierFilter === 'all' ? 'bg-white text-[#0A2540] shadow-xs' : 'text-[#64748B]'
+                className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 font-medium transition-colors disabled:opacity-40 ${
+                  effectiveTierFilter === 'all' ? 'bg-white text-[#231B38] shadow-xs' : 'text-[#6B6285]'
                 }`}
               >
                 All Tiers
@@ -427,8 +429,8 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
                 type="button"
                 disabled={serviceMode === 'at_home'}
                 onClick={() => setTierFilter('psychologist')}
-                className={`whitespace-nowrap rounded-md px-2.5 py-1.5 font-medium transition-colors disabled:opacity-40 ${
-                  effectiveTierFilter === 'psychologist' ? 'bg-white text-[#0A2540] shadow-xs' : 'text-[#64748B]'
+                className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 font-medium transition-colors disabled:opacity-40 ${
+                  effectiveTierFilter === 'psychologist' ? 'bg-white text-[#231B38] shadow-xs' : 'text-[#6B6285]'
                 }`}
               >
                 Psychologist
@@ -436,10 +438,10 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
               <button
                 type="button"
                 onClick={() => setTierFilter('psychologist_gold')}
-                className={`whitespace-nowrap inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 font-medium transition-colors ${
+                className={`whitespace-nowrap inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-medium transition-colors ${
                   effectiveTierFilter === 'psychologist_gold'
                     ? 'bg-[#FFFBEB] text-[#92400E] shadow-xs border border-[#FDE68A]'
-                    : 'text-[#64748B]'
+                    : 'text-[#6B6285]'
                 }`}
               >
                 <Crown className="size-3 text-[#D97706]" /> Gold / Premium
@@ -447,13 +449,13 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
             </div>
 
             <div className="relative w-full sm:w-52">
-              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-[#94A3B8]" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-[#8D84A6]" />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search name, city, focus…"
-                className="h-10 sm:h-9 w-full rounded-lg border border-[#CBD5E1] bg-white pl-8.5 pr-3 text-xs text-[#0A2540] outline-none focus:border-[#0F5257]"
+                className="h-10 sm:h-9 w-full rounded-xl border border-[#D4CBE6] bg-white pl-8.5 pr-3 text-xs text-[#231B38] outline-none focus:border-[#584787]"
               />
             </div>
           </div>
@@ -461,14 +463,14 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
 
         {/* Tier explanation strip */}
         <div className="grid gap-2.5 sm:grid-cols-2 text-xs">
-          <div className="flex items-start gap-2.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-            <Award className="size-4 shrink-0 text-[#0F5257] mt-0.5" />
+          <div className="flex items-start gap-2.5 rounded-xl border border-[#E6E0F3] bg-[#F8F6FC] p-3">
+            <Award className="size-4 shrink-0 text-[#584787] mt-0.5" />
             <div>
-              <strong className="text-[#0A2540]">Psychologist</strong>
-              <p className="text-[#64748B]">Verified professionals eligible for standard Online &amp; Offline sessions.</p>
+              <strong className="text-[#231B38]">Psychologist</strong>
+              <p className="text-[#6B6285]">Verified professionals eligible for standard Online &amp; Offline sessions.</p>
             </div>
           </div>
-          <div className="flex items-start gap-2.5 rounded-lg border border-[#FDE68A] bg-[#FFFBEB]/70 p-3">
+          <div className="flex items-start gap-2.5 rounded-xl border border-[#FDE68A] bg-[#FFFBEB]/70 p-3">
             <Crown className="size-4 shrink-0 text-[#D97706] mt-0.5" />
             <div>
               <strong className="text-[#92400E]">Psychologist Gold / Premium</strong>
@@ -480,17 +482,17 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
         </div>
 
         {loading ? (
-          <div className="flex items-center justify-center gap-2 py-10 text-xs text-[#64748B]">
-            <Loader2 className="size-4 animate-spin text-[#0F5257]" /> Loading verified psychologists…
+          <div className="flex items-center justify-center gap-2 py-10 text-xs text-[#6B6285]">
+            <Loader2 className="size-4 animate-spin text-[#584787]" /> Loading verified psychologists…
           </div>
         ) : practitioners.length === 0 ? (
-          <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-6 text-center space-y-2">
-            <p className="text-sm font-medium text-[#0A2540]">
+          <div className="rounded-xl border border-[#E6E0F3] bg-[#F8F6FC] p-6 text-center space-y-2">
+            <p className="text-sm font-medium text-[#231B38]">
               No verified psychologists match this filter right now.
             </p>
-            <p className="text-xs text-[#64748B]">
+            <p className="text-xs text-[#6B6285]">
               Try switching service mode or tier filter — or if running locally, seed verified demo clinicians with{' '}
-              <code className="font-pro-mono text-[#0F5257]">npm run seed:demo</code> in <code className="font-pro-mono">backend</code>.
+              <code className="font-pro-mono text-[#584787]">npm run seed:demo</code> in <code className="font-pro-mono">backend</code>.
             </p>
           </div>
         ) : (
@@ -508,28 +510,28 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
                     if (!homeCity && p.city) setHomeCity(p.city)
                     setErr('')
                   }}
-                  className={`flex flex-col justify-between rounded-xl border p-4 text-left transition-all ${
+                  className={`flex flex-col justify-between rounded-2xl border p-4 text-left transition-all ${
                     isSelected
-                      ? 'border-2 border-[#0F5257] bg-[#F0FDFA]/60 ring-2 ring-[#0F5257]/10'
-                      : 'border-[#E2E8F0] bg-white hover:border-[#94A3B8]'
+                      ? 'border-2 border-[#584787] bg-[#F3EFFB]/75 ring-2 ring-[#584787]/12'
+                      : 'border-[#E6E0F3] bg-white hover:border-[#B6A6D4]'
                   }`}
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <strong className="text-sm font-semibold text-[#0A2540]">{p.displayName}</strong>
+                          <strong className="text-sm font-semibold text-[#231B38]">{p.displayName}</strong>
                           {isGold ? (
                             <span className="inline-flex items-center gap-1 rounded-full border border-[#FCD34D] bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-bold text-[#92400E]">
                               <Crown className="size-3" /> Gold / Premium
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-[#CBD5E1] bg-[#F1F5F9] px-2 py-0.5 text-[10px] font-semibold text-[#334155]">
+                            <span className="inline-flex items-center gap-1 rounded-full border border-[#D4CBE6] bg-[#F3EFFB] px-2 py-0.5 text-[10px] font-semibold text-[#3B2D5C]">
                               Psychologist
                             </span>
                           )}
                         </div>
-                        <p className="mt-0.5 text-xs text-[#475569]">
+                        <p className="mt-0.5 text-xs text-[#52496B]">
                           {p.category}
                           {p.experienceYears > 0 ? ` · ${p.experienceYears} yrs exp` : ''}
                           {p.qualification ? ` · ${p.qualification}` : ''}
@@ -537,7 +539,7 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
                       </div>
 
                       <div className="text-right shrink-0">
-                        <strong className="font-pro-mono text-sm font-bold text-[#0F5257]">
+                        <strong className="font-pro-mono text-sm font-bold text-[#4D3C7A]">
                           ₹{(modePrice?.totalFeeInr ?? p.baseFeeInr).toLocaleString('en-IN')}
                         </strong>
                         {modePrice && modePrice.servicePremiumInr > 0 && (
@@ -549,12 +551,12 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
                     </div>
 
                     {p.shortBio && (
-                      <p className="mt-2 line-clamp-2 text-xs text-[#64748B]">{p.shortBio}</p>
+                      <p className="mt-2 line-clamp-2 text-xs text-[#6B6285]">{p.shortBio}</p>
                     )}
 
-                    <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#475569]">
+                    <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#52496B]">
                       <span className="inline-flex items-center gap-1">
-                        <MapPin className="size-3 text-[#64748B]" /> {p.clinicCity || p.city}, {p.state}
+                        <MapPin className="size-3 text-[#766E8F]" /> {p.clinicCity || p.city}, {p.state}
                       </span>
                       {p.languages.length > 0 && (
                         <span>· {p.languages.slice(0, 3).join(', ')}</span>
@@ -562,22 +564,22 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
                     </div>
                   </div>
 
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#F1F5F9] pt-2.5">
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#EFEAF9] pt-2.5">
                     <div className="flex flex-wrap gap-1">
                       {p.availableServiceModes.map((m) => (
                         <span
                           key={m}
-                          className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${
+                          className={`rounded-md px-1.5 py-0.5 text-[10px] font-medium ${
                             m === 'at_home'
                               ? 'bg-[#FEF3C7] text-[#92400E]'
-                              : 'bg-[#F1F5F9] text-[#334155]'
+                              : 'bg-[#F2EEFA] text-[#3B2D5C]'
                           }`}
                         >
                           {m === 'online' ? 'Online' : m === 'offline' ? 'Offline' : 'At Home ★'}
                         </span>
                       ))}
                     </div>
-                    <span className="text-[11px] font-semibold text-[#0F5257]">
+                    <span className="text-[11px] font-semibold text-[#584787]">
                       {isSelected ? 'Selected ✓' : 'Select →'}
                     </span>
                   </div>
@@ -592,14 +594,14 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
       {selected && selectedPricing && (
         <form
           onSubmit={handleStartBooking}
-          className="rounded-xl border border-[#CBD5E1] bg-white p-4 sm:p-6 shadow-[0_1px_3px_rgba(10,37,64,0.06)] space-y-5"
+          className="rounded-2xl border border-[#D4CBE6] bg-white/95 p-4 sm:p-6 shadow-[0_6px_24px_rgba(35,27,56,0.06)] space-y-5"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E0F3] pb-3">
             <div>
-              <p className="font-pro-mono text-[11px] font-semibold uppercase tracking-wider text-[#0F5257]">
+              <p className="font-pro-mono text-[11px] font-semibold uppercase tracking-wider text-[#584787]">
                 Step 3 · Schedule &amp; Confirm
               </p>
-              <h2 className="mt-0.5 text-base font-semibold text-[#0A2540]">
+              <h2 className="font-editorial mt-0.5 text-xl font-semibold text-[#231B38]">
                 {selected.displayName} ·{' '}
                 {serviceMode === 'online'
                   ? 'Online Video Call'
@@ -608,18 +610,18 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
                     : 'At Home (Premium)'}
               </h2>
             </div>
-            <span className="font-pro-mono text-sm font-bold text-[#0F5257]">
+            <span className="font-pro-mono text-sm font-bold text-[#4D3C7A]">
               Total: ₹{selectedPricing.totalFeeInr.toLocaleString('en-IN')}
             </span>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#1E293B]" htmlFor="bk-date">
+              <label className="mb-1.5 block text-xs font-medium text-[#2E2448]" htmlFor="bk-date">
                 Preferred Date
               </label>
               <div className="relative">
-                <Calendar className="pointer-events-none absolute left-3 top-3 size-4 text-[#64748B]" />
+                <Calendar className="pointer-events-none absolute left-3 top-3 size-4 text-[#766E8F]" />
                 <input
                   id="bk-date"
                   type="date"
@@ -627,23 +629,23 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
                   min={new Date().toISOString().slice(0, 10)}
                   value={dateStr}
                   onChange={(e) => setDateStr(e.target.value)}
-                  className="h-10.5 w-full rounded-lg border border-[#CBD5E1] bg-white pl-9 pr-3 text-sm text-[#0A2540] outline-none focus:border-[#0F5257]"
+                  className="h-10.5 w-full rounded-xl border border-[#D4CBE6] bg-white pl-9 pr-3 text-sm text-[#231B38] outline-none focus:border-[#584787]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#1E293B]">Time Slot (IST)</label>
+              <label className="mb-1.5 block text-xs font-medium text-[#2E2448]">Time Slot (IST)</label>
               <div className="grid grid-cols-3 gap-1.5">
                 {TIME_SLOTS.map((slot) => (
                   <button
                     key={slot}
                     type="button"
                     onClick={() => setTimeSlot(slot)}
-                    className={`h-9 rounded-md border font-pro-mono text-xs font-medium transition-colors ${
+                    className={`h-9 rounded-lg border font-pro-mono text-xs font-medium transition-colors ${
                       timeSlot === slot
-                        ? 'border-[#0F5257] bg-[#0F5257] text-white'
-                        : 'border-[#CBD5E1] bg-white text-[#334155] hover:bg-[#F8FAFC]'
+                        ? 'border-[#584787] bg-[#584787] text-white'
+                        : 'border-[#D4CBE6] bg-white text-[#3B2D5C] hover:bg-[#F5F1FC]'
                     }`}
                   >
                     {slot}
@@ -653,17 +655,17 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#1E293B]">Duration</label>
+              <label className="mb-1.5 block text-xs font-medium text-[#2E2448]">Duration</label>
               <div className="grid grid-cols-3 gap-1.5">
                 {([30, 45, 60] as const).map((mins) => (
                   <button
                     key={mins}
                     type="button"
                     onClick={() => setDurationMin(mins)}
-                    className={`inline-flex h-10.5 items-center justify-center gap-1 rounded-lg border text-xs font-medium ${
+                    className={`inline-flex h-10.5 items-center justify-center gap-1 rounded-xl border text-xs font-medium ${
                       durationMin === mins
-                        ? 'border-2 border-[#0F5257] bg-[#F0FDFA] text-[#0F5257]'
-                        : 'border-[#CBD5E1] bg-white text-[#475569]'
+                        ? 'border-2 border-[#584787] bg-[#F3EFFB] text-[#3F3068]'
+                        : 'border-[#D4CBE6] bg-white text-[#52496B]'
                     }`}
                   >
                     <Clock className="size-3.5" /> {mins}m
@@ -674,8 +676,8 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
           </div>
 
           {serviceMode === 'online' && (
-            <div className="flex items-start gap-2.5 rounded-lg border border-[#99F6E4] bg-[#F0FDFA] px-3.5 py-2.5 text-xs text-[#0F5257]">
-              <Video className="size-4 shrink-0 mt-0.5" />
+            <div className="flex items-start gap-2.5 rounded-xl border border-[#D4C6EE] bg-[#F3EFFB] px-3.5 py-2.5 text-xs text-[#3F3068]">
+              <Video className="size-4 shrink-0 mt-0.5 text-[#584787]" />
               <span>
                 An encrypted <strong>internal video call link</strong> (<code className="font-pro-mono">/video-call/...</code>)
                 will be generated and emailed/SMSed to you immediately after payment verification.
@@ -684,16 +686,16 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
           )}
 
           {serviceMode === 'offline' && selected.clinicName && (
-            <div className="flex items-start gap-2.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-xs text-[#334155]">
-              <Building2 className="size-4 shrink-0 text-[#0F5257] mt-0.5" />
+            <div className="flex items-start gap-2.5 rounded-xl border border-[#E6E0F3] bg-[#F8F6FC] px-3.5 py-2.5 text-xs text-[#3B2D5C]">
+              <Building2 className="size-4 shrink-0 text-[#584787] mt-0.5" />
               <span>
-                In-person clinic location: <strong className="text-[#0A2540]">{selected.clinicName}</strong> ({selected.clinicCity || selected.city}, {selected.state})
+                In-person clinic location: <strong className="text-[#231B38]">{selected.clinicName}</strong> ({selected.clinicCity || selected.city}, {selected.state})
               </span>
             </div>
           )}
 
           {serviceMode === 'at_home' && (
-            <div className="rounded-xl border border-[#FDE68A] bg-[#FFFBEB]/60 p-4 space-y-3">
+            <div className="rounded-xl border border-[#FDE68A] bg-[#FFFBEB]/70 p-4 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <strong className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#92400E]">
                   <Home className="size-4" /> Home Visit Address (Encrypted at rest · Premium Service)
@@ -709,14 +711,14 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
                   placeholder="House / Flat No., Building, Street *"
                   value={homeLine1}
                   onChange={(e) => setHomeLine1(e.target.value)}
-                  className="h-10 rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs text-[#0A2540] outline-none focus:border-[#0F5257]"
+                  className="h-10 rounded-xl border border-[#D4CBE6] bg-white px-3 text-xs text-[#231B38] outline-none focus:border-[#584787]"
                 />
                 <input
                   type="text"
                   placeholder="Landmark / Locality (Optional)"
                   value={homeLine2}
                   onChange={(e) => setHomeLine2(e.target.value)}
-                  className="h-10 rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs text-[#0A2540] outline-none focus:border-[#0F5257]"
+                  className="h-10 rounded-xl border border-[#D4CBE6] bg-white px-3 text-xs text-[#231B38] outline-none focus:border-[#584787]"
                 />
                 <input
                   type="text"
@@ -724,7 +726,7 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
                   placeholder="City *"
                   value={homeCity}
                   onChange={(e) => setHomeCity(e.target.value)}
-                  className="h-10 rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs text-[#0A2540] outline-none focus:border-[#0F5257]"
+                  className="h-10 rounded-xl border border-[#D4CBE6] bg-white px-3 text-xs text-[#231B38] outline-none focus:border-[#584787]"
                 />
                 <input
                   type="text"
@@ -734,15 +736,15 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
                   placeholder="6-digit Indian PIN code *"
                   value={homePincode}
                   onChange={(e) => setHomePincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                  className="h-10 rounded-lg border border-[#CBD5E1] bg-white px-3 font-pro-mono text-xs text-[#0A2540] outline-none focus:border-[#0F5257]"
+                  className="h-10 rounded-xl border border-[#D4CBE6] bg-white px-3 font-pro-mono text-xs text-[#231B38] outline-none focus:border-[#584787]"
                 />
               </div>
             </div>
           )}
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-[#1E293B]" htmlFor="bk-notes">
-              Brief note for your psychologist <span className="font-normal text-[#64748B]">(Optional)</span>
+            <label className="mb-1.5 block text-xs font-medium text-[#2E2448]" htmlFor="bk-notes">
+              Brief note for your psychologist <span className="font-normal text-[#6B6285]">(Optional)</span>
             </label>
             <textarea
               id="bk-notes"
@@ -751,17 +753,17 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
               value={clientNotes}
               onChange={(e) => setClientNotes(e.target.value)}
               placeholder="Anything you'd like your clinician to know ahead of the session…"
-              className="w-full rounded-lg border border-[#CBD5E1] bg-white p-3 text-xs text-[#0A2540] outline-none focus:border-[#0F5257]"
+              className="w-full rounded-xl border border-[#D4CBE6] bg-white p-3 text-xs text-[#231B38] outline-none focus:border-[#584787]"
             />
           </div>
 
           {/* Transparent Pricing Summary */}
-          <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-1.5 text-xs">
+          <div className="rounded-xl border border-[#E6E0F3] bg-[#F8F6FC] p-4 space-y-1.5 text-xs">
             <div className="flex justify-between">
-              <span className="text-[#475569]">
+              <span className="text-[#52496B]">
                 {selected.tierLabel} Session Fee ({durationMin} min)
               </span>
-              <span className="font-pro-mono font-semibold text-[#0A2540]">
+              <span className="font-pro-mono font-semibold text-[#231B38]">
                 ₹{selectedPricing.baseFeeInr.toLocaleString('en-IN')}
               </span>
             </div>
@@ -773,43 +775,43 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
                 </span>
               </div>
             )}
-            <div className="flex justify-between border-t border-[#E2E8F0] pt-2 text-sm font-semibold">
-              <span className="text-[#0A2540]">Total Payable</span>
-              <span className="font-pro-mono text-[#0F5257]">
+            <div className="flex justify-between border-t border-[#E6E0F3] pt-2 text-sm font-semibold">
+              <span className="text-[#231B38]">Total Payable</span>
+              <span className="font-pro-mono text-[#4D3C7A]">
                 ₹{selectedPricing.totalFeeInr.toLocaleString('en-IN')}
               </span>
             </div>
           </div>
 
           {err && (
-            <div className="flex items-center gap-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
+            <div className="flex items-center gap-2 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
               <AlertCircle className="size-4 shrink-0" />
               <span>{err}</span>
             </div>
           )}
 
           {!seeker ? (
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] p-4">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#1E3A8A]">
-                <UserRound className="size-4 shrink-0" />
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#D4C6EE] bg-[#F3EFFB] p-4">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#3B2D5C]">
+                <UserRound className="size-4 shrink-0 text-[#584787]" />
                 <span>Sign in to lock your slot &amp; receive your booking link</span>
               </div>
               <Link
                 href="/login?next=/seeker"
-                className="inline-flex h-10 w-full sm:w-auto items-center justify-center gap-1.5 rounded-lg bg-[#0F5257] px-4 text-xs font-semibold text-white hover:bg-[#0B3F43] no-underline shrink-0"
+                className="inline-flex h-10 w-full sm:w-auto items-center justify-center gap-1.5 rounded-xl bg-[#584787] px-4 text-xs font-semibold text-white hover:bg-[#473772] no-underline shrink-0"
               >
                 Sign in <ArrowRight className="size-3.5" />
               </Link>
             </div>
           ) : (
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-1.5 text-xs text-[#64748B]">
-                <Sparkles className="size-3.5 text-[#0F5257]" /> Booking as <strong className="text-[#0A2540]">{seeker.displayAlias}</strong>
+              <span className="inline-flex items-center gap-1.5 text-xs text-[#6B6285]">
+                <Sparkles className="size-3.5 text-[#584787]" /> Booking as <strong className="text-[#231B38]">{seeker.displayAlias}</strong>
               </span>
               <button
                 type="submit"
                 disabled={creating}
-                className="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-[#0F5257] px-5 text-sm font-semibold text-white hover:bg-[#0B3F43] disabled:opacity-60"
+                className="inline-flex h-11.5 w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#584787] px-5 text-sm font-semibold text-white shadow-[0_6px_18px_rgba(88,71,135,0.22)] hover:bg-[#473772] disabled:opacity-60"
               >
                 {creating ? (
                   <>

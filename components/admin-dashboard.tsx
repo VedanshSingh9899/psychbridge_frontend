@@ -49,7 +49,7 @@ import {
 import { timeAgo, waitMinOf, type QueueCase } from '@/lib/api';
 
 const STAGE_STYLES: Record<string, { label: string; cls: string }> = {
-  draft: { label: 'Draft', cls: 'bg-[#F1F5F9] text-[#475569] border-[#CBD5E1]' },
+  draft: { label: 'Draft', cls: 'bg-[#F3ECF8] text-[#52496B] border-[#D8CBE6]' },
   submitted: { label: 'Submitted', cls: 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]' },
   in_review: { label: 'In Review', cls: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]' },
   onboarding_call: { label: 'Onboarding Call', cls: 'bg-[#F5F3FF] text-[#6D28D9] border-[#DDD6FE]' },
@@ -60,7 +60,7 @@ const STAGE_STYLES: Record<string, { label: string; cls: string }> = {
 };
 
 function StageBadge({ stage }: { stage: string }) {
-  const s = STAGE_STYLES[stage] || { label: stage, cls: 'bg-[#F1F5F9] text-[#334155] border-[#CBD5E1]' };
+  const s = STAGE_STYLES[stage] || { label: stage, cls: 'bg-[#F3ECF8] text-[#3B2D5C] border-[#D8CBE6]' };
   return (
     <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-medium ${s.cls}`}>
       {s.label}
@@ -419,8 +419,8 @@ export default function AdminDashboard() {
 
   if (authChecking || !admin) {
     return (
-      <div className="min-h-screen bg-[#F6F8FA] text-[#0A2540] grid place-items-center px-4">
-        <p className="text-sm text-[#475569]">
+      <div className="min-h-screen bg-[#F9F5FA] text-[#231B38] grid place-items-center px-4">
+        <p className="text-sm text-[#52496B]">
           {authChecking ? 'Checking admin session…' : 'Redirecting to Admin Sign-In…'}
         </p>
       </div>
@@ -460,26 +460,26 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F6F8FA] text-[#0A2540]">
-      <header className="sticky top-0 z-20 border-b border-[#E2E8F0] bg-white">
+    <div className="min-h-screen bg-[#F9F5FA] text-[#231B38]">
+      <header className="sticky top-0 z-20 border-b border-[#E8DFEE] bg-white">
         <div className="mx-auto flex h-15 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-3">
-            <Link href="/admin/dashboard" className="flex items-center gap-2.5 text-[#0A2540] no-underline">
+            <Link href="/admin/dashboard" className="flex items-center gap-2.5 text-[#231B38] no-underline">
               <img src="/psycbridge-logo.png" alt="psycBridge" width={32} height={32} className="size-8 shrink-0 rounded-lg object-cover" />
               <span>
                 <strong className="block text-sm font-semibold leading-tight">psycBridge</strong>
-                <span className="block text-[11px] text-[#64748B]">Admin &amp; Verification Console</span>
+                <span className="block text-[11px] text-[#6B6285]">Admin &amp; Verification Console</span>
               </span>
             </Link>
 
-            <nav className="flex items-center gap-1 ml-2 sm:ml-4 border-l border-[#E2E8F0] pl-2 sm:pl-4 text-xs font-medium overflow-x-auto">
+            <nav className="flex items-center gap-1 ml-2 sm:ml-4 border-l border-[#E8DFEE] pl-2 sm:pl-4 text-xs font-medium overflow-x-auto">
               <button
                 type="button"
                 onClick={() => setActiveTab('registrations')}
                 className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 whitespace-nowrap ${
                   activeTab === 'registrations'
-                    ? 'bg-[#F0FDFA] text-[#0F5257]'
-                    : 'text-[#475569] hover:bg-[#F8FAFC]'
+                    ? 'bg-[#FCEBF0] text-[#584787]'
+                    : 'text-[#52496B] hover:bg-[#FAF6FB]'
                 }`}
               >
                 <UserCheck className="size-3.5" /> Registrations ({summary.pendingReview})
@@ -488,7 +488,7 @@ export default function AdminDashboard() {
                 type="button"
                 onClick={() => setActiveTab('queue')}
                 className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 whitespace-nowrap ${
-                  activeTab === 'queue' ? 'bg-[#F0FDFA] text-[#0F5257]' : 'text-[#475569] hover:bg-[#F8FAFC]'
+                  activeTab === 'queue' ? 'bg-[#FCEBF0] text-[#584787]' : 'text-[#52496B] hover:bg-[#FAF6FB]'
                 }`}
               >
                 <MessageSquare className="size-3.5" /> Queue ({queueLen})
@@ -497,7 +497,7 @@ export default function AdminDashboard() {
                 type="button"
                 onClick={() => setActiveTab('audit')}
                 className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 whitespace-nowrap ${
-                  activeTab === 'audit' ? 'bg-[#F0FDFA] text-[#0F5257]' : 'text-[#475569] hover:bg-[#F8FAFC]'
+                  activeTab === 'audit' ? 'bg-[#FCEBF0] text-[#584787]' : 'text-[#52496B] hover:bg-[#FAF6FB]'
                 }`}
               >
                 <History className="size-3.5" /> Audit Trail
@@ -506,15 +506,15 @@ export default function AdminDashboard() {
           </div>
 
           <div className="flex items-center gap-3 text-xs shrink-0">
-            <span className="hidden lg:inline-flex items-center gap-1.5 rounded-md bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-1 text-[#334155]">
-              <ShieldCheck className="size-3.5 text-[#0F5257]" />
+            <span className="hidden lg:inline-flex items-center gap-1.5 rounded-md bg-[#FAF6FB] border border-[#E8DFEE] px-2.5 py-1 text-[#3B2D5C]">
+              <ShieldCheck className="size-3.5 text-[#584787]" />
               <span>{admin.email}</span>
-              <span className="font-pro-mono text-[10px] uppercase text-[#64748B]">({admin.role})</span>
+              <span className="font-pro-mono text-[10px] uppercase text-[#6B6285]">({admin.role})</span>
             </span>
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 font-medium text-[#334155] hover:bg-[#F8FAFC]"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#D8CBE6] bg-white px-3 py-1.5 font-medium text-[#3B2D5C] hover:bg-[#FAF6FB]"
             >
               <Lock className="size-3.5" /> Sign out
             </button>
@@ -527,13 +527,13 @@ export default function AdminDashboard() {
           <>
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="inline-flex items-center gap-1.5 font-pro-mono text-[11px] font-medium uppercase tracking-wider text-[#0F5257]">
+                <p className="inline-flex items-center gap-1.5 font-pro-mono text-[11px] font-medium uppercase tracking-wider text-[#584787]">
                   <FolderLock className="size-3.5" /> Clinical Quality Board · KYC Vault
                 </p>
-                <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#0A2540]">
+                <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#231B38]">
                   Practitioner Registrations &amp; Document Verification
                 </h1>
-                <p className="mt-1 text-sm text-[#475569]">
+                <p className="mt-1 text-sm text-[#52496B]">
                   Every document approval/rejection and application decision notifies the applicant via email.
                 </p>
               </div>
@@ -541,7 +541,7 @@ export default function AdminDashboard() {
                 <button
                   type="button"
                   onClick={() => void loadRegistrations()}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs font-medium text-[#0A2540] hover:bg-[#F8FAFC]"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#D8CBE6] bg-white px-3 text-xs font-medium text-[#231B38] hover:bg-[#FAF6FB]"
                 >
                   <RefreshCw className={`size-3.5 ${listLoading ? 'animate-spin' : ''}`} /> Refresh
                 </button>
@@ -553,13 +553,13 @@ export default function AdminDashboard() {
               <button
                 type="button"
                 onClick={clearFilters}
-                className={`rounded-xl border bg-white p-4 text-left transition-colors hover:border-[#0F5257] ${
-                  stageFilter === 'all' && emailFilter === 'all' ? 'border-[#0F5257] ring-2 ring-[#0F5257]/10' : 'border-[#E2E8F0]'
+                className={`rounded-xl border bg-white p-4 text-left transition-colors hover:border-[#584787] ${
+                  stageFilter === 'all' && emailFilter === 'all' ? 'border-[#584787] ring-2 ring-[#584787]/10' : 'border-[#E8DFEE]'
                 }`}
               >
-                <span className="text-xs text-[#64748B]">Total Registered</span>
-                <p className="font-pro-mono mt-1.5 text-2xl font-semibold text-[#0A2540]">{summary.total}</p>
-                <p className="mt-0.5 text-[11px] text-[#64748B]">{summary.draft} draft(s)</p>
+                <span className="text-xs text-[#6B6285]">Total Registered</span>
+                <p className="font-pro-mono mt-1.5 text-2xl font-semibold text-[#231B38]">{summary.total}</p>
+                <p className="mt-0.5 text-[11px] text-[#6B6285]">{summary.draft} draft(s)</p>
               </button>
 
               <button
@@ -569,13 +569,13 @@ export default function AdminDashboard() {
                   setEmailFilter('true');
                   setPage(1);
                 }}
-                className={`rounded-xl border bg-white p-4 text-left transition-colors hover:border-[#0F5257] ${
-                  emailFilter === 'true' ? 'border-[#0F5257] ring-2 ring-[#0F5257]/10' : 'border-[#E2E8F0]'
+                className={`rounded-xl border bg-white p-4 text-left transition-colors hover:border-[#584787] ${
+                  emailFilter === 'true' ? 'border-[#584787] ring-2 ring-[#584787]/10' : 'border-[#E8DFEE]'
                 }`}
               >
-                <span className="text-xs text-[#64748B]">Email Verified</span>
-                <p className="font-pro-mono mt-1.5 text-2xl font-semibold text-[#0F5257]">{summary.emailVerifiedCount}</p>
-                <p className="mt-0.5 text-[11px] text-[#64748B]">Click to filter verified</p>
+                <span className="text-xs text-[#6B6285]">Email Verified</span>
+                <p className="font-pro-mono mt-1.5 text-2xl font-semibold text-[#584787]">{summary.emailVerifiedCount}</p>
+                <p className="mt-0.5 text-[11px] text-[#6B6285]">Click to filter verified</p>
               </button>
 
               <button
@@ -586,12 +586,12 @@ export default function AdminDashboard() {
                   setPage(1);
                 }}
                 className={`rounded-xl border bg-white p-4 text-left transition-colors hover:border-[#1D4ED8] ${
-                  stageFilter === 'submitted' ? 'border-[#1D4ED8] ring-2 ring-[#1D4ED8]/10' : 'border-[#E2E8F0]'
+                  stageFilter === 'submitted' ? 'border-[#1D4ED8] ring-2 ring-[#1D4ED8]/10' : 'border-[#E8DFEE]'
                 }`}
               >
-                <span className="text-xs text-[#64748B]">Pending Review</span>
+                <span className="text-xs text-[#6B6285]">Pending Review</span>
                 <p className="font-pro-mono mt-1.5 text-2xl font-semibold text-[#1D4ED8]">{summary.pendingReview}</p>
-                <p className="mt-0.5 text-[11px] text-[#64748B]">{summary.changesRequested} changes needed</p>
+                <p className="mt-0.5 text-[11px] text-[#6B6285]">{summary.changesRequested} changes needed</p>
               </button>
 
               <button
@@ -602,12 +602,12 @@ export default function AdminDashboard() {
                   setPage(1);
                 }}
                 className={`rounded-xl border bg-white p-4 text-left transition-colors hover:border-[#059669] ${
-                  stageFilter === 'verified' ? 'border-[#059669] ring-2 ring-[#059669]/10' : 'border-[#E2E8F0]'
+                  stageFilter === 'verified' ? 'border-[#059669] ring-2 ring-[#059669]/10' : 'border-[#E8DFEE]'
                 }`}
               >
-                <span className="text-xs text-[#64748B]">Verified / Active</span>
+                <span className="text-xs text-[#6B6285]">Verified / Active</span>
                 <p className="font-pro-mono mt-1.5 text-2xl font-semibold text-[#059669]">{summary.verified}</p>
-                <p className="mt-0.5 text-[11px] text-[#64748B]">Publicly listed</p>
+                <p className="mt-0.5 text-[11px] text-[#6B6285]">Publicly listed</p>
               </button>
 
               <button
@@ -618,12 +618,12 @@ export default function AdminDashboard() {
                   setPage(1);
                 }}
                 className={`rounded-xl border bg-white p-4 text-left transition-colors hover:border-[#B91C1C] ${
-                  stageFilter === 'rejected' ? 'border-[#B91C1C] ring-2 ring-[#B91C1C]/10' : 'border-[#E2E8F0]'
+                  stageFilter === 'rejected' ? 'border-[#B91C1C] ring-2 ring-[#B91C1C]/10' : 'border-[#E8DFEE]'
                 }`}
               >
-                <span className="text-xs text-[#64748B]">Declined</span>
+                <span className="text-xs text-[#6B6285]">Declined</span>
                 <p className="font-pro-mono mt-1.5 text-2xl font-semibold text-[#B91C1C]">{summary.rejected}</p>
-                <p className="mt-0.5 text-[11px] text-[#64748B]">Suspended accounts</p>
+                <p className="mt-0.5 text-[11px] text-[#6B6285]">Suspended accounts</p>
               </button>
             </div>
 
@@ -635,9 +635,9 @@ export default function AdminDashboard() {
             )}
 
             {/* Search & Filters */}
-            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[#E2E8F0] bg-white p-3.5">
+            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[#E8DFEE] bg-white p-3.5">
               <div className="relative flex-1 min-w-[220px]">
-                <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-4 text-[#94A3B8]" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-4 text-[#8D84A6]" />
                 <input
                   type="text"
                   value={searchQuery}
@@ -646,7 +646,7 @@ export default function AdminDashboard() {
                     setPage(1);
                   }}
                   placeholder="Search name, email, phone, PB-PROV ID, or license no…"
-                  className="h-9.5 w-full rounded-lg border border-[#CBD5E1] bg-white pl-9 pr-3 text-xs text-[#0A2540] outline-none focus:border-[#0F5257]"
+                  className="h-9.5 w-full rounded-lg border border-[#D8CBE6] bg-white pl-9 pr-3 text-xs text-[#231B38] outline-none focus:border-[#584787]"
                 />
               </div>
               <select
@@ -656,7 +656,7 @@ export default function AdminDashboard() {
                   setStageFilter(e.target.value);
                   setPage(1);
                 }}
-                className="h-9.5 rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs text-[#0A2540] outline-none focus:border-[#0F5257]"
+                className="h-9.5 rounded-lg border border-[#D8CBE6] bg-white px-3 text-xs text-[#231B38] outline-none focus:border-[#584787]"
               >
                 <option value="all">All stages</option>
                 <option value="submitted">Submitted</option>
@@ -674,7 +674,7 @@ export default function AdminDashboard() {
                   setEmailFilter(e.target.value);
                   setPage(1);
                 }}
-                className="h-9.5 rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs text-[#0A2540] outline-none focus:border-[#0F5257]"
+                className="h-9.5 rounded-lg border border-[#D8CBE6] bg-white px-3 text-xs text-[#231B38] outline-none focus:border-[#584787]"
               >
                 <option value="all">All email statuses</option>
                 <option value="true">Email verified only</option>
@@ -684,7 +684,7 @@ export default function AdminDashboard() {
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="h-9.5 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 text-xs font-medium text-[#475569] hover:text-[#0A2540]"
+                  className="h-9.5 rounded-lg border border-[#D8CBE6] bg-[#FAF6FB] px-3 text-xs font-medium text-[#52496B] hover:text-[#231B38]"
                 >
                   Clear Filters
                 </button>
@@ -693,22 +693,22 @@ export default function AdminDashboard() {
 
             {/* Split View: Registrations Table + Inspector Panel */}
             <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr] items-start">
-              <section className="rounded-xl border border-[#E2E8F0] bg-white overflow-hidden">
-                <div className="border-b border-[#E2E8F0] px-4 py-3 flex items-center justify-between">
-                  <h2 className="text-sm font-semibold text-[#0A2540]">
+              <section className="rounded-xl border border-[#E8DFEE] bg-white overflow-hidden">
+                <div className="border-b border-[#E8DFEE] px-4 py-3 flex items-center justify-between">
+                  <h2 className="text-sm font-semibold text-[#231B38]">
                     Registered Users ({totalItems})
                   </h2>
-                  <span className="text-[11px] text-[#64748B]">Click a row to inspect documents &amp; decide</span>
+                  <span className="text-[11px] text-[#6B6285]">Click a row to inspect documents &amp; decide</span>
                 </div>
 
                 {listLoading && items.length === 0 ? (
-                  <div className="px-4 py-12 text-center text-xs text-[#64748B]">Loading registrations…</div>
+                  <div className="px-4 py-12 text-center text-xs text-[#6B6285]">Loading registrations…</div>
                 ) : items.length === 0 ? (
-                  <div className="px-4 py-12 text-center text-xs text-[#64748B]">
+                  <div className="px-4 py-12 text-center text-xs text-[#6B6285]">
                     No registrations match the current filters.
                   </div>
                 ) : (
-                  <div className="divide-y divide-[#E2E8F0] max-h-[680px] overflow-y-auto">
+                  <div className="divide-y divide-[#E8DFEE] max-h-[680px] overflow-y-auto">
                     {items.map((item) => {
                       const active = selectedId === item.accountId;
                       return (
@@ -716,24 +716,24 @@ export default function AdminDashboard() {
                           key={item.accountId}
                           type="button"
                           onClick={() => setSelectedId(item.accountId)}
-                          className={`w-full text-left px-4 py-3.5 transition-colors hover:bg-[#F8FAFC] ${
-                            active ? 'bg-[#F0FDFA]/70 border-l-3 border-l-[#0F5257]' : ''
+                          className={`w-full text-left px-4 py-3.5 transition-colors hover:bg-[#FAF6FB] ${
+                            active ? 'bg-[#FCEBF0]/70 border-l-3 border-l-[#584787]' : ''
                           }`}
                         >
                           <div className="flex items-start justify-between gap-3">
                             <div className="min-w-0">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <strong className="text-sm font-semibold text-[#0A2540] truncate">
+                                <strong className="text-sm font-semibold text-[#231B38] truncate">
                                   {item.fullLegalName}
                                 </strong>
                                 <StageBadge stage={item.verificationStage} />
                               </div>
-                              <p className="mt-1 text-xs text-[#475569] truncate">
+                              <p className="mt-1 text-xs text-[#52496B] truncate">
                                 {item.category || 'Draft — category not set'}
                                 {item.statutoryGroup ? ` · ${item.statutoryGroup}` : ''}
                                 {item.licenseNumber ? ` · #${item.licenseNumber}` : ''}
                               </p>
-                              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#64748B]">
+                              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#6B6285]">
                                 <span className="inline-flex items-center gap-1">
                                   <Mail className="size-3" />
                                   {item.email || 'No email'}
@@ -755,11 +755,11 @@ export default function AdminDashboard() {
 
                             <div className="text-right shrink-0 space-y-1">
                               {item.temporaryLoginId && (
-                                <span className="font-pro-mono block text-[11px] font-medium text-[#0F5257]">
+                                <span className="font-pro-mono block text-[11px] font-medium text-[#584787]">
                                   {item.temporaryLoginId}
                                 </span>
                               )}
-                              <span className="inline-flex items-center gap-1 text-[11px] text-[#475569]">
+                              <span className="inline-flex items-center gap-1 text-[11px] text-[#52496B]">
                                 <FileText className="size-3" /> {item.approvedDocsCount}/{item.storedDocsCount} approved
                               </span>
                             </div>
@@ -771,7 +771,7 @@ export default function AdminDashboard() {
                 )}
 
                 {totalPages > 1 && (
-                  <div className="border-t border-[#E2E8F0] px-4 py-2.5 flex items-center justify-between text-xs text-[#475569]">
+                  <div className="border-t border-[#E8DFEE] px-4 py-2.5 flex items-center justify-between text-xs text-[#52496B]">
                     <span>
                       Page {page} of {totalPages}
                     </span>
@@ -780,7 +780,7 @@ export default function AdminDashboard() {
                         type="button"
                         disabled={page <= 1}
                         onClick={() => setPage((p) => Math.max(1, p - 1))}
-                        className="inline-flex h-7 items-center gap-1 rounded border border-[#CBD5E1] bg-white px-2 text-xs disabled:opacity-40"
+                        className="inline-flex h-7 items-center gap-1 rounded border border-[#D8CBE6] bg-white px-2 text-xs disabled:opacity-40"
                       >
                         <ChevronLeft className="size-3.5" /> Prev
                       </button>
@@ -788,7 +788,7 @@ export default function AdminDashboard() {
                         type="button"
                         disabled={page >= totalPages}
                         onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                        className="inline-flex h-7 items-center gap-1 rounded border border-[#CBD5E1] bg-white px-2 text-xs disabled:opacity-40"
+                        className="inline-flex h-7 items-center gap-1 rounded border border-[#D8CBE6] bg-white px-2 text-xs disabled:opacity-40"
                       >
                         Next <ChevronRight className="size-3.5" />
                       </button>
@@ -798,31 +798,31 @@ export default function AdminDashboard() {
               </section>
 
               {/* Detail & Verification Inspector */}
-              <section className="rounded-xl border border-[#E2E8F0] bg-white overflow-hidden">
+              <section className="rounded-xl border border-[#E8DFEE] bg-white overflow-hidden">
                 {!selectedId ? (
                   <div className="px-6 py-16 text-center space-y-2">
-                    <FolderLock className="mx-auto size-8 text-[#94A3B8]" />
-                    <p className="text-sm font-medium text-[#0A2540]">Select a practitioner to inspect</p>
-                    <p className="text-xs text-[#64748B]">
+                    <FolderLock className="mx-auto size-8 text-[#8D84A6]" />
+                    <p className="text-sm font-medium text-[#231B38]">Select a practitioner to inspect</p>
+                    <p className="text-xs text-[#6B6285]">
                       View email/OTP verification logs, preview uploaded KYC documents, approve/reject each document by email, and accept or decline the request.
                     </p>
                   </div>
                 ) : detailLoading || !detail ? (
-                  <div className="px-6 py-16 text-center text-xs text-[#64748B]">Loading applicant dossier…</div>
+                  <div className="px-6 py-16 text-center text-xs text-[#6B6285]">Loading applicant dossier…</div>
                 ) : (
-                  <div className="divide-y divide-[#E2E8F0] max-h-[820px] overflow-y-auto">
+                  <div className="divide-y divide-[#E8DFEE] max-h-[820px] overflow-y-auto">
                     {/* Header */}
                     <div className="p-5 space-y-2">
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <div className="flex items-center gap-2 flex-wrap">
-                            <h2 className="text-base font-semibold text-[#0A2540]">{detail.profile.fullLegalName}</h2>
+                            <h2 className="text-base font-semibold text-[#231B38]">{detail.profile.fullLegalName}</h2>
                             <StageBadge stage={detail.verificationStage} />
-                            <span className="font-pro-mono rounded bg-[#F1F5F9] px-1.5 py-0.5 text-[10px] uppercase text-[#475569]">
+                            <span className="font-pro-mono rounded bg-[#F3ECF8] px-1.5 py-0.5 text-[10px] uppercase text-[#52496B]">
                               acct: {detail.accountStatus}
                             </span>
                           </div>
-                          <p className="font-pro-mono mt-1 text-[11px] text-[#64748B]">
+                          <p className="font-pro-mono mt-1 text-[11px] text-[#6B6285]">
                             {detail.applicationId || 'Not submitted'} · {detail.temporaryLoginId || 'No temp ID'} · Folder:{' '}
                             {detail.folderName}
                           </p>
@@ -830,7 +830,7 @@ export default function AdminDashboard() {
                         <button
                           type="button"
                           onClick={() => void loadDetail(detail.accountId, true)}
-                          className="inline-flex h-7 items-center gap-1 rounded border border-[#CBD5E1] bg-white px-2 text-[11px] font-medium text-[#334155] hover:bg-[#F8FAFC]"
+                          className="inline-flex h-7 items-center gap-1 rounded border border-[#D8CBE6] bg-white px-2 text-[11px] font-medium text-[#3B2D5C] hover:bg-[#FAF6FB]"
                         >
                           <RefreshCw className={`size-3 ${detailLoading ? 'animate-spin' : ''}`} /> Reload
                         </button>
@@ -860,7 +860,7 @@ export default function AdminDashboard() {
                           className={`rounded-lg border px-3 py-2 text-xs ${
                             detail.contact.phoneVerified
                               ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#065F46]'
-                              : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]'
+                              : 'border-[#E8DFEE] bg-[#FAF6FB] text-[#52496B]'
                           }`}
                         >
                           <div className="flex items-center gap-1.5 font-semibold">
@@ -874,25 +874,25 @@ export default function AdminDashboard() {
 
                     {/* Credentials & Addresses */}
                     <div className="p-5 space-y-2.5 text-xs">
-                      <h3 className="font-semibold text-[#0A2540]">Credentials &amp; Location</h3>
-                      <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[#475569]">
+                      <h3 className="font-semibold text-[#231B38]">Credentials &amp; Location</h3>
+                      <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[#52496B]">
                         <div>
-                          <span className="text-[#64748B]">Category:</span>{' '}
-                          <strong className="text-[#0A2540]">{detail.profile.category || '—'}</strong>
+                          <span className="text-[#6B6285]">Category:</span>{' '}
+                          <strong className="text-[#231B38]">{detail.profile.category || '—'}</strong>
                         </div>
                         <div>
-                          <span className="text-[#64748B]">Base:</span>{' '}
-                          <strong className="text-[#0A2540]">
+                          <span className="text-[#6B6285]">Base:</span>{' '}
+                          <strong className="text-[#231B38]">
                             {detail.profile.city}, {detail.profile.state}
                           </strong>
                         </div>
                         <div className="col-span-2">
-                          <span className="text-[#64748B]">Tier &amp; Service Modes:</span>{' '}
-                          <strong className="text-[#0A2540]">
+                          <span className="text-[#6B6285]">Tier &amp; Service Modes:</span>{' '}
+                          <strong className="text-[#231B38]">
                             {detail.profile.tierLabel || 'Psychologist'}
                           </strong>
                           {' · '}
-                          <span className="text-[#475569]">
+                          <span className="text-[#52496B]">
                             {(detail.profile.serviceModes || ['online']).join(', ')}
                           </span>
                           <div className="mt-2 flex flex-wrap gap-1.5">
@@ -915,7 +915,7 @@ export default function AdminDashboard() {
                                   setActionBusy(false);
                                 }
                               }}
-                              className="inline-flex h-7 items-center rounded border border-[#CBD5E1] bg-white px-2.5 text-[11px] font-medium text-[#334155] hover:bg-[#F8FAFC] disabled:opacity-45"
+                              className="inline-flex h-7 items-center rounded border border-[#D8CBE6] bg-white px-2.5 text-[11px] font-medium text-[#3B2D5C] hover:bg-[#FAF6FB] disabled:opacity-45"
                             >
                               Set Psychologist
                             </button>
@@ -950,18 +950,18 @@ export default function AdminDashboard() {
                         {detail.credentials && (
                           <>
                             <div>
-                              <span className="text-[#64748B]">Board:</span>{' '}
-                              <strong className="text-[#0A2540]">{detail.credentials.statutoryGroup}</strong>
+                              <span className="text-[#6B6285]">Board:</span>{' '}
+                              <strong className="text-[#231B38]">{detail.credentials.statutoryGroup}</strong>
                             </div>
                             <div>
-                              <span className="text-[#64748B]">License:</span>{' '}
-                              <strong className="font-pro-mono text-[#0A2540]">
+                              <span className="text-[#6B6285]">License:</span>{' '}
+                              <strong className="font-pro-mono text-[#231B38]">
                                 {detail.credentials.licenseNumber || 'N/A'}
                               </strong>
                             </div>
                             <div className="col-span-2">
-                              <span className="text-[#64748B]">Degree:</span>{' '}
-                              <strong className="text-[#0A2540]">
+                              <span className="text-[#6B6285]">Degree:</span>{' '}
+                              <strong className="text-[#231B38]">
                                 {detail.credentials.highestQualification} · {detail.credentials.universityName} (
                                 {detail.credentials.qualifyingYear})
                               </strong>
@@ -970,8 +970,8 @@ export default function AdminDashboard() {
                         )}
                       </div>
                       {detail.addresses.residential_kyc && (
-                        <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 text-[11px] text-[#475569]">
-                          <strong className="text-[#0A2540]">Residential KYC (decrypted for review):</strong>{' '}
+                        <div className="rounded-lg bg-[#FAF6FB] border border-[#E8DFEE] px-3 py-2 text-[11px] text-[#52496B]">
+                          <strong className="text-[#231B38]">Residential KYC (decrypted for review):</strong>{' '}
                           {detail.addresses.residential_kyc.line1}, {detail.addresses.residential_kyc.city},{' '}
                           {detail.addresses.residential_kyc.state} {detail.addresses.residential_kyc.pincode}
                         </div>
@@ -982,7 +982,7 @@ export default function AdminDashboard() {
                     <div className="p-5 space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <h3 className="text-xs font-semibold text-[#0A2540]">
+                          <h3 className="text-xs font-semibold text-[#231B38]">
                             Uploaded Documents ({detail.documents.length})
                           </h3>
                           {missingDocsList.length > 0 && (
@@ -996,7 +996,7 @@ export default function AdminDashboard() {
                             type="button"
                             disabled={actionBusy}
                             onClick={() => void handleApproveAllDocs()}
-                            className="inline-flex h-7.5 items-center gap-1 rounded-md bg-[#0F5257] px-2.5 text-[11px] font-medium text-white hover:bg-[#0B3F43] disabled:opacity-50"
+                            className="inline-flex h-7.5 items-center gap-1 rounded-md bg-[#584787] px-2.5 text-[11px] font-medium text-white hover:bg-[#473772] disabled:opacity-50"
                           >
                             <CheckCheck className="size-3.5" /> Approve All Stored Docs
                           </button>
@@ -1021,18 +1021,18 @@ export default function AdminDashboard() {
                       )}
 
                       {detail.documents.length === 0 ? (
-                        <p className="text-xs text-[#64748B]">No documents uploaded yet.</p>
+                        <p className="text-xs text-[#6B6285]">No documents uploaded yet.</p>
                       ) : (
                         <div className="space-y-2.5">
                           {detail.documents.map((doc) => (
                             <div
                               key={doc.id}
-                              className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs space-y-2"
+                              className="rounded-lg border border-[#E8DFEE] bg-[#FAF6FB] p-3 text-xs space-y-2"
                             >
                               <div className="flex items-start justify-between gap-2">
                                 <div className="min-w-0">
                                   <div className="flex items-center gap-2 flex-wrap">
-                                    <span className="font-pro-mono text-[11px] font-semibold uppercase text-[#0F5257]">
+                                    <span className="font-pro-mono text-[11px] font-semibold uppercase text-[#584787]">
                                       {doc.kind}
                                     </span>
                                     <span
@@ -1041,16 +1041,16 @@ export default function AdminDashboard() {
                                           ? 'bg-[#ECFDF5] text-[#047857]'
                                           : doc.reviewStatus === 'rejected'
                                             ? 'bg-[#FEF2F2] text-[#B91C1C]'
-                                            : 'bg-[#E2E8F0] text-[#334155]'
+                                            : 'bg-[#E8DFEE] text-[#3B2D5C]'
                                       }`}
                                     >
                                       {doc.reviewStatus}
                                     </span>
-                                    <span className="text-[11px] text-[#64748B]">{formatBytes(doc.sizeBytes)}</span>
+                                    <span className="text-[11px] text-[#6B6285]">{formatBytes(doc.sizeBytes)}</span>
                                   </div>
-                                  <p className="mt-0.5 truncate text-[#334155]">{doc.originalFilename}</p>
+                                  <p className="mt-0.5 truncate text-[#3B2D5C]">{doc.originalFilename}</p>
                                   {doc.storageAddress && (
-                                    <p className="font-pro-mono mt-0.5 truncate text-[10px] text-[#64748B]">
+                                    <p className="font-pro-mono mt-0.5 truncate text-[10px] text-[#6B6285]">
                                       {doc.storageAddress}
                                     </p>
                                   )}
@@ -1066,7 +1066,7 @@ export default function AdminDashboard() {
                                       disabled={busyDocId === doc.id}
                                       onClick={() => void handleOpenDoc(doc, 'inline')}
                                       title="Preview in new tab"
-                                      className="inline-flex h-7 items-center gap-1 rounded border border-[#CBD5E1] bg-white px-2 text-[11px] font-medium text-[#0A2540] hover:bg-[#F1F5F9] disabled:opacity-50"
+                                      className="inline-flex h-7 items-center gap-1 rounded border border-[#D8CBE6] bg-white px-2 text-[11px] font-medium text-[#231B38] hover:bg-[#F3ECF8] disabled:opacity-50"
                                     >
                                       <ExternalLink className="size-3" /> View
                                     </button>
@@ -1075,7 +1075,7 @@ export default function AdminDashboard() {
                                       disabled={busyDocId === doc.id}
                                       onClick={() => void handleOpenDoc(doc, 'attachment')}
                                       title="Download file"
-                                      className="inline-flex h-7 items-center gap-1 rounded border border-[#CBD5E1] bg-white px-2 text-[11px] font-medium text-[#0A2540] hover:bg-[#F1F5F9] disabled:opacity-50"
+                                      className="inline-flex h-7 items-center gap-1 rounded border border-[#D8CBE6] bg-white px-2 text-[11px] font-medium text-[#231B38] hover:bg-[#F3ECF8] disabled:opacity-50"
                                     >
                                       <Download className="size-3" />
                                     </button>
@@ -1084,7 +1084,7 @@ export default function AdminDashboard() {
                               </div>
 
                               {doc.processingStatus === 'stored' && (
-                                <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-[#E2E8F0]">
+                                <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-[#E8DFEE]">
                                   <input
                                     type="text"
                                     value={docRejectNotes[doc.id] || ''}
@@ -1092,7 +1092,7 @@ export default function AdminDashboard() {
                                       setDocRejectNotes((prev) => ({ ...prev, [doc.id]: e.target.value }))
                                     }
                                     placeholder="Rejection reason (emailed to applicant if rejecting)…"
-                                    className="h-7 flex-1 min-w-[140px] rounded border border-[#CBD5E1] bg-white px-2 text-[11px] outline-none focus:border-[#0F5257]"
+                                    className="h-7 flex-1 min-w-[140px] rounded border border-[#D8CBE6] bg-white px-2 text-[11px] outline-none focus:border-[#584787]"
                                   />
                                   <button
                                     type="button"
@@ -1121,15 +1121,15 @@ export default function AdminDashboard() {
                     {/* OTP Verification History */}
                     {detail.otpHistory.length > 0 && (
                       <div className="p-5 space-y-2">
-                        <h3 className="text-xs font-semibold text-[#0A2540]">Recent OTP Verification Log</h3>
+                        <h3 className="text-xs font-semibold text-[#231B38]">Recent OTP Verification Log</h3>
                         <div className="space-y-1.5">
                           {detail.otpHistory.slice(0, 5).map((o) => (
                             <div
                               key={o.id}
-                              className="flex items-center justify-between gap-2 rounded-md bg-[#F8FAFC] px-2.5 py-1.5 text-[11px] text-[#475569]"
+                              className="flex items-center justify-between gap-2 rounded-md bg-[#FAF6FB] px-2.5 py-1.5 text-[11px] text-[#52496B]"
                             >
                               <span>
-                                <strong className="uppercase text-[#0A2540]">{o.channel}</strong> ({o.purpose}) ·{' '}
+                                <strong className="uppercase text-[#231B38]">{o.channel}</strong> ({o.purpose}) ·{' '}
                                 {o.maskedTarget}
                               </span>
                               <span className="font-pro-mono">
@@ -1146,7 +1146,7 @@ export default function AdminDashboard() {
                       <div className="p-5 space-y-3">
                         {detail.consents.length > 0 && (
                           <div>
-                            <h3 className="text-xs font-semibold text-[#0A2540] mb-1.5">Signed Legal Attestations</h3>
+                            <h3 className="text-xs font-semibold text-[#231B38] mb-1.5">Signed Legal Attestations</h3>
                             <div className="flex flex-wrap gap-1.5">
                               {detail.consents.map((c) => (
                                 <span
@@ -1161,21 +1161,21 @@ export default function AdminDashboard() {
                         )}
                         {detail.reviews.length > 0 && (
                           <div>
-                            <h3 className="text-xs font-semibold text-[#0A2540] mb-1.5">Review Timeline</h3>
+                            <h3 className="text-xs font-semibold text-[#231B38] mb-1.5">Review Timeline</h3>
                             <div className="space-y-1.5">
                               {detail.reviews.slice(0, 5).map((rv) => (
-                                <div key={rv.id} className="rounded-md bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-1.5 text-[11px]">
-                                  <div className="flex items-center justify-between text-[#0A2540] font-medium">
+                                <div key={rv.id} className="rounded-md bg-[#FAF6FB] border border-[#E8DFEE] px-2.5 py-1.5 text-[11px]">
+                                  <div className="flex items-center justify-between text-[#231B38] font-medium">
                                     <span className="uppercase font-pro-mono text-[10px]">{rv.decision}</span>
-                                    <span className="text-[10px] text-[#64748B]">
+                                    <span className="text-[10px] text-[#6B6285]">
                                       {new Date(rv.created_at).toLocaleString()}
                                     </span>
                                   </div>
                                   {rv.applicant_feedback && (
-                                    <p className="mt-0.5 text-[#475569]">Feedback: {rv.applicant_feedback}</p>
+                                    <p className="mt-0.5 text-[#52496B]">Feedback: {rv.applicant_feedback}</p>
                                   )}
                                   {rv.internal_notes && (
-                                    <p className="mt-0.5 text-[#64748B]">Internal: {rv.internal_notes}</p>
+                                    <p className="mt-0.5 text-[#6B6285]">Internal: {rv.internal_notes}</p>
                                   )}
                                 </div>
                               ))}
@@ -1187,33 +1187,33 @@ export default function AdminDashboard() {
 
                     {/* Direct Email to Applicant */}
                     <form onSubmit={handleSendCustomEmail} className="p-5 space-y-2.5 bg-white">
-                      <h3 className="text-xs font-semibold text-[#0A2540]">Direct Email to Applicant</h3>
+                      <h3 className="text-xs font-semibold text-[#231B38]">Direct Email to Applicant</h3>
                       <input
                         type="text"
                         value={customSubject}
                         onChange={(e) => setCustomSubject(e.target.value)}
                         placeholder="Email subject (e.g. Onboarding call link or document query)…"
-                        className="h-8.5 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs text-[#0A2540] outline-none focus:border-[#0F5257]"
+                        className="h-8.5 w-full rounded-lg border border-[#D8CBE6] bg-white px-3 text-xs text-[#231B38] outline-none focus:border-[#584787]"
                       />
                       <textarea
                         rows={2}
                         value={customMessage}
                         onChange={(e) => setCustomMessage(e.target.value)}
                         placeholder="Write message to send to applicant email…"
-                        className="w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0A2540] outline-none focus:border-[#0F5257]"
+                        className="w-full rounded-lg border border-[#D8CBE6] bg-white px-3 py-2 text-xs text-[#231B38] outline-none focus:border-[#584787]"
                       />
                       <button
                         type="submit"
                         disabled={actionBusy || !detail.contact.email}
-                        className="inline-flex h-8.5 items-center gap-1.5 rounded-lg border border-[#0F5257] bg-[#F0FDFA] px-3 text-xs font-medium text-[#0F5257] hover:bg-[#CCFBF1] disabled:opacity-45"
+                        className="inline-flex h-8.5 items-center gap-1.5 rounded-lg border border-[#584787] bg-[#FCEBF0] px-3 text-xs font-medium text-[#584787] hover:bg-[#F8D8E3] disabled:opacity-45"
                       >
                         <Send className="size-3.5" /> Send Email to {detail.contact.email || 'applicant'}
                       </button>
                     </form>
 
                     {/* Decision Actions */}
-                    <div className="p-5 space-y-3 bg-[#F8FAFC]/60">
-                      <h3 className="text-xs font-semibold text-[#0A2540]">Verification Decision</h3>
+                    <div className="p-5 space-y-3 bg-[#FAF6FB]/60">
+                      <h3 className="text-xs font-semibold text-[#231B38]">Verification Decision</h3>
 
                       {actionNotice && (
                         <div
@@ -1244,14 +1244,14 @@ export default function AdminDashboard() {
                         value={feedbackText}
                         onChange={(e) => setFeedbackText(e.target.value)}
                         placeholder="Applicant feedback / reason (emailed to applicant; required for Schedule Call, Request Changes, Decline, Suspend)…"
-                        className="w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0A2540] outline-none focus:border-[#0F5257]"
+                        className="w-full rounded-lg border border-[#D8CBE6] bg-white px-3 py-2 text-xs text-[#231B38] outline-none focus:border-[#584787]"
                       />
                       <input
                         type="text"
                         value={internalNotesText}
                         onChange={(e) => setInternalNotesText(e.target.value)}
                         placeholder="Optional internal audit notes (never emailed to applicant)…"
-                        className="h-9 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs text-[#0A2540] outline-none focus:border-[#0F5257]"
+                        className="h-9 w-full rounded-lg border border-[#D8CBE6] bg-white px-3 text-xs text-[#231B38] outline-none focus:border-[#584787]"
                       />
 
                       <div className="flex flex-wrap items-center gap-2">
@@ -1272,7 +1272,7 @@ export default function AdminDashboard() {
                           type="button"
                           disabled={actionBusy}
                           onClick={() => void handleDecision('in_review')}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs font-medium text-[#0A2540] hover:bg-[#F1F5F9] disabled:opacity-45"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#D8CBE6] bg-white px-3 text-xs font-medium text-[#231B38] hover:bg-[#F3ECF8] disabled:opacity-45"
                         >
                           <Clock3 className="size-3.5" /> Mark In Review
                         </button>
@@ -1325,8 +1325,8 @@ export default function AdminDashboard() {
                 <p className="inline-flex items-center gap-1.5 font-pro-mono text-[11px] font-medium uppercase tracking-wider text-[#059669]">
                   <span className="size-2 rounded-full bg-[#059669]" /> Live Queue Monitor
                 </p>
-                <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#0A2540]">Queue &amp; Safety Operations</h1>
-                <p className="mt-1 text-sm text-[#475569]">
+                <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#231B38]">Queue &amp; Safety Operations</h1>
+                <p className="mt-1 text-sm text-[#52496B]">
                   Routing health, wait durations, and active clinicians from PostgreSQL. Message contents are excluded by policy.
                 </p>
               </div>
@@ -1334,7 +1334,7 @@ export default function AdminDashboard() {
                 <button
                   type="button"
                   onClick={() => void loadQueue()}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs font-medium text-[#0A2540] hover:bg-[#F8FAFC]"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#D8CBE6] bg-white px-3 text-xs font-medium text-[#231B38] hover:bg-[#FAF6FB]"
                 >
                   <RefreshCw className={`size-3.5 ${queueLoading ? 'animate-spin' : ''}`} /> Refresh Queue
                 </button>
@@ -1349,55 +1349,55 @@ export default function AdminDashboard() {
             )}
 
             <div className="grid gap-4 sm:grid-cols-4">
-              <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
-                <div className="flex items-center justify-between text-xs text-[#64748B]">
+              <div className="rounded-xl border border-[#E8DFEE] bg-white p-5">
+                <div className="flex items-center justify-between text-xs text-[#6B6285]">
                   <span>Waiting now</span>
-                  <Users className="size-4 text-[#0F5257]" />
+                  <Users className="size-4 text-[#584787]" />
                 </div>
-                <p className="font-pro-mono mt-2 text-2xl font-semibold text-[#0A2540]">{queueLen}</p>
+                <p className="font-pro-mono mt-2 text-2xl font-semibold text-[#231B38]">{queueLen}</p>
               </div>
-              <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
-                <div className="flex items-center justify-between text-xs text-[#64748B]">
+              <div className="rounded-xl border border-[#E8DFEE] bg-white p-5">
+                <div className="flex items-center justify-between text-xs text-[#6B6285]">
                   <span>Listeners online</span>
                   <CheckCircle2 className="size-4 text-[#059669]" />
                 </div>
-                <p className="font-pro-mono mt-2 text-2xl font-semibold text-[#0A2540]">{online.length}</p>
+                <p className="font-pro-mono mt-2 text-2xl font-semibold text-[#231B38]">{online.length}</p>
               </div>
-              <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
-                <div className="flex items-center justify-between text-xs text-[#64748B]">
+              <div className="rounded-xl border border-[#E8DFEE] bg-white p-5">
+                <div className="flex items-center justify-between text-xs text-[#6B6285]">
                   <span>Verified clinicians online</span>
-                  <ShieldCheck className="size-4 text-[#0F5257]" />
+                  <ShieldCheck className="size-4 text-[#584787]" />
                 </div>
-                <p className="font-pro-mono mt-2 text-2xl font-semibold text-[#0A2540]">{onlinePractitioners.length}</p>
+                <p className="font-pro-mono mt-2 text-2xl font-semibold text-[#231B38]">{onlinePractitioners.length}</p>
               </div>
-              <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
-                <div className="flex items-center justify-between text-xs text-[#64748B]">
+              <div className="rounded-xl border border-[#E8DFEE] bg-white p-5">
+                <div className="flex items-center justify-between text-xs text-[#6B6285]">
                   <span>Oldest wait</span>
                   <Clock3 className="size-4 text-[#B45309]" />
                 </div>
-                <p className="font-pro-mono mt-2 text-2xl font-semibold text-[#0A2540]">
+                <p className="font-pro-mono mt-2 text-2xl font-semibold text-[#231B38]">
                   {oldest ? timeAgo(oldest) : '—'}
                 </p>
               </div>
             </div>
 
-            <section className="rounded-xl border border-[#E2E8F0] bg-white overflow-hidden">
-              <div className="border-b border-[#E2E8F0] px-5 py-4">
-                <h2 className="text-sm font-semibold text-[#0A2540]">Cases needing attention ({attention.length})</h2>
+            <section className="rounded-xl border border-[#E8DFEE] bg-white overflow-hidden">
+              <div className="border-b border-[#E8DFEE] px-5 py-4">
+                <h2 className="text-sm font-semibold text-[#231B38]">Cases needing attention ({attention.length})</h2>
               </div>
               {attention.length === 0 ? (
-                <div className="px-5 py-10 text-center text-sm text-[#64748B]">Queue empty.</div>
+                <div className="px-5 py-10 text-center text-sm text-[#6B6285]">Queue empty.</div>
               ) : (
-                <div className="divide-y divide-[#E2E8F0]">
+                <div className="divide-y divide-[#E8DFEE]">
                   {attention.map((item) => {
                     const k = rowKind(item);
                     return (
                       <article key={item.id} className="flex items-center justify-between gap-4 px-5 py-3.5">
                         <div className="min-w-0">
-                          <strong className="block text-sm font-semibold text-[#0A2540]">{item.nickname}</strong>
-                          <p className="truncate text-xs text-[#64748B]">{k.issue}</p>
+                          <strong className="block text-sm font-semibold text-[#231B38]">{item.nickname}</strong>
+                          <p className="truncate text-xs text-[#6B6285]">{k.issue}</p>
                         </div>
-                        <span className="font-pro-mono text-xs text-[#0A2540]">{timeAgo(item.created_at)}</span>
+                        <span className="font-pro-mono text-xs text-[#231B38]">{timeAgo(item.created_at)}</span>
                       </article>
                     );
                   })}
@@ -1410,18 +1410,18 @@ export default function AdminDashboard() {
           <>
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="inline-flex items-center gap-1.5 font-pro-mono text-[11px] font-medium uppercase tracking-wider text-[#0F5257]">
+                <p className="inline-flex items-center gap-1.5 font-pro-mono text-[11px] font-medium uppercase tracking-wider text-[#584787]">
                   <History className="size-3.5" /> Security &amp; Compliance
                 </p>
-                <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#0A2540]">Immutable Audit Trail</h1>
-                <p className="mt-1 text-sm text-[#475569]">
+                <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#231B38]">Immutable Audit Trail</h1>
+                <p className="mt-1 text-sm text-[#52496B]">
                   Every admin sign-in, document view/review, registration decision, and outbound email recorded in PostgreSQL.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => void loadAuditLogs()}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs font-medium text-[#0A2540] hover:bg-[#F8FAFC]"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#D8CBE6] bg-white px-3 text-xs font-medium text-[#231B38] hover:bg-[#FAF6FB]"
               >
                 <RefreshCw className={`size-3.5 ${auditLoading ? 'animate-spin' : ''}`} /> Refresh Logs
               </button>
@@ -1434,32 +1434,32 @@ export default function AdminDashboard() {
               </div>
             )}
 
-            <section className="rounded-xl border border-[#E2E8F0] bg-white overflow-hidden">
-              <div className="border-b border-[#E2E8F0] px-5 py-3.5">
-                <h2 className="text-sm font-semibold text-[#0A2540]">Latest {auditLogs.length} Audit Events</h2>
+            <section className="rounded-xl border border-[#E8DFEE] bg-white overflow-hidden">
+              <div className="border-b border-[#E8DFEE] px-5 py-3.5">
+                <h2 className="text-sm font-semibold text-[#231B38]">Latest {auditLogs.length} Audit Events</h2>
               </div>
               {auditLoading && auditLogs.length === 0 ? (
-                <div className="px-5 py-10 text-center text-xs text-[#64748B]">Loading audit trail…</div>
+                <div className="px-5 py-10 text-center text-xs text-[#6B6285]">Loading audit trail…</div>
               ) : auditLogs.length === 0 ? (
-                <div className="px-5 py-10 text-center text-xs text-[#64748B]">No audit events recorded yet.</div>
+                <div className="px-5 py-10 text-center text-xs text-[#6B6285]">No audit events recorded yet.</div>
               ) : (
-                <div className="divide-y divide-[#E2E8F0]">
+                <div className="divide-y divide-[#E8DFEE]">
                   {auditLogs.map((ev) => (
                     <div key={ev.id} className="px-5 py-3 text-xs flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0 space-y-0.5">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-pro-mono font-semibold text-[#0F5257]">{ev.action}</span>
-                          <span className="rounded bg-[#F1F5F9] px-1.5 py-0.5 text-[10px] font-medium text-[#334155]">
+                          <span className="font-pro-mono font-semibold text-[#584787]">{ev.action}</span>
+                          <span className="rounded bg-[#F3ECF8] px-1.5 py-0.5 text-[10px] font-medium text-[#3B2D5C]">
                             {ev.actor_email || ev.actor_role}
                           </span>
-                          <span className="text-[#64748B]">
+                          <span className="text-[#6B6285]">
                             → {ev.target_type}
                             {ev.target_id ? ` (${ev.target_id.slice(0, 8)})` : ''}
                           </span>
                         </div>
-                        {ev.reason && <p className="text-[#475569]">Reason: {ev.reason}</p>}
+                        {ev.reason && <p className="text-[#52496B]">Reason: {ev.reason}</p>}
                       </div>
-                      <span className="font-pro-mono text-[11px] text-[#64748B] shrink-0">
+                      <span className="font-pro-mono text-[11px] text-[#6B6285] shrink-0">
                         {new Date(ev.created_at).toLocaleString()}
                       </span>
                     </div>

@@ -1,19 +1,21 @@
 import type { MetadataRoute } from 'next'
 
-// Client (seeker) app only. Professional / Listener / Admin portals are separate sites
+// Client (seeker) web app & PWA only. Professional / Listener / Admin portals are separate sites
 // (future subdomains) and are intentionally excluded from the installed client app.
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/',
-    name: 'psycBridge',
+    name: 'psycBridge — Private Mental Health Support',
     short_name: 'psycBridge',
-    description: 'Private anonymous Talk Now support and verified mental health practitioners.',
+    description:
+      'Private anonymous Talk Now support and verified Indian mental health clinicians — available on mobile web and as an installable web app.',
     start_url: '/?source=pwa',
     scope: '/',
     display: 'standalone',
-    orientation: 'portrait',
-    background_color: '#F6F8FA',
-    theme_color: '#0F5257',
+    display_override: ['standalone', 'minimal-ui', 'browser'],
+    orientation: 'any',
+    background_color: '#F8F6FC',
+    theme_color: '#584787',
     categories: ['health', 'medical', 'lifestyle'],
     icons: [
       { src: '/icon-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
@@ -23,9 +25,15 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       {
-        name: 'Talk Anonymously',
+        name: 'Talk Anonymously (Free)',
         short_name: 'Talk Now',
         url: '/seeker',
+        icons: [{ src: '/icon-192x192.png', sizes: '192x192', type: 'image/png' }],
+      },
+      {
+        name: 'Book Psychologist',
+        short_name: 'Book Session',
+        url: '/seeker?tab=book',
         icons: [{ src: '/icon-192x192.png', sizes: '192x192', type: 'image/png' }],
       },
       {
