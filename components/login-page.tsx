@@ -365,13 +365,37 @@ export default function LoginPage() {
             )}
           </div>
 
-          <div className="mt-6 border-t border-[#EFEAF9] pt-4 text-center">
+          <div className="mt-6 border-t border-[#EFEAF9] pt-4 text-center space-y-2.5">
             <Link
               href="/seeker"
-              className="text-xs font-medium text-[#6B6285] hover:text-[#584787] no-underline"
+              className="block text-xs font-medium text-[#6B6285] hover:text-[#584787] no-underline"
             >
               Continue anonymously without signing in →
             </Link>
+            <p className="text-[11px] leading-relaxed text-[#7A7194]">
+              By continuing, you agree to PsycBridge&apos;s{' '}
+              <Link
+                href="/terms-of-service"
+                className="font-medium text-[#584787] hover:underline no-underline"
+              >
+                Terms of Service
+              </Link>
+              ,{' '}
+              <Link
+                href="/terms"
+                className="font-medium text-[#584787] hover:underline no-underline"
+              >
+                Terms &amp; Conditions
+              </Link>
+              , and{' '}
+              <Link
+                href="/privacy"
+                className="font-medium text-[#584787] hover:underline no-underline"
+              >
+                Privacy Policy
+              </Link>
+              .
+            </p>
           </div>
         </div>
       </main>

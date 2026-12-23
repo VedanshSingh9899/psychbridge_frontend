@@ -23,6 +23,7 @@ import {
   X,
 } from 'lucide-react'
 import { seekerApi, type SeekerProfile } from '@/lib/seeker-api'
+import SiteLegalFooter from '@/components/site-legal-footer'
 
 const HOW_IT_WORKS_STEPS = [
   {
@@ -186,6 +187,10 @@ export default function AppHome() {
             <a href="#privacy-ethics" className="hover:text-[#584787] transition-colors no-underline">
               Privacy &amp; Ethics
             </a>
+            <span aria-hidden="true" className="text-[#C7BBE2]">·</span>
+            <Link href="/policies" className="hover:text-[#584787] transition-colors no-underline">
+              Policies &amp; Terms
+            </Link>
           </nav>
 
           {/* Desktop Right Actions */}
@@ -272,6 +277,13 @@ export default function AppHome() {
               >
                 Privacy &amp; Ethics
               </a>
+              <Link
+                href="/policies"
+                onClick={() => setMobileMenuOpen(false)}
+                className="rounded-xl px-3 py-2.5 hover:bg-[#F3EFFB] no-underline text-[#52496B]"
+              >
+                Policies &amp; Terms of Service
+              </Link>
               <div className="my-2 border-t border-[#ECE7F6]" />
               <div className="flex flex-col gap-2 pt-1">
                 {!seeker && (
@@ -705,30 +717,11 @@ export default function AppHome() {
         </section>
       </main>
 
-      {/* Subtle Editorial Footer */}
-      <footer className="border-t border-[#E5DFF2] bg-[#F2EEFA]/75 py-4.5">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 text-xs text-[#5F5678]">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-            <span>AES-256 encrypted chats · 48h auto-purge · Stealth web app privacy</span>
-            <span className="hidden sm:inline text-[#C7BBE2]">·</span>
-            <span className="inline-flex items-center gap-1.5">
-              <LockKeyhole className="size-3.5 text-[#584787]" /> MHCA 2017 &amp; DPDP Act 2023
-            </span>
-          </div>
-          <div className="flex items-center gap-4">
-            {!isStandalone && (
-              <button
-                type="button"
-                onClick={openInstallGuide}
-                className="font-semibold text-[#4D3C7A] hover:underline"
-              >
-                Install Web App
-              </button>
-            )}
-            <span className="font-semibold text-[#231B38]">psycBridge</span>
-          </div>
-        </div>
-      </footer>
+      {/* Full Editorial Legal & Crisis Footer (from Webpage Landing page Bottom.docx) */}
+      <SiteLegalFooter
+        showInstallButton={!isStandalone}
+        onInstallClick={openInstallGuide}
+      />
     </div>
   )
 }
