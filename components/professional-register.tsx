@@ -417,6 +417,7 @@ export default function ProfessionalRegisterPage() {
                 remoteKey: d.storageAddress || undefined,
                 sha256Preview: d.sha256Checksum ? d.sha256Checksum.slice(0, 12) : undefined,
                 processingStatus: d.processingStatus,
+                processingError: d.processingError ?? null,
               }
             }
           }
@@ -776,12 +777,34 @@ export default function ProfessionalRegisterPage() {
   }
 
   async function submitApplication() {
-    if (!docs.govt_id) return setDocErr('Upload your Government-issued Photo ID.')
-    if (!docs.degree) return setDocErr('Upload your highest qualifying degree certificate (or marksheet for interns).')
-    if (statutory.licenseRequired && !docs.license) {
-      return setDocErr(`Upload your ${statutory.group === 'NMC' ? 'SMC / NMC' : 'RCI CRR'} registration certificate.`)
+    if (!docs.govt_id || docs.govt_id.processingStatus === 'failed') {
+      return setDocErr(
+        docs.govt_id?.processingStatus === 'failed'
+          ? 'Your Government-issued Photo ID failed storage processing. Remove and re-upload it.'
+          : 'Upload your Government-issued Photo ID.',
+      )
     }
-    if (!docs.signature) return setDocErr('Upload your digital signature image.')
+    if (!docs.degree || docs.degree.processingStatus === 'failed') {
+      return setDocErr(
+        docs.degree?.processingStatus === 'failed'
+          ? 'Your degree certificate failed storage processing. Remove and re-upload it.'
+          : 'Upload your highest qualifying degree certificate (or marksheet for interns).',
+      )
+    }
+    if (statutory.licenseRequired && (!docs.license || docs.license.processingStatus === 'failed')) {
+      return setDocErr(
+        docs.license?.processingStatus === 'failed'
+          ? `Your ${statutory.group === 'NMC' ? 'SMC / NMC' : 'RCI CRR'} registration certificate failed storage processing. Remove and re-upload it.`
+          : `Upload your ${statutory.group === 'NMC' ? 'SMC / NMC' : 'RCI CRR'} registration certificate.`,
+      )
+    }
+    if (!docs.signature || docs.signature.processingStatus === 'failed') {
+      return setDocErr(
+        docs.signature?.processingStatus === 'failed'
+          ? 'Your digital signature failed storage processing. Remove and re-upload it.'
+          : 'Upload your digital signature image.',
+      )
+    }
     if (!consentGoodStanding) return setDocErr('Please confirm the Good Standing declaration.')
     if (!consentIndianLaws) return setDocErr('Please accept compliance with MHCA 2017, Telemedicine Guidelines & DPDP Act 2023.')
 
@@ -2474,21 +2497,42 @@ function DocDropzone({
   uploading?: boolean
   onPick: (f: File | null) => void
 }) {
+  const isFailed = file?.processingStatus === 'failed'
+  const isQueued = file?.processingStatus === 'queued' || file?.processingStatus === 'processing'
+
   return (
     <div
       className={`flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 rounded-lg border px-4 py-3.5 transition-colors ${
-        file
-          ? 'border-[#A7F3D0] bg-[#ECFDF5]/60'
-          : 'border-[1.5px] border-dashed border-[#D8CBE6] bg-[#FAF6FB] hover:border-[#8D84A6]'
+        isFailed
+          ? 'border-[#FECACA] bg-[#FEF2F2]/80'
+          : isQueued
+            ? 'border-[#FDE68A] bg-[#FFFBEB]/70'
+            : file
+              ? 'border-[#A7F3D0] bg-[#ECFDF5]/60'
+              : 'border-[1.5px] border-dashed border-[#D8CBE6] bg-[#FAF6FB] hover:border-[#8D84A6]'
       }`}
     >
       <div className="flex items-center gap-3 min-w-0">
         <span
           className={`grid size-10 shrink-0 place-items-center rounded-lg border ${
-            file ? 'border-[#A7F3D0] bg-white text-[#059669]' : 'border-[#E8DFEE] bg-white text-[#52496B]'
+            isFailed
+              ? 'border-[#FECACA] bg-white text-[#DC2626]'
+              : isQueued
+                ? 'border-[#FDE68A] bg-white text-[#D97706]'
+                : file
+                  ? 'border-[#A7F3D0] bg-white text-[#059669]'
+                  : 'border-[#E8DFEE] bg-white text-[#52496B]'
           }`}
         >
-          {uploading ? <Loader2 className="size-4.5 animate-spin text-[#584787]" /> : file ? <Check className="size-4.5" /> : icon}
+          {uploading ? (
+            <Loader2 className="size-4.5 animate-spin text-[#584787]" />
+          ) : isFailed ? (
+            <AlertCircle className="size-4.5" />
+          ) : file ? (
+            <Check className="size-4.5" />
+          ) : (
+            icon
+          )}
         </span>
         <div className="min-w-0">
           <p className="text-sm font-medium text-[#231B38]">
@@ -2499,12 +2543,14 @@ function DocDropzone({
               <span className="text-xs font-normal text-[#6B6285]">(Optional)</span>
             )}
           </p>
-          <p className="truncate text-xs text-[#6B6285]">
+          <p className={`truncate text-xs ${isFailed ? 'text-[#B91C1C]' : 'text-[#6B6285]'}`}>
             {uploading
               ? 'Uploading & validating magic bytes via KYC worker…'
-              : file
-                ? `${file.name} (${(file.size / 1024).toFixed(0)} KB)${file.remoteKey ? ` · stored` : ''}`
-                : hint}
+              : isFailed
+                ? `${file.name} — failed${file.processingError ? `: ${file.processingError}` : ' (remove & re-upload)'}`
+                : file
+                  ? `${file.name} (${(file.size / 1024).toFixed(0)} KB)${file.remoteKey ? ' · stored' : isQueued ? ' · processing…' : ''}`
+                  : hint}
           </p>
         </div>
       </div>
@@ -2513,9 +2559,13 @@ function DocDropzone({
         <button
           type="button"
           onClick={() => onPick(null)}
-          className="shrink-0 rounded-md border border-[#D8CBE6] bg-white px-3 py-1.5 text-xs font-medium text-[#3B2D5C] hover:bg-[#FAF6FB]"
+          className={`shrink-0 rounded-md border px-3 py-1.5 text-xs font-medium ${
+            isFailed
+              ? 'border-[#FECACA] bg-white text-[#B91C1C] hover:bg-[#FEF2F2]'
+              : 'border-[#D8CBE6] bg-white text-[#3B2D5C] hover:bg-[#FAF6FB]'
+          }`}
         >
-          Remove
+          {isFailed ? 'Remove & retry' : 'Remove'}
         </button>
       ) : (
         <label className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#D8CBE6] bg-white px-3 py-1.5 text-xs font-medium text-[#231B38] hover:bg-[#F3ECF8] ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>

@@ -161,6 +161,7 @@ export interface UploadedDocMeta {
   remoteKey?: string
   sha256Preview?: string
   processingStatus?: string
+  processingError?: string | null
 }
 
 export interface ProfessionalPersonalStep {
@@ -469,6 +470,7 @@ export interface PractitionerDraftResponse {
     storageAddress: string | null
     sha256Checksum: string | null
     processingStatus: string
+    processingError?: string | null
     reviewStatus?: string
     rejectionNote?: string | null
   }[]
@@ -585,6 +587,7 @@ export const professionalRegistrationApi = {
         sha256Checksum: string | null
         storageAddress: string | null
         processingStatus: string
+        processingError?: string | null
       }
     }>('/documents/upload', {
       method: 'POST',
@@ -601,6 +604,7 @@ export const professionalRegistrationApi = {
       remoteKey: doc.storageAddress || undefined,
       sha256Preview: doc.sha256Checksum ? doc.sha256Checksum.slice(0, 12) : undefined,
       processingStatus: doc.processingStatus,
+      processingError: doc.processingError ?? null,
     }
   },
 
