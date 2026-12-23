@@ -407,7 +407,7 @@ export default function ProfessionalRegisterPage() {
             supporting_doc: null,
           }
           for (const d of draft.documents) {
-            if (d.processingStatus === 'stored' && d.kind in restored) {
+            if (d.processingStatus !== 'rejected_invalid_file' && d.kind in restored) {
               restored[d.kind] = {
                 id: d.id,
                 kind: d.kind,
