@@ -38,7 +38,7 @@ import {
   type PaymentVerifyResult,
   type TalkAnonymouslyPlan,
 } from '@/lib/booking-api'
-import { getOAuthErrorMessage, seekerApi, type SeekerProfile } from '@/lib/seeker-api'
+import { getOAuthErrorMessage, resolveSeekerAvatarUrl, seekerApi, type SeekerProfile } from '@/lib/seeker-api'
 
 type PortalView = 'home' | 'book' | 'sessions' | 'resources'
 type Step = 'idle' | 'joining' | 'triage' | 'queued' | 'sos' | 'chat' | 'done'
@@ -89,6 +89,7 @@ export default function SeekerHome() {
   const [startedAt, setStartedAt] = useState<number | null>(null)
   const [now, setNow] = useState(() => Date.now())
   const [seeker, setSeeker] = useState<SeekerProfile | null>(null)
+  const [avatarFailed, setAvatarFailed] = useState(false)
   const [authBanner, setAuthBanner] = useState('')
   const [editingAlias, setEditingAlias] = useState(false)
   const [aliasInput, setAliasInput] = useState('')
@@ -155,6 +156,7 @@ export default function SeekerHome() {
       .then((profile) => {
         if (cancelled) return
         setSeeker(profile)
+        setAvatarFailed(false)
         setAlias(profile.displayAlias)
         setAliasInput(profile.displayAlias)
         if (profile.preferredLanguages?.length === 1 && profile.preferredLanguages[0] === 'en') {
@@ -446,6 +448,8 @@ export default function SeekerHome() {
     }
   }
 
+  const seekerAvatarSrc = !avatarFailed ? resolveSeekerAvatarUrl(seeker) : null
+
   const mergedSessions: PastSession[] = (() => {
     const byId = new Map<string, PastSession>()
     for (const s of seeker?.recentSessions || []) {
@@ -540,7 +544,18 @@ export default function SeekerHome() {
             {seeker ? (
               <>
                 <span className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-[#C6EBD9] bg-[#ECFDF5] px-2.5 py-1.5 font-medium text-[#065F46]">
-                  <UserRound className="size-3.5 text-[#059669]" />
+                  {seekerAvatarSrc ? (
+                    <img
+                      src={seekerAvatarSrc}
+                      alt={seeker.displayAlias}
+                      width={20}
+                      height={20}
+                      onError={() => setAvatarFailed(true)}
+                      className="size-5 rounded-full object-cover ring-1 ring-[#A7F3D0]"
+                    />
+                  ) : (
+                    <UserRound className="size-3.5 text-[#059669]" />
+                  )}
                   <span>{seeker.displayAlias}</span>
                   {(seeker.maskedEmail || seeker.maskedPhone) && (
                     <span className="text-[11px] text-[#047857]">· {seeker.maskedPhone || seeker.maskedEmail}</span>

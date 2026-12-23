@@ -162,9 +162,20 @@ export interface SeekerProfile {
   remindersOptIn: boolean
   emailVerified: boolean
   phoneVerified?: boolean
+  hasAvatar?: boolean
+  avatarUrl?: string | null
+  avatarPath?: string | null
   lastLoginAt: string | null
   createdAt: string
   recentSessions?: SeekerSessionItem[]
+}
+
+export function resolveSeekerAvatarUrl(profile: SeekerProfile | null | undefined): string | null {
+  if (!profile?.hasAvatar) return null
+  if (profile.avatarPath) {
+    return `${API_BASE.replace(/\/+$/, '')}${profile.avatarPath}`
+  }
+  return profile.avatarUrl || null
 }
 
 export interface SeekerOtpSendResponse {

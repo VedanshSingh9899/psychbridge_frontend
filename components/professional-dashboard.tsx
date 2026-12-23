@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import {
   AlertCircle,
   AlertTriangle,
+  ArrowLeft,
   Ban,
   Calendar,
   CalendarClock,
@@ -14,12 +15,16 @@ import {
   Clock3,
   Crown,
   ExternalLink,
+  Eye,
+  EyeOff,
   FileText,
   Home,
+  KeyRound,
   Loader2,
   Lock,
   LogOut,
   RefreshCw,
+  Settings,
   ShieldCheck,
   UploadCloud,
   Users,
@@ -27,6 +32,7 @@ import {
   Wallet,
   XCircle,
 } from 'lucide-react'
+import OtpBoxes from '@/components/professional-otp'
 import { bookingApi, type PractitionerBookingItem } from '@/lib/booking-api'
 import {
   professionalRegistrationApi,
@@ -75,6 +81,25 @@ export default function ProfessionalDashboard() {
   const [reuploadingKind, setReuploadingKind] = useState<string | null>(null)
   const [liveBookings, setLiveBookings] = useState<PractitionerBookingItem[]>([])
 
+  // Settings panel & Password management state
+  const [activeTab, setActiveTab] = useState<'workspace' | 'settings'>('workspace')
+  const [currentPassword, setCurrentPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [showPasswords, setShowPasswords] = useState(false)
+  const [pwSaving, setPwSaving] = useState(false)
+  const [pwMsg, setPwMsg] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null)
+
+  // Inline Redis OTP reset inside Settings (for users who forgot their existing password)
+  const [settingsOtpStage, setSettingsOtpStage] = useState<'idle' | 'otp' | 'new_password'>('idle')
+  const [settingsOtpTarget, setSettingsOtpTarget] = useState('')
+  const [settingsOtpChannel, setSettingsOtpChannel] = useState<'email' | 'phone'>('email')
+  const [settingsOtpNote, setSettingsOtpNote] = useState('')
+  const [settingsDevOtp, setSettingsDevOtp] = useState('')
+  const [settingsOtpDigits, setSettingsOtpDigits] = useState<string[]>(Array(6).fill(''))
+  const [settingsResetToken, setSettingsResetToken] = useState('')
+  const [settingsOtpBusy, setSettingsOtpBusy] = useState(false)
+
   const loadProfile = useCallback(async () => {
     setLoading(true)
     try {
@@ -110,6 +135,128 @@ export default function ProfessionalDashboard() {
       /* ignore */
     }
     router.replace('/professional/login')
+  }
+
+  async function handleSavePassword() {
+    if (!me) return
+    if (me.hasPassword && !currentPassword) {
+      setPwMsg({ kind: 'err', text: 'Enter your current password.' })
+      return
+    }
+    if (newPassword.length < 8) {
+      setPwMsg({ kind: 'err', text: 'Password must be at least 8 characters long.' })
+      return
+    }
+    if (newPassword !== confirmPassword) {
+      setPwMsg({ kind: 'err', text: 'New password and confirmation do not match.' })
+      return
+    }
+    setPwSaving(true)
+    setPwMsg(null)
+    try {
+      const res = await professionalRegistrationApi.setMyPassword({
+        ...(me.hasPassword ? { currentPassword } : {}),
+        newPassword,
+        confirmPassword,
+      })
+      setMe((prev) => (prev ? { ...prev, hasPassword: true, authProvider: 'password' } : prev))
+      setCurrentPassword('')
+      setNewPassword('')
+      setConfirmPassword('')
+      setPwMsg({ kind: 'ok', text: res.message })
+    } catch (e) {
+      setPwMsg({ kind: 'err', text: (e as Error).message })
+    } finally {
+      setPwSaving(false)
+    }
+  }
+
+  async function handleStartSettingsOtpReset() {
+    if (!me?.temporaryLoginId) {
+      setPwMsg({ kind: 'err', text: 'Temporary Login ID is unavailable for OTP reset.' })
+      return
+    }
+    setSettingsOtpBusy(true)
+    setPwMsg(null)
+    setSettingsDevOtp('')
+    try {
+      const res = await professionalRegistrationApi.sendForgotPasswordOtp({
+        identifier: me.temporaryLoginId,
+      })
+      setSettingsOtpTarget(res.maskedTarget)
+      setSettingsOtpChannel(res.channel)
+      setSettingsOtpNote(
+        res.deliveryMode === 'live'
+          ? `6-digit OTP sent via ${res.provider.toUpperCase()} to ${res.maskedTarget}.`
+          : res.note || `6-digit OTP dispatched to ${res.maskedTarget}.`,
+      )
+      if (res.devOtp) setSettingsDevOtp(res.devOtp)
+      setSettingsOtpDigits(Array(6).fill(''))
+      setSettingsOtpStage('otp')
+    } catch (e) {
+      setPwMsg({ kind: 'err', text: (e as Error).message })
+    } finally {
+      setSettingsOtpBusy(false)
+    }
+  }
+
+  async function handleVerifySettingsOtp() {
+    if (!me?.temporaryLoginId) return
+    const code = settingsOtpDigits.join('')
+    if (code.length < 6) {
+      setPwMsg({ kind: 'err', text: 'Enter all 6 digits.' })
+      return
+    }
+    setSettingsOtpBusy(true)
+    setPwMsg(null)
+    try {
+      const res = await professionalRegistrationApi.verifyForgotPasswordOtp({
+        identifier: me.temporaryLoginId,
+        code,
+        channel: settingsOtpChannel,
+      })
+      setSettingsResetToken(res.resetToken)
+      setNewPassword('')
+      setConfirmPassword('')
+      setSettingsOtpStage('new_password')
+    } catch (e) {
+      setSettingsOtpDigits(Array(6).fill(''))
+      setPwMsg({ kind: 'err', text: (e as Error).message })
+    } finally {
+      setSettingsOtpBusy(false)
+    }
+  }
+
+  async function handleCompleteSettingsOtpReset() {
+    if (newPassword.length < 8) {
+      setPwMsg({ kind: 'err', text: 'Password must be at least 8 characters long.' })
+      return
+    }
+    if (newPassword !== confirmPassword) {
+      setPwMsg({ kind: 'err', text: 'Passwords do not match.' })
+      return
+    }
+    setSettingsOtpBusy(true)
+    setPwMsg(null)
+    try {
+      await professionalRegistrationApi.completeForgotPassword({
+        resetToken: settingsResetToken,
+        newPassword,
+        confirmPassword,
+      })
+      setMe((prev) => (prev ? { ...prev, hasPassword: true, authProvider: 'password' } : prev))
+      setSettingsOtpStage('idle')
+      setSettingsResetToken('')
+      setSettingsOtpDigits(Array(6).fill(''))
+      setCurrentPassword('')
+      setNewPassword('')
+      setConfirmPassword('')
+      setPwMsg({ kind: 'ok', text: 'Password updated via Redis OTP verification. Your session remains active.' })
+    } catch (e) {
+      setPwMsg({ kind: 'err', text: (e as Error).message })
+    } finally {
+      setSettingsOtpBusy(false)
+    }
   }
 
   async function handleReuploadDoc(
@@ -219,7 +366,7 @@ export default function ProfessionalDashboard() {
             </span>
           </Link>
 
-          <div className="flex items-center gap-2.5 text-xs">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
             <button
               type="button"
               onClick={() => void loadProfile()}
@@ -238,6 +385,28 @@ export default function ProfessionalDashboard() {
               <option value="available">Available for Walk-Ins{provisional ? ' (Verified only)' : ''}</option>
               <option value="offline">Off Duty</option>
             </select>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab((prev) => (prev === 'settings' ? 'workspace' : 'settings'))
+                setPwMsg(null)
+              }}
+              aria-pressed={activeTab === 'settings'}
+              className={`relative inline-flex h-8.5 items-center gap-1.5 rounded-lg border px-2.5 font-medium transition-colors ${
+                activeTab === 'settings'
+                  ? 'border-[#584787] bg-[#584787] text-white'
+                  : 'border-[#D8CBE6] bg-white text-[#231B38] hover:bg-[#FAF6FB]'
+              }`}
+            >
+              <Settings className="size-3.5" />
+              <span>Settings</span>
+              {me.hasPassword === false && activeTab !== 'settings' && (
+                <span
+                  title="Password not set yet"
+                  className="size-1.5 rounded-full bg-[#D97706]"
+                />
+              )}
+            </button>
             <button
               type="button"
               onClick={() => void handleLogout()}
@@ -357,6 +526,310 @@ export default function ProfessionalDashboard() {
       )}
 
       <main className="mx-auto max-w-6xl px-4 py-7 sm:px-6 space-y-6">
+        {activeTab === 'settings' ? (
+          <div className="mx-auto max-w-2xl space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="font-pro-mono text-[11px] font-medium uppercase tracking-wider text-[#584787]">
+                  Account Settings
+                </p>
+                <h1 className="mt-0.5 text-xl font-semibold text-[#231B38]">
+                  Settings &amp; Sign-In Security
+                </h1>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('workspace')
+                  setSettingsOtpStage('idle')
+                  setPwMsg(null)
+                }}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#D8CBE6] bg-white px-3 text-xs font-medium text-[#231B38] hover:bg-[#FAF6FB]"
+              >
+                <ArrowLeft className="size-3.5" /> Back to Workspace
+              </button>
+            </div>
+
+            {/* Account Summary */}
+            <section className="rounded-xl border border-[#E8DFEE] bg-white p-5 sm:p-6 space-y-3">
+              <h2 className="text-sm font-semibold text-[#231B38]">Practitioner Account</h2>
+              <div className="grid gap-3 sm:grid-cols-2 text-xs">
+                <div className="rounded-lg border border-[#E8DFEE] bg-[#FAF6FB] p-3">
+                  <span className="block text-[11px] text-[#6B6285]">Name</span>
+                  <strong className="mt-0.5 block text-sm font-semibold text-[#231B38]">
+                    {me.profile.fullLegalName}
+                  </strong>
+                </div>
+                <div className="rounded-lg border border-[#E8DFEE] bg-[#FAF6FB] p-3">
+                  <span className="block text-[11px] text-[#6B6285]">Temporary Login ID</span>
+                  <strong className="font-pro-mono mt-0.5 block text-sm font-semibold text-[#584787]">
+                    {me.temporaryLoginId || 'Pending'}
+                  </strong>
+                </div>
+                <div className="rounded-lg border border-[#E8DFEE] bg-[#FAF6FB] p-3">
+                  <span className="block text-[11px] text-[#6B6285]">Registered Email</span>
+                  <strong className="mt-0.5 block text-sm font-medium text-[#231B38]">
+                    {me.contact.maskedEmail || '—'}
+                  </strong>
+                </div>
+                <div className="rounded-lg border border-[#E8DFEE] bg-[#FAF6FB] p-3">
+                  <span className="block text-[11px] text-[#6B6285]">Sign-In Password</span>
+                  {me.hasPassword ? (
+                    <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[11px] font-semibold text-[#047857]">
+                      <CheckCircle2 className="size-3" /> Password set
+                    </span>
+                  ) : (
+                    <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[#FFFBEB] border border-[#FDE68A] px-2 py-0.5 text-[11px] font-semibold text-[#B45309]">
+                      <KeyRound className="size-3" /> Not set (OTP only)
+                    </span>
+                  )}
+                </div>
+              </div>
+            </section>
+
+            {/* Set / Change Password Section */}
+            <section className="rounded-xl border border-[#E8DFEE] bg-white p-5 sm:p-6 space-y-4">
+              <div className="flex items-start justify-between gap-3 border-b border-[#E8DFEE] pb-4">
+                <div className="flex items-start gap-2.5">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#FCEBF0] text-[#584787]">
+                    <Lock className="size-4" />
+                  </span>
+                  <div>
+                    <h2 className="text-sm font-semibold text-[#231B38]">
+                      {me.hasPassword ? 'Change Password' : 'Set Password'}
+                    </h2>
+                    <p className="mt-0.5 text-xs text-[#52496B]">
+                      {me.hasPassword
+                        ? 'Update your sign-in password. Password sign-in is the default on the practitioner portal; OTP sign-in remains available anytime.'
+                        : 'Add a password so you can sign in with Password (default) or OTP on future visits. Your automatic sign-in session stays active.'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {pwMsg && (
+                <div
+                  className={`flex items-center gap-2 rounded-lg border px-3.5 py-2.5 text-xs ${
+                    pwMsg.kind === 'ok'
+                      ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#065F46]'
+                      : 'border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]'
+                  }`}
+                >
+                  {pwMsg.kind === 'ok' ? (
+                    <CheckCircle2 className="size-4 shrink-0" />
+                  ) : (
+                    <AlertCircle className="size-4 shrink-0" />
+                  )}
+                  <span>{pwMsg.text}</span>
+                </div>
+              )}
+
+              {settingsOtpStage === 'otp' ? (
+                <div className="space-y-4 rounded-lg border border-[#E8DFEE] bg-[#FAF6FB] p-4">
+                  <p className="text-xs text-[#3B2D5C]">
+                    Enter the 6-digit OTP sent to <strong>{settingsOtpTarget}</strong> to verify via Redis and reset your password.
+                  </p>
+                  {settingsOtpNote && <p className="text-[11px] text-[#584787]">{settingsOtpNote}</p>}
+                  {settingsDevOtp && (
+                    <p className="text-xs text-[#3B2D5C]">
+                      Local dev code: <strong className="font-pro-mono">{settingsDevOtp}</strong>
+                    </p>
+                  )}
+                  <OtpBoxes
+                    digits={settingsOtpDigits}
+                    setDigits={setSettingsOtpDigits}
+                    invalid={pwMsg?.kind === 'err' && settingsOtpDigits.join('').length === 6}
+                  />
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <button
+                      type="button"
+                      disabled={settingsOtpBusy || settingsOtpDigits.join('').length < 6}
+                      onClick={() => void handleVerifySettingsOtp()}
+                      className="inline-flex h-9.5 items-center gap-1.5 rounded-lg bg-[#584787] px-4 text-xs font-medium text-white hover:bg-[#473772] disabled:opacity-50"
+                    >
+                      {settingsOtpBusy ? 'Verifying…' : 'Verify OTP'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSettingsOtpStage('idle')
+                        setPwMsg(null)
+                      }}
+                      className="inline-flex h-9.5 items-center rounded-lg border border-[#D8CBE6] bg-white px-3 text-xs font-medium text-[#52496B] hover:text-[#231B38]"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              ) : settingsOtpStage === 'new_password' ? (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    void handleCompleteSettingsOtpReset()
+                  }}
+                  className="space-y-4 rounded-lg border border-[#E8DFEE] bg-[#FAF6FB] p-4"
+                >
+                  <p className="text-xs font-medium text-[#065F46]">
+                    OTP verified for {settingsOtpTarget}. Enter your new password below.
+                  </p>
+                  <div>
+                    <label htmlFor="settings-otp-new-pw" className="mb-1 block text-xs font-medium text-[#2E2448]">
+                      New Password
+                    </label>
+                    <input
+                      id="settings-otp-new-pw"
+                      type={showPasswords ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="Minimum 8 characters"
+                      className="h-10.5 w-full rounded-lg border border-[#D8CBE6] bg-white px-3 text-sm text-[#231B38] outline-none focus:border-[#584787]"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="settings-otp-confirm-pw" className="mb-1 block text-xs font-medium text-[#2E2448]">
+                      Confirm New Password
+                    </label>
+                    <input
+                      id="settings-otp-confirm-pw"
+                      type={showPasswords ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder="Re-enter new password"
+                      className="h-10.5 w-full rounded-lg border border-[#D8CBE6] bg-white px-3 text-sm text-[#231B38] outline-none focus:border-[#584787]"
+                    />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <button
+                      type="submit"
+                      disabled={settingsOtpBusy || newPassword.length < 8 || confirmPassword.length < 8}
+                      className="inline-flex h-9.5 items-center gap-1.5 rounded-lg bg-[#584787] px-4 text-xs font-medium text-white hover:bg-[#473772] disabled:opacity-50"
+                    >
+                      {settingsOtpBusy ? 'Saving…' : 'Save New Password'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSettingsOtpStage('idle')
+                        setPwMsg(null)
+                      }}
+                      className="inline-flex h-9.5 items-center rounded-lg border border-[#D8CBE6] bg-white px-3 text-xs font-medium text-[#52496B] hover:text-[#231B38]"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    void handleSavePassword()
+                  }}
+                  className="space-y-4"
+                >
+                  {me.hasPassword && (
+                    <div>
+                      <label htmlFor="settings-current-pw" className="mb-1.5 block text-xs font-medium text-[#2E2448]">
+                        Current Password
+                      </label>
+                      <div className="flex h-10.5 items-center gap-2 rounded-lg border border-[#D8CBE6] bg-white px-3 focus-within:border-[#584787]">
+                        <input
+                          id="settings-current-pw"
+                          type={showPasswords ? 'text' : 'password'}
+                          autoComplete="current-password"
+                          value={currentPassword}
+                          onChange={(e) => setCurrentPassword(e.target.value)}
+                          placeholder="Enter your current password"
+                          className="h-full w-full bg-transparent text-sm text-[#231B38] outline-none placeholder:text-[#8D84A6]"
+                        />
+                        <button
+                          type="button"
+                          aria-label={showPasswords ? 'Hide passwords' : 'Show passwords'}
+                          onClick={() => setShowPasswords((v) => !v)}
+                          className="text-[#6B6285] hover:text-[#231B38]"
+                        >
+                          {showPasswords ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="settings-new-pw" className="mb-1.5 block text-xs font-medium text-[#2E2448]">
+                        New Password
+                      </label>
+                      <div className="flex h-10.5 items-center gap-2 rounded-lg border border-[#D8CBE6] bg-white px-3 focus-within:border-[#584787]">
+                        <input
+                          id="settings-new-pw"
+                          type={showPasswords ? 'text' : 'password'}
+                          autoComplete="new-password"
+                          value={newPassword}
+                          onChange={(e) => setNewPassword(e.target.value)}
+                          placeholder="Minimum 8 characters"
+                          className="h-full w-full bg-transparent text-sm text-[#231B38] outline-none placeholder:text-[#8D84A6]"
+                        />
+                        {!me.hasPassword && (
+                          <button
+                            type="button"
+                            aria-label={showPasswords ? 'Hide passwords' : 'Show passwords'}
+                            onClick={() => setShowPasswords((v) => !v)}
+                            className="text-[#6B6285] hover:text-[#231B38]"
+                          >
+                            {showPasswords ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div>
+                      <label htmlFor="settings-confirm-pw" className="mb-1.5 block text-xs font-medium text-[#2E2448]">
+                        Confirm Password
+                      </label>
+                      <input
+                        id="settings-confirm-pw"
+                        type={showPasswords ? 'text' : 'password'}
+                        autoComplete="new-password"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        placeholder="Re-enter password"
+                        className="h-10.5 w-full rounded-lg border border-[#D8CBE6] bg-white px-3 text-sm text-[#231B38] outline-none placeholder:text-[#8D84A6] focus:border-[#584787]"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <button
+                      type="submit"
+                      disabled={pwSaving || newPassword.length < 8 || confirmPassword.length < 8}
+                      className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#584787] px-5 text-xs font-semibold text-white hover:bg-[#473772] disabled:opacity-50"
+                    >
+                      <Lock className="size-3.5" />
+                      {pwSaving
+                        ? 'Saving…'
+                        : me.hasPassword
+                          ? 'Update Password'
+                          : 'Set Password'}
+                    </button>
+
+                    {me.hasPassword && me.temporaryLoginId && (
+                      <button
+                        type="button"
+                        disabled={settingsOtpBusy}
+                        onClick={() => void handleStartSettingsOtpReset()}
+                        className="text-xs font-semibold text-[#584787] hover:underline disabled:opacity-50"
+                      >
+                        {settingsOtpBusy ? 'Sending OTP…' : 'Forgot current password? Reset via OTP'}
+                      </button>
+                    )}
+                  </div>
+                </form>
+              )}
+            </section>
+          </div>
+        ) : (
+        <>
         {statusMsg && (
           <div
             className={`flex items-center gap-2 rounded-lg border px-4 py-3 text-xs ${
@@ -717,6 +1190,8 @@ export default function ProfessionalDashboard() {
             </section>
           </aside>
         </div>
+        </>
+        )}
       </main>
     </div>
   )

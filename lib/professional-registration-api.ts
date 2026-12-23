@@ -84,6 +84,10 @@ async function tryRefreshSession(): Promise<boolean> {
 const NO_REFRESH_PATHS = new Set([
   '/login/send-otp',
   '/login/verify-otp',
+  '/login/password',
+  '/password/forgot/send-otp',
+  '/password/forgot/verify-otp',
+  '/password/forgot/complete',
   '/refresh',
   '/register/personal',
 ])
@@ -263,6 +267,8 @@ export interface PractitionerMeResponse {
   accountId: string
   role: string
   accountStatus: 'pending' | 'provisional' | 'active' | 'suspended' | 'deactivated'
+  hasPassword?: boolean
+  authProvider?: 'otp_only' | 'password' | 'google'
   temporaryLoginId: string | null
   provisionalWorkspaceId: string | null
   applicationId: string | null
@@ -636,6 +642,99 @@ export const professionalRegistrationApi = {
   },
 
   /**
+   * Sign in with Temporary Login ID (PB-PROV-XXXXXX), Email, or Mobile + Password (default)
+   */
+  async loginWithPassword(params: {
+    identifier: string
+    password: string
+  }): Promise<{
+    user: {
+      accountId: string
+      fullLegalName: string
+      accountStatus: string
+      hasPassword: boolean
+      temporaryLoginId: string | null
+      verificationStage: string
+    }
+  }> {
+    return proFetch('/login/password', {
+      method: 'POST',
+      body: JSON.stringify(params),
+    })
+  },
+
+  /**
+   * Forgot / First-time Set Password Step 1: Send 6-digit OTP stored in Redis
+   */
+  async sendForgotPasswordOtp(params: {
+    identifier: string
+    channel?: 'email' | 'phone'
+  }): Promise<{
+    channel: 'email' | 'phone'
+    maskedTarget: string
+    expiresInSec: number
+    resendAfterSec: number
+    deliveryMode: string
+    provider: string
+    temporaryLoginId: string | null
+    verificationStage: string
+    hasPassword: boolean
+    note?: string
+    devOtp?: string
+  }> {
+    return proFetch('/password/forgot/send-otp', {
+      method: 'POST',
+      body: JSON.stringify(params),
+    })
+  },
+
+  /**
+   * Forgot / First-time Set Password Step 2: Verify OTP via Redis -> issues single-use resetToken
+   */
+  async verifyForgotPasswordOtp(params: {
+    identifier: string
+    code: string
+    channel?: 'email' | 'phone'
+  }): Promise<{
+    verified: boolean
+    resetToken: string
+    expiresInSec: number
+    hasPassword: boolean
+    channel: 'email' | 'phone'
+    maskedTarget: string
+  }> {
+    return proFetch('/password/forgot/verify-otp', {
+      method: 'POST',
+      body: JSON.stringify(params),
+    })
+  },
+
+  /**
+   * Forgot / First-time Set Password Step 3: Set password using Redis resetToken & sign in
+   */
+  async completeForgotPassword(params: {
+    resetToken: string
+    newPassword: string
+    confirmPassword: string
+  }): Promise<{
+    passwordSet: boolean
+    hadPassword: boolean
+    user: {
+      accountId: string
+      fullLegalName: string
+      accountStatus: string
+      hasPassword: boolean
+      temporaryLoginId: string | null
+      verificationStage: string
+    }
+  }> {
+    return proFetch('/password/forgot/complete', {
+      method: 'POST',
+      body: JSON.stringify(params),
+    })
+  },
+
+  /**
    * Sign in with Temporary Login ID (PB-PROV-XXXXXX), Email, or Mobile -> sends real OTP
    */
   async sendLoginOtp(params: {
@@ -651,6 +750,7 @@ export const professionalRegistrationApi = {
     temporaryLoginId: string | null
     verificationStage: string
     note?: string
+    devOtp?: string
   }> {
     return proFetch('/login/send-otp', {
       method: 'POST',
@@ -670,11 +770,31 @@ export const professionalRegistrationApi = {
       accountId: string
       fullLegalName: string
       accountStatus: string
+      hasPassword?: boolean
       temporaryLoginId: string | null
       verificationStage: string
     }
   }> {
     return proFetch('/login/verify-otp', {
+      method: 'POST',
+      body: JSON.stringify(params),
+    })
+  },
+
+  /**
+   * Authenticated Settings: Set password for the first time or change existing password
+   */
+  async setMyPassword(params: {
+    currentPassword?: string
+    newPassword: string
+    confirmPassword: string
+  }): Promise<{
+    passwordSet: boolean
+    hadPassword: boolean
+    hasPassword: boolean
+    message: string
+  }> {
+    return proFetch('/me/password', {
       method: 'POST',
       body: JSON.stringify(params),
     })

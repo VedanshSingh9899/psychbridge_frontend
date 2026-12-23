@@ -279,6 +279,11 @@ export default function ProfessionalRegisterPage() {
 
   // Step 6
   const [receipt, setReceipt] = useState<ProfessionalApplicationReceipt | null>(null)
+  const [receiptPassword, setReceiptPassword] = useState('')
+  const [receiptConfirmPassword, setReceiptConfirmPassword] = useState('')
+  const [receiptPwSaving, setReceiptPwSaving] = useState(false)
+  const [receiptPwSaved, setReceiptPwSaved] = useState(false)
+  const [receiptPwErr, setReceiptPwErr] = useState('')
 
   const statutory = resolveStatutoryRequirement(category, isStudent)
   const canSelectGoldTier = !isStudent && parseInt(experience || '0', 10) >= 5
@@ -905,6 +910,32 @@ export default function ProfessionalRegisterPage() {
     else void submitApplication()
   }
 
+  async function saveReceiptPassword() {
+    if (receiptPassword.length < 8) {
+      setReceiptPwErr('Password must be at least 8 characters long.')
+      return
+    }
+    if (receiptPassword !== receiptConfirmPassword) {
+      setReceiptPwErr('Passwords do not match.')
+      return
+    }
+    setReceiptPwSaving(true)
+    setReceiptPwErr('')
+    try {
+      await professionalRegistrationApi.setMyPassword({
+        newPassword: receiptPassword,
+        confirmPassword: receiptConfirmPassword,
+      })
+      setReceiptPwSaved(true)
+      setReceiptPassword('')
+      setReceiptConfirmPassword('')
+    } catch (e) {
+      setReceiptPwErr((e as Error).message)
+    } finally {
+      setReceiptPwSaving(false)
+    }
+  }
+
   function back() {
     setErr('')
     setDocErr('')
@@ -1065,6 +1096,65 @@ export default function ProfessionalRegisterPage() {
                   <li>• Circle referral handoffs (up to 3 hops)</li>
                   <li>• Bank / UPI payouts &amp; settlements</li>
                 </ul>
+              </div>
+            </div>
+
+            {/* Optional Post-Registration Password Setup */}
+            <div className="mt-6 rounded-lg border border-[#E8DFEE] bg-[#FAF6FB] p-4 sm:p-5">
+              <div className="flex items-start gap-2.5">
+                <Lock className="mt-0.5 size-4 shrink-0 text-[#584787]" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-semibold text-[#231B38]">
+                    Set a Sign-In Password (Optional)
+                  </p>
+                  <p className="mt-0.5 text-xs text-[#52496B]">
+                    Password sign-in is the default on the practitioner login page (OTP is always available too). Set one now, or anytime later under <strong>Settings</strong> or via <strong>Forgot password?</strong>.
+                  </p>
+
+                  {receiptPwSaved ? (
+                    <div className="mt-3 inline-flex items-center gap-1.5 rounded-md border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-1.5 text-xs font-medium text-[#047857]">
+                      <CheckCircle2 className="size-3.5" /> Password saved! You can now sign in with Password or OTP.
+                    </div>
+                  ) : (
+                    <div className="mt-3 space-y-2.5">
+                      <div className="grid gap-2.5 sm:grid-cols-2">
+                        <input
+                          type="password"
+                          autoComplete="new-password"
+                          value={receiptPassword}
+                          onChange={(e) => {
+                            setReceiptPassword(e.target.value)
+                            if (receiptPwErr) setReceiptPwErr('')
+                          }}
+                          placeholder="Create password (min 8 chars)"
+                          className="h-9.5 w-full rounded-lg border border-[#D8CBE6] bg-white px-3 text-xs text-[#231B38] outline-none placeholder:text-[#8D84A6] focus:border-[#584787]"
+                        />
+                        <input
+                          type="password"
+                          autoComplete="new-password"
+                          value={receiptConfirmPassword}
+                          onChange={(e) => {
+                            setReceiptConfirmPassword(e.target.value)
+                            if (receiptPwErr) setReceiptPwErr('')
+                          }}
+                          placeholder="Confirm password"
+                          className="h-9.5 w-full rounded-lg border border-[#D8CBE6] bg-white px-3 text-xs text-[#231B38] outline-none placeholder:text-[#8D84A6] focus:border-[#584787]"
+                        />
+                      </div>
+                      {receiptPwErr && (
+                        <p className="text-xs text-[#B91C1C]">{receiptPwErr}</p>
+                      )}
+                      <button
+                        type="button"
+                        disabled={receiptPwSaving || receiptPassword.length < 8 || receiptConfirmPassword.length < 8}
+                        onClick={() => void saveReceiptPassword()}
+                        className="inline-flex h-8.5 items-center gap-1.5 rounded-lg border border-[#584787] bg-white px-3.5 text-xs font-semibold text-[#584787] hover:bg-[#FCEBF0] disabled:opacity-50"
+                      >
+                        {receiptPwSaving ? 'Saving…' : 'Save Password'}
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
 
