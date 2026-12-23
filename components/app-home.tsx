@@ -187,10 +187,6 @@ export default function AppHome() {
             <a href="#privacy-ethics" className="hover:text-[#584787] transition-colors no-underline">
               Privacy &amp; Ethics
             </a>
-            <span aria-hidden="true" className="text-[#C7BBE2]">·</span>
-            <Link href="/policies" className="hover:text-[#584787] transition-colors no-underline">
-              Policies &amp; Terms
-            </Link>
           </nav>
 
           {/* Desktop Right Actions */}
@@ -277,13 +273,6 @@ export default function AppHome() {
               >
                 Privacy &amp; Ethics
               </a>
-              <Link
-                href="/policies"
-                onClick={() => setMobileMenuOpen(false)}
-                className="rounded-xl px-3 py-2.5 hover:bg-[#F3EFFB] no-underline text-[#52496B]"
-              >
-                Policies &amp; Terms of Service
-              </Link>
               <div className="my-2 border-t border-[#ECE7F6]" />
               <div className="flex flex-col gap-2 pt-1">
                 {!seeker && (
