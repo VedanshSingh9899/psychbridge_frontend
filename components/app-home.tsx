@@ -250,73 +250,75 @@ export default function AppHome() {
           </div>
         </div>
 
-        {/* Mobile Slide-Down Drawer with Backdrop */}
+        {/* Mobile Slide-Down Drawer */}
         {mobileMenuOpen && (
-          <>
-            <div
-              aria-hidden="true"
-              onClick={() => setMobileMenuOpen(false)}
-              className="fixed inset-0 top-[60px] z-20 bg-[#231B38]/30 backdrop-blur-[1px] md:hidden"
-            />
-            <div className="relative z-30 border-t border-[#E6E0F3] bg-white px-4 py-4 shadow-xl md:hidden">
-              <nav className="flex flex-col gap-1 text-sm font-medium text-[#231B38]" aria-label="Mobile menu">
-                <Link
-                  href="/seeker"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex min-h-11 items-center justify-between rounded-xl px-3 py-2.5 hover:bg-[#F3EFFB] no-underline text-[#231B38]"
-                >
-                  <span>Talk Now (Anonymous)</span>
-                  <ArrowRight className="size-4 text-[#584787]" />
-                </Link>
-                <Link
-                  href="/seeker?tab=book"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex min-h-11 items-center justify-between rounded-xl px-3 py-2.5 hover:bg-[#F3EFFB] no-underline text-[#231B38]"
-                >
-                  <span>Book a Psychologist</span>
-                  <ArrowRight className="size-4 text-[#584787]" />
-                </Link>
-                <a
-                  href="#how-it-works"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex min-h-11 items-center rounded-xl px-3 py-2.5 hover:bg-[#F3EFFB] no-underline text-[#52496B]"
-                >
-                  How It Works
-                </a>
-                <a
-                  href="#privacy-ethics"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex min-h-11 items-center rounded-xl px-3 py-2.5 hover:bg-[#F3EFFB] no-underline text-[#52496B]"
-                >
-                  Privacy &amp; Ethics
-                </a>
-                <div className="my-2 border-t border-[#ECE7F6]" />
-                <div className="flex flex-col gap-2 pt-1">
-                  {!seeker && (
-                    <Link
-                      href="/login"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#CFC4E6] bg-white text-sm font-semibold text-[#231B38] no-underline"
-                    >
-                      Sign In
-                    </Link>
-                  )}
-                  {!isStandalone && (
-                    <button
-                      type="button"
-                      onClick={openInstallGuide}
-                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#F2EEFA] text-sm font-semibold text-[#4D3C7A]"
-                    >
-                      <Download className="size-4" />
-                      Install psycBridge Web App
-                    </button>
-                  )}
-                </div>
-              </nav>
-            </div>
-          </>
+          <div className="relative z-30 border-t border-[#E6E0F3] bg-white px-4 py-4 shadow-xl md:hidden">
+            <nav className="flex flex-col gap-1 text-sm font-medium text-[#231B38]" aria-label="Mobile menu">
+              <Link
+                href="/seeker"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex min-h-11 items-center justify-between rounded-xl px-3 py-2.5 hover:bg-[#F3EFFB] no-underline text-[#231B38]"
+              >
+                <span>Talk Now (Anonymous)</span>
+                <ArrowRight className="size-4 text-[#584787]" />
+              </Link>
+              <Link
+                href="/seeker?tab=book"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex min-h-11 items-center justify-between rounded-xl px-3 py-2.5 hover:bg-[#F3EFFB] no-underline text-[#231B38]"
+              >
+                <span>Book a Psychologist</span>
+                <ArrowRight className="size-4 text-[#584787]" />
+              </Link>
+              <a
+                href="#how-it-works"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex min-h-11 items-center rounded-xl px-3 py-2.5 hover:bg-[#F3EFFB] no-underline text-[#52496B]"
+              >
+                How It Works
+              </a>
+              <a
+                href="#privacy-ethics"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex min-h-11 items-center rounded-xl px-3 py-2.5 hover:bg-[#F3EFFB] no-underline text-[#52496B]"
+              >
+                Privacy &amp; Ethics
+              </a>
+              <div className="my-2 border-t border-[#ECE7F6]" />
+              <div className="flex flex-col gap-2 pt-1">
+                {!seeker && (
+                  <Link
+                    href="/login"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#CFC4E6] bg-white text-sm font-semibold text-[#231B38] no-underline"
+                  >
+                    Sign In
+                  </Link>
+                )}
+                {!isStandalone && (
+                  <button
+                    type="button"
+                    onClick={openInstallGuide}
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#F2EEFA] text-sm font-semibold text-[#4D3C7A]"
+                  >
+                    <Download className="size-4" />
+                    Install psycBridge Web App
+                  </button>
+                )}
+              </div>
+            </nav>
+          </div>
         )}
       </header>
+
+      {/* Full-screen backdrop beneath sticky header when mobile drawer is open */}
+      {mobileMenuOpen && (
+        <div
+          aria-hidden="true"
+          onClick={() => setMobileMenuOpen(false)}
+          className="fixed inset-0 z-20 bg-[#231B38]/35 backdrop-blur-[1px] md:hidden"
+        />
+      )}
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6 lg:px-8">
         {/* Signed-in continuity banner */}

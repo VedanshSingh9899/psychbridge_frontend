@@ -480,10 +480,11 @@ export function ListenerDesk() {
               </button>
               <button
                 type="button"
+                aria-label="Sign out"
                 onClick={() => void handleSignOut()}
                 className="inline-flex min-h-10 sm:min-h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#D8CBE6] bg-white px-2.5 sm:px-3 text-xs font-medium text-[#52496B] hover:text-[#231B38]"
               >
-                <LogOut className="size-3.5 shrink-0" /> <span className="hidden min-[380px]:inline">Sign out</span>
+                <LogOut className="size-3.5 shrink-0" /> <span className="hidden min-[360px]:inline">Sign out</span>
               </button>
             </div>
           </div>
