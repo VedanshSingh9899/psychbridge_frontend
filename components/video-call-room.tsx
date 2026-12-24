@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import {
   AlertCircle,
@@ -17,6 +17,15 @@ import {
   VideoOff,
 } from 'lucide-react'
 import { bookingApi, type VideoRoomInfo } from '@/lib/booking-api'
+import {
+  clearSeekerPrivateCache,
+  readVideoRoomCache,
+  reconcileVideoRoom,
+  removeVideoRoomCache,
+  touchVideoRoomEtag,
+} from '@/lib/seeker-local-cache'
+
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect
 
 interface VideoCallRoomProps {
   roomId: string
@@ -51,22 +60,49 @@ export default function VideoCallRoom({ roomId }: VideoCallRoomProps) {
     }
   }, [])
 
+  useIsomorphicLayoutEffect(() => {
+    const cached = readVideoRoomCache(roomId)
+    if (cached?.data) {
+      setRoom(cached.data)
+      setLoading(false)
+    }
+  }, [roomId])
+
   useEffect(() => {
     let cancelled = false
+    const cached = readVideoRoomCache(roomId)
+
     async function loadRoom() {
-      setLoading(true)
+      if (!cached?.data) {
+        setLoading(true)
+      }
       setError('')
       setAuthNeeded(false)
       try {
-        const data = await bookingApi.getVideoRoom(roomId)
-        if (!cancelled) setRoom(data)
+        const res = await bookingApi.getVideoRoomConditional(roomId, cached?.etag)
+        if (cancelled) return
+        if (res.status === 'not_modified') {
+          touchVideoRoomEtag(roomId, res.etag)
+          return
+        }
+        const diff = reconcileVideoRoom(roomId, res.data, res.etag)
+        if (!cached?.data || diff.changed) {
+          setRoom(diff.value)
+        }
       } catch (e) {
         if (!cancelled) {
           const errObj = e as { status?: number; message?: string }
-          if (errObj.status === 401) {
-            setAuthNeeded(true)
+          if (errObj.status === 401 || errObj.status === 403 || errObj.status === 404) {
+            removeVideoRoomCache(roomId)
+            if (errObj.status === 401) {
+              clearSeekerPrivateCache()
+              setAuthNeeded(true)
+            }
+            setRoom(null)
+            setError(errObj.message || 'Unable to access this video consultation room.')
+          } else if (!cached?.data) {
+            setError(errObj.message || 'Unable to access this video consultation room.')
           }
-          setError(errObj.message || 'Unable to access this video consultation room.')
         }
       } finally {
         if (!cancelled) setLoading(false)

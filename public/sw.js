@@ -1,7 +1,7 @@
 // psycBridge Client PWA Service Worker
 // Enables installable WebApp on mobile & desktop, fast asset caching, and graceful offline fallback.
 // Strictly skips /api/* (including OAuth redirects), Next.js internals, and separate portal routes.
-const CACHE = 'psycbridge-v4'
+const CACHE = 'psycbridge-v5'
 const SHELL = [
   '/',
   '/login',
@@ -10,7 +10,7 @@ const SHELL = [
   '/psycbridge-logo.png',
   '/icon-192x192.png',
   '/icon-512x512.png',
-  '/hero-counseling.png',
+  '/hero-counseling.webp',
 ]
 
 self.addEventListener('install', (event) => {
@@ -73,6 +73,7 @@ self.addEventListener('fetch', (event) => {
   // Stale-while-revalidate for static images & icons in /public
   if (
     req.destination === 'image' ||
+    url.pathname.endsWith('.webp') ||
     url.pathname.endsWith('.png') ||
     url.pathname.endsWith('.svg') ||
     url.pathname.endsWith('.ico')

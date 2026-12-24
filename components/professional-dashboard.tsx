@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import {
@@ -35,9 +35,23 @@ import {
 import OtpBoxes from '@/components/professional-otp'
 import { bookingApi, type PractitionerBookingItem } from '@/lib/booking-api'
 import {
+  clearProPrivateCache,
+  patchProProfileCache,
+  readProBookingsCache,
+  readProProfileCache,
+  reconcileProBookings,
+  reconcileProProfile,
+  subscribeProCacheEvents,
+  touchProBookingsEtag,
+  touchProProfileEtag,
+} from '@/lib/professional-local-cache'
+import {
+  ProApiError,
   professionalRegistrationApi,
   type PractitionerMeResponse,
 } from '@/lib/professional-registration-api'
+
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect
 
 const SAMPLE_SLOTS = [
   { time: '04:00 PM', name: 'Consultation Slot 1', detail: 'Video Consultation · Ready when live' },
@@ -71,6 +85,8 @@ export default function ProfessionalDashboard() {
   const router = useRouter()
   const [me, setMe] = useState<PractitionerMeResponse | null>(null)
   const [loading, setLoading] = useState(true)
+  const [syncing, setSyncing] = useState(false)
+  const [syncNotice, setSyncNotice] = useState<string | null>(null)
   const [redirecting, setRedirecting] = useState(false)
   const [availability, setAvailability] = useState<AvailMode>('offline')
   const [availSaving, setAvailSaving] = useState(false)
@@ -80,6 +96,8 @@ export default function ProfessionalDashboard() {
   const [statusMsg, setStatusMsg] = useState<{ kind: 'info' | 'ok' | 'err'; text: string } | null>(null)
   const [reuploadingKind, setReuploadingKind] = useState<string | null>(null)
   const [liveBookings, setLiveBookings] = useState<PractitionerBookingItem[]>([])
+  const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const retryCountRef = useRef(0)
 
   // Settings panel & Password management state
   const [activeTab, setActiveTab] = useState<'workspace' | 'settings'>('workspace')
@@ -100,35 +118,149 @@ export default function ProfessionalDashboard() {
   const [settingsResetToken, setSettingsResetToken] = useState('')
   const [settingsOtpBusy, setSettingsOtpBusy] = useState(false)
 
-  const loadProfile = useCallback(async () => {
-    setLoading(true)
-    try {
-      const data = await professionalRegistrationApi.getMe()
-      if (data.verificationStage === 'draft') {
-        setRedirecting(true)
-        router.replace('/professional/register')
-        return
-      }
-      setMe(data)
-      setAvailability(normalizeAvail(data.availabilityMode))
-      bookingApi
-        .getPractitionerBookings()
-        .then((res) => setLiveBookings(res.items || []))
-        .catch(() => {})
-    } catch {
-      setMe(null)
+  // Pre-paint local-first hydration so reloads & cold starts render the clinician workspace in 0ms
+  useIsomorphicLayoutEffect(() => {
+    const cachedMe = readProProfileCache()
+    if (!cachedMe?.data) return
+
+    if (cachedMe.data.verificationStage === 'draft') {
       setRedirecting(true)
-      router.replace('/professional/login?reason=session_required')
-    } finally {
-      setLoading(false)
+      router.replace('/professional/register')
+      return
+    }
+
+    setMe(cachedMe.data)
+    setAvailability(normalizeAvail(cachedMe.data.availabilityMode))
+    setLoading(false)
+
+    const cachedBookings = readProBookingsCache(cachedMe.data.accountId)
+    if (cachedBookings?.data) {
+      setLiveBookings(cachedBookings.data)
     }
   }, [router])
 
+  const loadProfile = useCallback(
+    async ({ forceFull = false } = {}) => {
+      if (retryTimerRef.current) {
+        clearTimeout(retryTimerRef.current)
+        retryTimerRef.current = null
+      }
+
+      const cachedMe = readProProfileCache()
+      const cachedBookings = readProBookingsCache(cachedMe?.data?.accountId)
+
+      if (!cachedMe?.data) {
+        setLoading(true)
+      }
+      setSyncing(true)
+      setSyncNotice(null)
+
+      // Fire profile + bookings conditional sync IN PARALLEL (zero waterfall!)
+      const meEtag = forceFull ? null : cachedMe?.etag
+      const bookingsEtag = forceFull ? null : cachedBookings?.etag
+
+      const [meOutcome, bookingsOutcome] = await Promise.allSettled([
+        professionalRegistrationApi.getMeConditional(meEtag),
+        bookingApi.getPractitionerBookingsConditional(bookingsEtag),
+      ])
+
+      let resolvedAccountId: string | null = cachedMe?.data?.accountId ?? null
+
+      if (meOutcome.status === 'fulfilled') {
+        retryCountRef.current = 0
+        const meRes = meOutcome.value
+        if (meRes.status === 'not_modified') {
+          touchProProfileEtag(meRes.etag)
+        } else {
+          const data = meRes.data
+          if (data.verificationStage === 'draft') {
+            reconcileProProfile(data, meRes.etag)
+            setRedirecting(true)
+            setSyncing(false)
+            setLoading(false)
+            router.replace('/professional/register')
+            return
+          }
+          const diff = reconcileProProfile(data, meRes.etag)
+          resolvedAccountId = diff.value.accountId
+          if (!cachedMe?.data || diff.changed) {
+            setMe(diff.value)
+            setAvailability(normalizeAvail(diff.value.availabilityMode))
+          }
+        }
+      } else {
+        const err = meOutcome.reason
+        const isAuthFailure = err instanceof ProApiError && (err.status === 401 || err.status === 403)
+        if (isAuthFailure) {
+          clearProPrivateCache()
+          setMe(null)
+          setRedirecting(true)
+          setSyncing(false)
+          setLoading(false)
+          router.replace('/professional/login?reason=session_required')
+          return
+        }
+
+        // Transient cold-start / network error (502/503/504/timeout): DO NOT kick clinician out to login!
+        const nextRetry = retryCountRef.current + 1
+        retryCountRef.current = nextRetry
+        setSyncNotice(
+          nextRetry <= 2
+            ? 'Server is waking up — retrying live sync automatically…'
+            : 'Could not reach the server right now. Showing your last synced workspace.',
+        )
+        if (nextRetry <= 2) {
+          retryTimerRef.current = setTimeout(() => {
+            void loadProfile({ forceFull: false })
+          }, 4000)
+        }
+      }
+
+      if (bookingsOutcome.status === 'fulfilled') {
+        const bkRes = bookingsOutcome.value
+        if (bkRes.status === 'not_modified') {
+          touchProBookingsEtag(bkRes.etag)
+        } else {
+          const diff = reconcileProBookings(bkRes.data.items || [], bkRes.etag, resolvedAccountId)
+          if (!cachedBookings?.data || diff.changed) {
+            setLiveBookings(diff.value)
+          }
+        }
+      }
+
+      setSyncing(false)
+      setLoading(false)
+    },
+    [router],
+  )
+
   useEffect(() => {
     void loadProfile()
-  }, [loadProfile])
+    const unsubscribe = subscribeProCacheEvents({
+      onSignedOut: () => {
+        setMe(null)
+        setRedirecting(true)
+        router.replace('/professional/login')
+      },
+      onProfileUpdated: (profile) => {
+        setMe(profile)
+        setAvailability(normalizeAvail(profile.availabilityMode))
+      },
+      onBookingsUpdated: (items) => {
+        setLiveBookings(items)
+      },
+    })
+    return () => {
+      unsubscribe()
+      if (retryTimerRef.current) {
+        clearTimeout(retryTimerRef.current)
+        retryTimerRef.current = null
+      }
+    }
+  }, [loadProfile, router])
 
   async function handleLogout() {
+    clearProPrivateCache()
     try {
       await professionalRegistrationApi.logout()
     } catch {
@@ -160,6 +292,7 @@ export default function ProfessionalDashboard() {
         confirmPassword,
       })
       setMe((prev) => (prev ? { ...prev, hasPassword: true, authProvider: 'password' } : prev))
+      patchProProfileCache((prev) => ({ ...prev, hasPassword: true, authProvider: 'password' }))
       setCurrentPassword('')
       setNewPassword('')
       setConfirmPassword('')
@@ -245,6 +378,7 @@ export default function ProfessionalDashboard() {
         confirmPassword,
       })
       setMe((prev) => (prev ? { ...prev, hasPassword: true, authProvider: 'password' } : prev))
+      patchProProfileCache((prev) => ({ ...prev, hasPassword: true, authProvider: 'password' }))
       setSettingsOtpStage('idle')
       setSettingsResetToken('')
       setSettingsOtpDigits(Array(6).fill(''))
@@ -272,7 +406,7 @@ export default function ProfessionalDashboard() {
         kind: 'ok',
         text: `Replacement file uploaded for "${kind.toUpperCase()}" and queued for clinical review.`,
       })
-      await loadProfile()
+      await loadProfile({ forceFull: true })
     } catch (e) {
       setStatusMsg({ kind: 'err', text: (e as Error).message })
     } finally {
@@ -283,9 +417,12 @@ export default function ProfessionalDashboard() {
   if (loading && !me) {
     return (
       <div className="min-h-screen bg-[#F9F5FA] text-[#231B38] grid place-items-center px-4">
-        <div className="flex items-center gap-2 text-sm text-[#52496B]">
-          <Loader2 className="size-4 animate-spin text-[#584787]" />
-          <span>{redirecting ? 'Redirecting…' : 'Loading your clinician workspace…'}</span>
+        <div className="flex flex-col items-center gap-2 text-center text-sm text-[#52496B]">
+          <div className="flex items-center gap-2">
+            <Loader2 className="size-4 animate-spin text-[#584787]" />
+            <span>{redirecting ? 'Redirecting…' : 'Loading your clinician workspace…'}</span>
+          </div>
+          {syncNotice && <p className="text-xs text-[#6B6285]">{syncNotice}</p>}
         </div>
       </div>
     )
@@ -294,9 +431,28 @@ export default function ProfessionalDashboard() {
   if (!me) {
     return (
       <div className="min-h-screen bg-[#F9F5FA] text-[#231B38] grid place-items-center px-4">
-        <div className="flex items-center gap-2 text-sm text-[#52496B]">
-          <Loader2 className="size-4 animate-spin text-[#584787]" />
-          <span>Redirecting to Practitioner Sign-In…</span>
+        <div className="flex flex-col items-center gap-3 text-center text-sm text-[#52496B]">
+          <div className="flex items-center gap-2">
+            {redirecting ? <Loader2 className="size-4 animate-spin text-[#584787]" /> : <AlertCircle className="size-4 text-[#D97706]" />}
+            <span>{redirecting ? 'Redirecting to Practitioner Sign-In…' : syncNotice || 'Unable to reach workspace server.'}</span>
+          </div>
+          {!redirecting && (
+            <div className="flex items-center gap-2 text-xs">
+              <button
+                type="button"
+                onClick={() => void loadProfile({ forceFull: true })}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#584787] px-3.5 font-medium text-white hover:bg-[#473772]"
+              >
+                <RefreshCw className="size-3.5" /> Retry
+              </button>
+              <Link
+                href="/professional/login"
+                className="inline-flex h-9 items-center rounded-lg border border-[#D8CBE6] bg-white px-3.5 font-medium text-[#231B38] hover:bg-[#FAF6FB] no-underline"
+              >
+                Go to Sign-In
+              </Link>
+            </div>
+          )}
         </div>
       </div>
     )
@@ -335,7 +491,9 @@ export default function ProfessionalDashboard() {
     setStatusMsg(null)
     try {
       const res = await professionalRegistrationApi.updateAvailability(value)
-      setAvailability(normalizeAvail(res.availabilityMode))
+      const normalized = normalizeAvail(res.availabilityMode)
+      setAvailability(normalized)
+      patchProProfileCache((p) => ({ ...p, availabilityMode: normalized }))
       setStatusMsg({
         kind: 'ok',
         text:
@@ -369,10 +527,10 @@ export default function ProfessionalDashboard() {
           <div className="flex items-center gap-1.5 sm:gap-2 text-xs shrink-0">
             <button
               type="button"
-              onClick={() => void loadProfile()}
+              onClick={() => void loadProfile({ forceFull: true })}
               className="hidden md:inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#D8CBE6] bg-white px-2.5 font-medium text-[#231B38] hover:bg-[#FAF6FB]"
             >
-              <RefreshCw className={`size-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh status
+              <RefreshCw className={`size-3.5 ${loading || syncing ? 'animate-spin' : ''}`} /> Refresh status
             </button>
             <select
               aria-label="Availability status"
@@ -433,14 +591,32 @@ export default function ProfessionalDashboard() {
           </select>
           <button
             type="button"
-            onClick={() => void loadProfile()}
+            onClick={() => void loadProfile({ forceFull: true })}
             aria-label="Refresh status"
             className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border border-[#D8CBE6] bg-white px-3 text-xs font-medium text-[#231B38] hover:bg-[#F3ECF8]"
           >
-            <RefreshCw className={`size-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
+            <RefreshCw className={`size-3.5 ${loading || syncing ? 'animate-spin' : ''}`} /> Refresh
           </button>
         </div>
       </header>
+
+      {syncNotice && (
+        <div className="border-b border-[#E8DFEE] bg-[#FAF6FB] px-4 py-2 text-xs text-[#584787]">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
+            <span className="flex items-center gap-2">
+              {syncing ? <Loader2 className="size-3.5 animate-spin shrink-0" /> : <AlertCircle className="size-3.5 shrink-0" />}
+              <span>{syncNotice}</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => void loadProfile({ forceFull: true })}
+              className="font-semibold underline hover:text-[#231B38]"
+            >
+              Retry now
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Live Status Banner from PostgreSQL */}
       {isVerified ? (

@@ -2,9 +2,37 @@
 // Strictly client-safe service modes: 'online' | 'offline' | 'at_home' (NO 'hybrid').
 
 import { API_BASE } from '@/lib/api'
-import { getSeekerCsrfToken } from '@/lib/seeker-api'
+import {
+  getSeekerCsrfToken,
+  refreshSeekerSession,
+  type ConditionalFetchResult,
+} from '@/lib/seeker-api'
 
 const ROOT_BASE = API_BASE.replace(/\/+$/, '')
+
+let proRefreshInFlight: Promise<boolean> | null = null
+
+async function refreshPractitionerSessionFromBookingApi(): Promise<boolean> {
+  if (proRefreshInFlight) return proRefreshInFlight
+  proRefreshInFlight = (async () => {
+    try {
+      const res = await fetch(`${ROOT_BASE}/professionals/refresh`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      })
+      if (!res.ok) return false
+      const payload = await res.json().catch(() => ({}))
+      return Boolean(payload?.success)
+    } catch {
+      return false
+    } finally {
+      proRefreshInFlight = null
+    }
+  })()
+  return proRefreshInFlight
+}
 
 function readProCsrfCookie(): string | null {
   if (typeof document === 'undefined') return null
@@ -30,6 +58,7 @@ async function apiFetch<T>(
   path: string,
   opts: RequestInit = {},
   csrfSource: 'seeker' | 'practitioner' = 'seeker',
+  retried = false,
 ): Promise<T> {
   const method = (opts.method || 'GET').toUpperCase()
   const headers: Record<string, string> = {
@@ -49,6 +78,16 @@ async function apiFetch<T>(
     headers,
   })
 
+  if (res.status === 401 && !retried) {
+    const refreshed =
+      csrfSource === 'practitioner'
+        ? await refreshPractitionerSessionFromBookingApi()
+        : await refreshSeekerSession()
+    if (refreshed) {
+      return apiFetch<T>(path, opts, csrfSource, true)
+    }
+  }
+
   const payload = await res.json().catch(() => ({}))
   if (!res.ok || payload?.success === false) {
     const errObj = payload?.error || {}
@@ -60,6 +99,69 @@ async function apiFetch<T>(
   }
 
   return payload.data as T
+}
+
+async function apiFetchConditional<T>(
+  path: string,
+  etag?: string | null,
+  opts: { retrySeekerRefresh?: boolean; retryProRefresh?: boolean; timeoutMs?: number } = {},
+  retried = false,
+): Promise<ConditionalFetchResult<T>> {
+  const headers: Record<string, string> = {}
+  if (etag) {
+    headers['If-None-Match'] = etag
+  }
+
+  let controller: AbortController | null = null
+  let timer: ReturnType<typeof setTimeout> | null = null
+  if (opts.timeoutMs && opts.timeoutMs > 0 && typeof AbortController !== 'undefined') {
+    controller = new AbortController()
+    timer = setTimeout(() => controller?.abort(), opts.timeoutMs)
+  }
+
+  let res: Response
+  try {
+    res = await fetch(`${ROOT_BASE}${path}`, {
+      method: 'GET',
+      credentials: 'include',
+      cache: 'no-store',
+      headers,
+      ...(controller ? { signal: controller.signal } : {}),
+    })
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw new BookingApiError('Request timed out while waking server.', 504, 'REQUEST_TIMEOUT')
+    }
+    throw err
+  } finally {
+    if (timer) clearTimeout(timer)
+  }
+
+  if (res.status === 401 && !retried && (opts.retrySeekerRefresh || opts.retryProRefresh)) {
+    const refreshed = opts.retryProRefresh
+      ? await refreshPractitionerSessionFromBookingApi()
+      : await refreshSeekerSession()
+    if (refreshed) {
+      return apiFetchConditional<T>(path, etag, opts, true)
+    }
+  }
+
+  const nextEtag = res.headers.get('etag') || etag || null
+  if (res.status === 304) {
+    return { status: 'not_modified', etag: nextEtag }
+  }
+
+  const payload = await res.json().catch(() => ({}))
+  if (!res.ok || payload?.success === false) {
+    const errObj = payload?.error || {}
+    throw new BookingApiError(
+      errObj.message || `Request failed (${res.status})`,
+      res.status,
+      errObj.code || 'REQUEST_FAILED',
+    )
+  }
+
+  return { status: 'modified', data: payload.data as T, etag: nextEtag }
 }
 
 export type ClientServiceMode = 'online' | 'offline' | 'at_home'
@@ -280,6 +382,26 @@ export const bookingApi = {
     return apiFetch(`/bookings/practitioners${suffix}`)
   },
 
+  async listPractitionersConditional(
+    params: {
+      serviceMode?: ClientServiceMode | ''
+      tier?: PractitionerTier | ''
+      lang?: string
+      q?: string
+    } = {},
+    etag?: string | null,
+  ): Promise<
+    ConditionalFetchResult<{ items: BookablePractitioner[]; total: number; catalog: BookingCatalog }>
+  > {
+    const qs = new URLSearchParams()
+    if (params.serviceMode) qs.set('serviceMode', params.serviceMode)
+    if (params.tier) qs.set('tier', params.tier)
+    if (params.lang) qs.set('lang', params.lang)
+    if (params.q?.trim()) qs.set('q', params.q.trim())
+    const suffix = qs.toString() ? `?${qs.toString()}` : ''
+    return apiFetchConditional(`/bookings/practitioners${suffix}`, etag)
+  },
+
   async createBooking(payload: {
     practitionerId: string
     serviceMode: ClientServiceMode
@@ -298,8 +420,24 @@ export const bookingApi = {
     return apiFetch('/bookings/mine')
   },
 
+  async getMyBookingsConditional(
+    etag?: string | null,
+  ): Promise<ConditionalFetchResult<{ items: BookingItem[] }>> {
+    return apiFetchConditional('/bookings/mine', etag, { retrySeekerRefresh: true })
+  },
+
   async getPractitionerBookings(): Promise<{ items: PractitionerBookingItem[] }> {
     return apiFetch('/bookings/practitioner', {}, 'practitioner')
+  },
+
+  async getPractitionerBookingsConditional(
+    etag?: string | null,
+    opts: { timeoutMs?: number } = {},
+  ): Promise<ConditionalFetchResult<{ items: PractitionerBookingItem[] }>> {
+    return apiFetchConditional('/bookings/practitioner', etag, {
+      retryProRefresh: true,
+      timeoutMs: opts.timeoutMs,
+    })
   },
 
   async cancelBooking(
@@ -317,8 +455,23 @@ export const bookingApi = {
     return apiFetch(`/bookings/video-rooms/${encodeURIComponent(roomId)}`)
   },
 
+  async getVideoRoomConditional(
+    roomId: string,
+    etag?: string | null,
+  ): Promise<ConditionalFetchResult<VideoRoomInfo>> {
+    return apiFetchConditional(`/bookings/video-rooms/${encodeURIComponent(roomId)}`, etag, {
+      retrySeekerRefresh: true,
+    })
+  },
+
   async getPaymentConfig(): Promise<PaymentGatewayConfig> {
     return apiFetch('/payments/config')
+  },
+
+  async getPaymentConfigConditional(
+    etag?: string | null,
+  ): Promise<ConditionalFetchResult<PaymentGatewayConfig>> {
+    return apiFetchConditional('/payments/config', etag)
   },
 
   async createPaymentOrder(payload: {

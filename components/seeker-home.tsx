@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import {
   AlertCircle,
@@ -33,12 +33,38 @@ import PaymentCheckoutModal from '@/components/payment-checkout-modal'
 import { api, friendlyJoinError, getDeviceUuid } from '@/lib/api'
 import {
   bookingApi,
+  BookingApiError,
   type BookingItem,
   type PaymentOrder,
   type PaymentVerifyResult,
   type TalkAnonymouslyPlan,
 } from '@/lib/booking-api'
-import { getOAuthErrorMessage, resolveSeekerAvatarUrl, seekerApi, type SeekerProfile } from '@/lib/seeker-api'
+import {
+  getOAuthErrorMessage,
+  resolveSeekerAvatarUrl,
+  seekerApi,
+  SeekerApiError,
+  type SeekerProfile,
+} from '@/lib/seeker-api'
+import {
+  clearSeekerPrivateCache,
+  patchSeekerProfileCache,
+  readPaymentConfigCache,
+  readSeekerBookingsCache,
+  readSeekerPrefsCache,
+  readSeekerProfileCache,
+  reconcilePaymentConfig,
+  reconcileSeekerBookings,
+  reconcileSeekerProfile,
+  subscribeSeekerCacheEvents,
+  touchPaymentConfigEtag,
+  touchSeekerBookingsEtag,
+  touchSeekerProfileEtag,
+  upsertSeekerBookingCache,
+  writeSeekerPrefsCache,
+} from '@/lib/seeker-local-cache'
+
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect
 
 type PortalView = 'home' | 'book' | 'sessions' | 'resources'
 type Step = 'idle' | 'joining' | 'triage' | 'queued' | 'sos' | 'chat' | 'done'
@@ -121,7 +147,13 @@ export default function SeekerHome() {
     }
   }
 
-  useEffect(() => {
+  function selectLang(next: 'hi' | 'en') {
+    setLang(next)
+    writeSeekerPrefsCache({ lang: next })
+  }
+
+  // Pre-paint hydration from local cache so reload shows basic saved data immediately without flicker
+  useIsomorphicLayoutEffect(() => {
     setIsStandalone(
       window.matchMedia('(display-mode: standalone)').matches ||
         (window.navigator as Navigator & { standalone?: boolean }).standalone === true,
@@ -134,6 +166,45 @@ export default function SeekerHome() {
       /* ignore */
     }
 
+    const params = new URLSearchParams(window.location.search)
+    const tabParam = params.get('tab')
+    if (tabParam === 'book' || tabParam === 'sessions' || tabParam === 'resources') {
+      setView(tabParam)
+    } else {
+      setView('home')
+    }
+
+    const prefs = readSeekerPrefsCache()
+    if (prefs.lang === 'hi' || prefs.lang === 'en') {
+      setLang(prefs.lang)
+    }
+
+    const cachedPayCfg = readPaymentConfigCache()
+    if (cachedPayCfg?.data?.talkAnonymouslyPlans) {
+      setTalkPlans(cachedPayCfg.data.talkAnonymouslyPlans)
+    }
+
+    const cachedProfile = readSeekerProfileCache()
+    if (cachedProfile?.data) {
+      setSeeker(cachedProfile.data)
+      setAlias(cachedProfile.data.displayAlias)
+      setAliasInput(cachedProfile.data.displayAlias)
+      if (
+        !prefs.lang &&
+        cachedProfile.data.preferredLanguages?.length === 1 &&
+        cachedProfile.data.preferredLanguages[0] === 'en'
+      ) {
+        setLang('en')
+      }
+      const cachedBookings = readSeekerBookingsCache(cachedProfile.data.accountId)
+      if (cachedBookings?.data) {
+        setBookings(cachedBookings.data)
+      }
+    }
+  }, [])
+
+  // Background ETag/304 revalidation + field/item-level diff merge (only touches changed state)
+  useEffect(() => {
     const syncTabFromUrl = () => {
       const params = new URLSearchParams(window.location.search)
       const tabParam = params.get('tab')
@@ -143,7 +214,6 @@ export default function SeekerHome() {
         setView('home')
       }
     }
-    syncTabFromUrl()
     window.addEventListener('popstate', syncTabFromUrl)
 
     const params = new URLSearchParams(window.location.search)
@@ -162,39 +232,132 @@ export default function SeekerHome() {
     }
 
     let cancelled = false
-    bookingApi
-      .getPaymentConfig()
-      .then((cfg) => {
-        if (!cancelled) setTalkPlans(cfg.talkAnonymouslyPlans || [])
+    const prefs = readSeekerPrefsCache()
+    const cachedPayCfg = readPaymentConfigCache()
+    const cachedProfile = readSeekerProfileCache()
+
+    async function syncBookings(accountId: string) {
+      const cachedBookings = readSeekerBookingsCache(accountId)
+      try {
+        const res = await bookingApi.getMyBookingsConditional(cachedBookings?.etag)
+        if (cancelled) return
+        if (res.status === 'not_modified') {
+          touchSeekerBookingsEtag(res.etag)
+          return
+        }
+        const diff = reconcileSeekerBookings(res.data.items || [], res.etag, accountId)
+        if (!cachedBookings || diff.changed) {
+          setBookings(diff.value)
+        }
+      } catch (e) {
+        if (cancelled) return
+        if (e instanceof BookingApiError && (e.status === 401 || e.status === 403)) {
+          setBookings([])
+        }
+      }
+    }
+
+    // 1. Revalidate public Talk Anonymously payment config
+    void bookingApi
+      .getPaymentConfigConditional(cachedPayCfg?.etag)
+      .then((res) => {
+        if (cancelled) return
+        if (res.status === 'not_modified') {
+          touchPaymentConfigEtag(res.etag)
+          return
+        }
+        const diff = reconcilePaymentConfig(res.data, res.etag)
+        if (!cachedPayCfg || diff.changedFields.includes('talkAnonymouslyPlans')) {
+          setTalkPlans(diff.value.talkAnonymouslyPlans || [])
+        }
       })
       .catch(() => {
-        /* non-fatal */
+        /* non-fatal — keep locally cached plans if available */
       })
 
-    seekerApi
-      .getMe()
-      .then((profile) => {
+    // 2. If we already know the cached signed-in account, revalidate bookings in parallel
+    if (cachedProfile?.data?.accountId && authParam !== 'google_success') {
+      void syncBookings(cachedProfile.data.accountId)
+    }
+
+    // 3. Revalidate seeker profile with ETag (`If-None-Match`)
+    void seekerApi
+      .getMeConditional(authParam === 'google_success' ? null : cachedProfile?.etag)
+      .then((res) => {
         if (cancelled) return
-        setSeeker(profile)
-        setAvatarFailed(false)
-        setAlias(profile.displayAlias)
-        setAliasInput(profile.displayAlias)
-        if (profile.preferredLanguages?.length === 1 && profile.preferredLanguages[0] === 'en') {
+        if (res.status === 'not_modified') {
+          touchSeekerProfileEtag(res.etag)
+          return
+        }
+        const diff = reconcileSeekerProfile(res.data, res.etag)
+        if (!cachedProfile || diff.changed) {
+          setSeeker(diff.value)
+        }
+        if (
+          !cachedProfile ||
+          diff.changedFields.includes('avatarPath') ||
+          diff.changedFields.includes('avatarUrl') ||
+          diff.changedFields.includes('hasAvatar')
+        ) {
+          setAvatarFailed(false)
+        }
+        if (!cachedProfile || diff.changedFields.includes('displayAlias')) {
+          setAlias(diff.value.displayAlias)
+          setAliasInput(diff.value.displayAlias)
+        }
+        if (
+          !prefs.lang &&
+          (!cachedProfile || diff.changedFields.includes('preferredLanguages')) &&
+          diff.value.preferredLanguages?.length === 1 &&
+          diff.value.preferredLanguages[0] === 'en'
+        ) {
           setLang('en')
         }
-        void bookingApi
-          .getMyBookings()
-          .then((res) => {
-            if (!cancelled) setBookings(res.items || [])
-          })
-          .catch(() => {})
+        // Fetch bookings if we didn't already kick it off for this same accountId
+        if (!cachedProfile?.data?.accountId || diff.accountSwitched || authParam === 'google_success') {
+          if (diff.accountSwitched) setBookings([])
+          void syncBookings(diff.value.accountId)
+        }
       })
-      .catch(() => {
-        // Anonymous seeker mode (no active phone/Google user session)
+      .catch((e) => {
+        if (cancelled) return
+        if (e instanceof SeekerApiError && (e.status === 401 || e.status === 403)) {
+          // Session expired / logged out on server -> purge cached private seeker data
+          clearSeekerPrivateCache()
+          if (cachedProfile?.data) {
+            setSeeker(null)
+            setBookings([])
+            setAlias('QuietPine')
+            setAliasInput('')
+          }
+        }
+        // On transient network/offline errors, keep cached basic seeker data visible
       })
+
+    const unsubscribe = subscribeSeekerCacheEvents({
+      onSignedOut: () => {
+        if (cancelled) return
+        setSeeker(null)
+        setBookings([])
+        setAlias('QuietPine')
+        setAliasInput('')
+        setEditingAlias(false)
+      },
+      onProfileUpdated: (profile) => {
+        if (cancelled) return
+        setSeeker(profile)
+        setAlias(profile.displayAlias)
+      },
+      onBookingsUpdated: (nextBookings) => {
+        if (cancelled) return
+        setBookings(nextBookings)
+      },
+    })
+
     return () => {
       cancelled = true
       window.removeEventListener('popstate', syncTabFromUrl)
+      unsubscribe()
     }
   }, [])
 
@@ -333,7 +496,8 @@ export default function SeekerHome() {
     setRepayOrder(null)
     setRepayBooking(null)
     if (result.booking) {
-      setBookings((prev) => [result.booking!, ...prev.filter((item) => item.id !== result.booking!.id)])
+      const next = upsertSeekerBookingCache(result.booking, seeker?.accountId)
+      setBookings(next)
       setAuthBanner(
         result.booking.serviceMode === 'online'
           ? 'Payment verified! Your internal video call link is now active below.'
@@ -436,9 +600,10 @@ export default function SeekerHome() {
     setErr('')
     try {
       const updated = await seekerApi.updateProfile({ displayAlias: clean })
-      setSeeker(updated)
-      setAlias(updated.displayAlias)
-      setAliasInput(updated.displayAlias)
+      const cached = patchSeekerProfileCache(updated)
+      setSeeker(cached)
+      setAlias(cached.displayAlias)
+      setAliasInput(cached.displayAlias)
       setEditingAlias(false)
       setAuthBanner('Display alias updated.')
     } catch (e) {
@@ -453,7 +618,11 @@ export default function SeekerHome() {
     setErr('')
     try {
       await seekerApi.logout()
+      clearSeekerPrivateCache()
       setSeeker(null)
+      setBookings([])
+      setAlias('QuietPine')
+      setAliasInput('')
       setEditingAlias(false)
       setAuthBanner('Signed out. You can still use Talk Now anonymously anytime.')
     } catch (e) {
@@ -973,7 +1142,7 @@ export default function SeekerHome() {
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
-                          onClick={() => setLang('hi')}
+                          onClick={() => selectLang('hi')}
                           className={`h-10.5 sm:h-11.5 flex-1 sm:flex-none rounded-xl border px-3.5 text-sm font-medium transition-colors ${
                             lang === 'hi'
                               ? 'border-2 border-[#584787] bg-[#F2EEFA] text-[#3F3068]'
@@ -984,7 +1153,7 @@ export default function SeekerHome() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => setLang('en')}
+                          onClick={() => selectLang('en')}
                           className={`h-10.5 sm:h-11.5 flex-1 sm:flex-none rounded-xl border px-3.5 text-sm font-medium transition-colors ${
                             lang === 'en'
                               ? 'border-2 border-[#584787] bg-[#F2EEFA] text-[#3F3068]'
@@ -1141,7 +1310,8 @@ export default function SeekerHome() {
               <BookingFlow
                 seeker={seeker}
                 onBookingConfirmed={(confirmed) => {
-                  setBookings((prev) => [confirmed, ...prev.filter((b) => b.id !== confirmed.id)])
+                  const next = upsertSeekerBookingCache(confirmed, seeker?.accountId)
+                  setBookings(next)
                 }}
               />
             )}

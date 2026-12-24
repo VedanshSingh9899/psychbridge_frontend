@@ -23,12 +23,18 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import OtpBoxes from '@/components/professional-otp'
 import { proMono, proSans } from '@/lib/pro-fonts'
 import {
+  clearProPrivateCache,
+  setProDraftHint,
+} from '@/lib/professional-local-cache'
+import {
+  ProApiError,
   professionalRegistrationApi,
   resolveStatutoryRequirement,
+  warmBackend,
   type DocKind,
   type ProfessionalApplicationReceipt,
   type ProfessionalRegistrationPayload,
@@ -187,7 +193,10 @@ function ageFromDob(v: string): number {
 
 export default function ProfessionalRegisterPage() {
   const router = useRouter()
-  const [hydrating, setHydrating] = useState(true)
+  // Never block fresh applicants on a blank full-screen spinner during backend cold starts;
+  // render Step 1 immediately while checking for a saved draft in the background.
+  const [checkingDraft, setCheckingDraft] = useState(true)
+  const userEditedStep1Ref = useRef(false)
   const [resumedStage, setResumedStage] = useState<string | null>(null)
   const [reviewerFeedback, setReviewerFeedback] = useState<string | null>(null)
   const [copiedId, setCopiedId] = useState(false)
@@ -289,24 +298,30 @@ export default function ProfessionalRegisterPage() {
   const canSelectGoldTier = !isStudent && parseInt(experience || '0', 10) >= 5
   const hasInPersonComponent = serviceModes.includes('offline')
 
-  // Hydrate existing draft or changes_requested application on mount;
+  // Hydrate existing draft or changes_requested application in the background;
   // redirect already-submitted/verified practitioners straight to their workspace.
   useEffect(() => {
     let cancelled = false
+    warmBackend()
+
     async function hydrateFromServer() {
       try {
-        const draft = await professionalRegistrationApi.getDraft()
+        const draft = await professionalRegistrationApi.getDraft({ timeoutMs: 8000, skipRefresh: true })
         if (cancelled) return
 
         if (['submitted', 'in_review', 'onboarding_call', 'verified'].includes(draft.verificationStage)) {
+          setProDraftHint(false)
           router.replace('/professional/dashboard')
           return
         }
 
+        setProDraftHint(true, draft.verificationStage)
         setResumedStage(draft.verificationStage)
         if (draft.latestFeedback) setReviewerFeedback(draft.latestFeedback)
 
-        if (draft.personal) {
+        // If the applicant already started typing into Step 1 while a cold backend woke up,
+        // avoid clobbering their in-progress Step 1 inputs unless this is a changes_requested edit.
+        if (draft.personal && (!userEditedStep1Ref.current || draft.verificationStage === 'changes_requested')) {
           setName(draft.personal.fullName || '')
           setDob(draft.personal.dob || '')
           setGender(draft.personal.gender || '')
@@ -429,15 +444,18 @@ export default function ProfessionalRegisterPage() {
           setDocs(restored)
         }
 
-        if (draft.verificationStage === 'draft' && draft.personal?.email) {
+        if (draft.verificationStage === 'draft' && draft.personal?.email && !userEditedStep1Ref.current) {
           setStep(draft.verification?.emailVerified ? 2 : 1)
         } else if (draft.verificationStage === 'changes_requested') {
           setStep(4)
         }
-      } catch {
+      } catch (e) {
+        if (e instanceof ProApiError && (e.status === 401 || e.status === 403)) {
+          setProDraftHint(false)
+        }
         // Fresh visitor with no draft/session cookie — stay on Step 1
       } finally {
-        if (!cancelled) setHydrating(false)
+        if (!cancelled) setCheckingDraft(false)
       }
     }
 
@@ -446,6 +464,12 @@ export default function ProfessionalRegisterPage() {
       cancelled = true
     }
   }, [router])
+
+  useEffect(() => {
+    if (name || email || phone) {
+      userEditedStep1Ref.current = true
+    }
+  }, [name, email, phone])
 
   useEffect(() => {
     if (resendIn <= 0) return
@@ -521,6 +545,7 @@ export default function ProfessionalRegisterPage() {
         geoCoords: geoChip || undefined,
         linkedinOrProfileUrl: linkedinUrl.trim() || undefined,
       })
+      setProDraftHint(true, 'draft')
       setEmailVerified(Boolean(saved.verification?.emailVerified))
       setPhoneVerified(Boolean(saved.verification?.phoneVerified))
       setChannel('email')
@@ -889,6 +914,7 @@ export default function ProfessionalRegisterPage() {
 
     try {
       const res = await professionalRegistrationApi.submitApplication(payload)
+      clearProPrivateCache()
       setReceipt(res)
       setStep(5)
     } catch (e) {
@@ -955,17 +981,6 @@ export default function ProfessionalRegisterPage() {
           : step === 3
             ? 'Continue to documents'
             : 'Submit for verification'
-
-  if (hydrating) {
-    return (
-      <div className={`${proSans.className} min-h-screen bg-[#F9F5FA] text-[#231B38] grid place-items-center px-4`}>
-        <div className="flex items-center gap-2 text-sm text-[#52496B]">
-          <Loader2 className="size-4 animate-spin text-[#584787]" />
-          <span>Loading your registration progress…</span>
-        </div>
-      </div>
-    )
-  }
 
   // ==========================================================================
   // STEP 6: SUBMITTED RECEIPT (Stripe / Zocdoc clean light verification summary)
@@ -1186,7 +1201,14 @@ export default function ProfessionalRegisterPage() {
             <img src="/psycbridge-logo.png" alt="psycBridge" width={32} height={32} className="size-8 shrink-0 rounded-lg object-cover" />
             <span className="min-w-0">
               <strong className="block text-sm font-semibold leading-tight">psycBridge</strong>
-              <span className="block truncate text-[11px] text-[#6B6285]">Practitioner Registration</span>
+              <span className="flex items-center gap-1.5 truncate text-[11px] text-[#6B6285]">
+                <span>Practitioner Registration</span>
+                {checkingDraft && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#FAF6FB] px-1.5 py-0.5 text-[10px] text-[#584787]">
+                    <Loader2 className="size-2.5 animate-spin" /> Syncing draft
+                  </span>
+                )}
+              </span>
             </span>
           </Link>
 

@@ -9,8 +9,17 @@
 import { API_BASE } from './api'
 
 const PRO_BASE = `${API_BASE.replace(/\/+$/, '')}/professionals`
+const HEALTH_URL = `${API_BASE.replace(/\/+$/, '')}/healthz`
 
 let memoryCsrfToken: string | null = null
+let lastRefreshFailedAt = 0
+let lastWarmPingAt = 0
+let meInFlight: Promise<PractitionerMeResponse> | null = null
+let recentMe: { data: PractitionerMeResponse; fetchedAt: number } | null = null
+
+const NEGATIVE_REFRESH_WINDOW_MS = 5000
+const WARM_PING_COOLDOWN_MS = 45000
+const RECENT_ME_TTL_MS = 3000
 
 function readCsrfCookie(): string | null {
   if (typeof document === 'undefined') return null
@@ -23,6 +32,24 @@ function readCsrfCookie(): string | null {
 
 function getCsrfToken(): string | null {
   return readCsrfCookie() || memoryCsrfToken
+}
+
+export function resetProAuthMemo(): void {
+  lastRefreshFailedAt = 0
+  recentMe = null
+  meInFlight = null
+}
+
+/**
+ * Fire-and-forget warm-up ping to wake a cold-starting backend container (e.g. Render Free Tier)
+ * while the practitioner is reading the login or registration form.
+ */
+export function warmBackend(): void {
+  if (typeof window === 'undefined' || typeof fetch === 'undefined') return
+  const now = Date.now()
+  if (now - lastWarmPingAt < WARM_PING_COOLDOWN_MS) return
+  lastWarmPingAt = now
+  fetch(HEALTH_URL, { method: 'GET', cache: 'no-store', keepalive: true }).catch(() => {})
 }
 
 export class ProApiError extends Error {
@@ -56,22 +83,36 @@ export class ProApiError extends Error {
 
 let refreshInFlight: Promise<boolean> | null = null
 
+export async function refreshProSession(): Promise<boolean> {
+  return tryRefreshSession()
+}
+
 async function tryRefreshSession(): Promise<boolean> {
+  if (Date.now() - lastRefreshFailedAt < NEGATIVE_REFRESH_WINDOW_MS) {
+    return false
+  }
   if (refreshInFlight) return refreshInFlight
   refreshInFlight = (async () => {
     try {
-      const res = await fetch(`${PRO_BASE}/refresh`, {
+      const res = await fetchWithTimeout(`${PRO_BASE}/refresh`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({}),
       })
-      if (!res.ok) return false
+      if (!res.ok) {
+        if (res.status === 401 || res.status === 403) {
+          lastRefreshFailedAt = Date.now()
+        }
+        return false
+      }
       const payload = await res.json().catch(() => ({}))
       if (payload?.data?.csrfToken) {
         memoryCsrfToken = payload.data.csrfToken
       }
-      return Boolean(payload?.success)
+      const ok = Boolean(payload?.success)
+      if (!ok) lastRefreshFailedAt = Date.now()
+      return ok
     } catch {
       return false
     } finally {
@@ -80,6 +121,36 @@ async function tryRefreshSession(): Promise<boolean> {
   })()
   return refreshInFlight
 }
+
+async function fetchWithTimeout(
+  url: string,
+  init: RequestInit,
+  timeoutMs?: number,
+): Promise<Response> {
+  if (!timeoutMs || timeoutMs <= 0 || typeof AbortController === 'undefined') {
+    return fetch(url, init)
+  }
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
+  try {
+    return await fetch(url, { ...init, signal: controller.signal })
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw new ProApiError(
+        'Server is taking longer than expected to wake up. Please try again in a moment.',
+        504,
+        'REQUEST_TIMEOUT',
+      )
+    }
+    throw err
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+export type ProConditionalFetchResult<T> =
+  | { status: 'not_modified'; etag: string | null }
+  | { status: 'modified'; data: T; etag: string | null }
 
 const NO_REFRESH_PATHS = new Set([
   '/login/send-otp',
@@ -92,12 +163,18 @@ const NO_REFRESH_PATHS = new Set([
   '/register/personal',
 ])
 
-async function proFetch<T>(path: string, opts: RequestInit = {}, retried = false): Promise<T> {
-  const method = (opts.method || 'GET').toUpperCase()
-  const isFormData = typeof FormData !== 'undefined' && opts.body instanceof FormData
+interface ProFetchOptions extends RequestInit {
+  timeoutMs?: number
+  skipRefresh?: boolean
+}
+
+async function proFetch<T>(path: string, opts: ProFetchOptions = {}, retried = false): Promise<T> {
+  const { timeoutMs, skipRefresh, ...fetchOpts } = opts
+  const method = (fetchOpts.method || 'GET').toUpperCase()
+  const isFormData = typeof FormData !== 'undefined' && fetchOpts.body instanceof FormData
   const headers: Record<string, string> = {
-    ...(!isFormData && opts.body ? { 'Content-Type': 'application/json' } : {}),
-    ...((opts.headers as Record<string, string>) || {}),
+    ...(!isFormData && fetchOpts.body ? { 'Content-Type': 'application/json' } : {}),
+    ...((fetchOpts.headers as Record<string, string>) || {}),
   }
 
   if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
@@ -105,14 +182,18 @@ async function proFetch<T>(path: string, opts: RequestInit = {}, retried = false
     if (csrf) headers['X-CSRF-Token'] = csrf
   }
 
-  const res = await fetch(`${PRO_BASE}${path}`, {
-    ...opts,
-    method,
-    credentials: 'include',
-    headers,
-  })
+  const res = await fetchWithTimeout(
+    `${PRO_BASE}${path}`,
+    {
+      ...fetchOpts,
+      method,
+      credentials: 'include',
+      headers,
+    },
+    timeoutMs,
+  )
 
-  if (res.status === 401 && !retried && !NO_REFRESH_PATHS.has(path)) {
+  if (res.status === 401 && !retried && !skipRefresh && !NO_REFRESH_PATHS.has(path)) {
     const refreshed = await tryRefreshSession()
     if (refreshed) {
       return proFetch<T>(path, opts, true)
@@ -144,6 +225,62 @@ async function proFetch<T>(path: string, opts: RequestInit = {}, retried = false
     memoryCsrfToken = payload.data.csrfToken
   }
   return payload.data as T
+}
+
+async function proFetchConditional<T>(
+  path: string,
+  etag?: string | null,
+  opts: { timeoutMs?: number; skipRefresh?: boolean } = {},
+  retried = false,
+): Promise<ProConditionalFetchResult<T>> {
+  const headers: Record<string, string> = {}
+  if (etag) {
+    headers['If-None-Match'] = etag
+  }
+
+  const res = await fetchWithTimeout(
+    `${PRO_BASE}${path}`,
+    {
+      method: 'GET',
+      credentials: 'include',
+      cache: 'no-store',
+      headers,
+    },
+    opts.timeoutMs,
+  )
+
+  if (res.status === 401 && !retried && !opts.skipRefresh && !NO_REFRESH_PATHS.has(path)) {
+    const refreshed = await tryRefreshSession()
+    if (refreshed) {
+      return proFetchConditional<T>(path, etag, opts, true)
+    }
+  }
+
+  const nextEtag = res.headers.get('etag') || etag || null
+  if (res.status === 304) {
+    return { status: 'not_modified', etag: nextEtag }
+  }
+
+  const payload = await res.json().catch(() => ({}))
+  if (!res.ok || payload?.success === false) {
+    const errObj = payload?.error || {}
+    throw new ProApiError(
+      errObj.message || `Request failed (${res.status})`,
+      res.status,
+      errObj.code || 'REQUEST_FAILED',
+      {
+        fields: errObj.fields,
+        attemptsRemaining: errObj.attemptsRemaining,
+        retryAfterSec: errObj.retryAfterSec,
+        missingDocuments: errObj.missingDocuments,
+      },
+    )
+  }
+
+  if (payload?.data?.csrfToken) {
+    memoryCsrfToken = payload.data.csrfToken
+  }
+  return { status: 'modified', data: payload.data as T, etag: nextEtag }
 }
 
 export type StatutoryGroup = 'NMC' | 'RCI' | 'NCAHP_OR_ALLIED' | 'STUDENT_SUPERVISED'
@@ -515,8 +652,19 @@ export const professionalRegistrationApi = {
    * Read current draft status (also picks up email verification if user clicked the email link,
    * and returns saved form fields for seamless draft resume & changes_requested editing)
    */
-  async getDraft(): Promise<PractitionerDraftResponse> {
-    return proFetch('/register/draft')
+  async getDraft(opts: { timeoutMs?: number; skipRefresh?: boolean } = {}): Promise<PractitionerDraftResponse> {
+    return proFetch('/register/draft', {
+      timeoutMs: opts.timeoutMs,
+      skipRefresh: opts.skipRefresh,
+    })
+  },
+
+  async getDraftConditional(
+    etag?: string | null,
+    opts: { timeoutMs?: number; skipRefresh?: boolean } = {},
+  ): Promise<ProConditionalFetchResult<PractitionerDraftResponse>> {
+    const effectiveEtag = etag && getCsrfToken() ? etag : null
+    return proFetchConditional<PractitionerDraftResponse>('/register/draft', effectiveEtag, opts)
   },
 
   /**
@@ -627,6 +775,7 @@ export const professionalRegistrationApi = {
    * Step 5B: Atomically submit verified application -> saves in PostgreSQL, issues Temporary Login ID
    */
   async submitApplication(payload: ProfessionalRegistrationPayload): Promise<ProfessionalApplicationReceipt> {
+    resetProAuthMemo()
     return proFetch('/register/submit', {
       method: 'POST',
       body: JSON.stringify({
@@ -657,6 +806,7 @@ export const professionalRegistrationApi = {
       verificationStage: string
     }
   }> {
+    resetProAuthMemo()
     return proFetch('/login/password', {
       method: 'POST',
       body: JSON.stringify(params),
@@ -728,6 +878,7 @@ export const professionalRegistrationApi = {
       verificationStage: string
     }
   }> {
+    resetProAuthMemo()
     return proFetch('/password/forgot/complete', {
       method: 'POST',
       body: JSON.stringify(params),
@@ -775,6 +926,7 @@ export const professionalRegistrationApi = {
       verificationStage: string
     }
   }> {
+    resetProAuthMemo()
     return proFetch('/login/verify-otp', {
       method: 'POST',
       body: JSON.stringify(params),
@@ -794,6 +946,7 @@ export const professionalRegistrationApi = {
     hasPassword: boolean
     message: string
   }> {
+    recentMe = null
     return proFetch('/me/password', {
       method: 'POST',
       body: JSON.stringify(params),
@@ -802,9 +955,41 @@ export const professionalRegistrationApi = {
 
   /**
    * Fetch authenticated practitioner profile, verification status & capabilities
+   * Deduplicates concurrent calls and avoids redundant re-fetches across route handoffs.
    */
-  async getMe(): Promise<PractitionerMeResponse> {
-    return proFetch('/me')
+  async getMe(opts: { force?: boolean; timeoutMs?: number } = {}): Promise<PractitionerMeResponse> {
+    if (!opts.force && recentMe && Date.now() - recentMe.fetchedAt < RECENT_ME_TTL_MS) {
+      return recentMe.data
+    }
+    if (!opts.force && meInFlight) {
+      return meInFlight
+    }
+    const req = proFetch<PractitionerMeResponse>('/me', { timeoutMs: opts.timeoutMs })
+      .then((data) => {
+        recentMe = { data, fetchedAt: Date.now() }
+        return data
+      })
+      .finally(() => {
+        if (meInFlight === req) meInFlight = null
+      })
+    meInFlight = req
+    return req
+  },
+
+  /**
+   * Conditional ETag sync (`If-None-Match` -> `304 Not Modified`) for instant workspace revalidation.
+   */
+  async getMeConditional(
+    etag?: string | null,
+    opts: { timeoutMs?: number } = {},
+  ): Promise<ProConditionalFetchResult<PractitionerMeResponse>> {
+    // Only send If-None-Match when CSRF token is already available; otherwise hydrate CSRF once.
+    const effectiveEtag = etag && getCsrfToken() ? etag : null
+    const res = await proFetchConditional<PractitionerMeResponse>('/me', effectiveEtag, opts)
+    if (res.status === 'modified') {
+      recentMe = { data: res.data, fetchedAt: Date.now() }
+    }
+    return res
   },
 
   /**
@@ -813,6 +998,7 @@ export const professionalRegistrationApi = {
   async updateAvailability(
     availabilityMode: 'offline' | 'available' | 'scheduled_only' | 'paused' | 'full',
   ): Promise<{ availabilityMode: string }> {
+    recentMe = null
     return proFetch('/me/availability', {
       method: 'PATCH',
       body: JSON.stringify({ availabilityMode }),
@@ -828,6 +1014,7 @@ export const professionalRegistrationApi = {
       body: JSON.stringify({}),
     })
     memoryCsrfToken = null
+    resetProAuthMemo()
     return res
   },
 }

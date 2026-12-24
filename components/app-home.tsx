@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import {
@@ -22,8 +22,17 @@ import {
   Video,
   X,
 } from 'lucide-react'
-import { seekerApi, type SeekerProfile } from '@/lib/seeker-api'
+import { seekerApi, SeekerApiError, type SeekerProfile } from '@/lib/seeker-api'
+import {
+  clearSeekerPrivateCache,
+  readSeekerProfileCache,
+  reconcileSeekerProfile,
+  subscribeSeekerCacheEvents,
+  touchSeekerProfileEtag,
+} from '@/lib/seeker-local-cache'
 import SiteLegalFooter from '@/components/site-legal-footer'
+
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect
 
 const HOW_IT_WORKS_STEPS = [
   {
@@ -74,34 +83,80 @@ export default function AppHome() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [isStandalone, setIsStandalone] = useState(false)
 
-  useEffect(() => {
+  // Pre-paint local hydration so reload renders cached basic session immediately with zero flash
+  useIsomorphicLayoutEffect(() => {
     setIsStandalone(
       window.matchMedia('(display-mode: standalone)').matches ||
         (window.navigator as Navigator & { standalone?: boolean }).standalone === true,
     )
 
+    const cached = readSeekerProfileCache()
+    if (!cached?.data) return
+
+    setSeeker(cached.data)
+    const params = new URLSearchParams(window.location.search)
+    const stayOnHome = params.get('portal') === '1' || params.get('home') === '1'
+    if (!stayOnHome) {
+      setRedirecting(true)
+      router.replace('/seeker')
+    }
+  }, [router])
+
+  useEffect(() => {
     let cancelled = false
     const params = new URLSearchParams(window.location.search)
     const stayOnHome = params.get('portal') === '1' || params.get('home') === '1'
+    const cached = readSeekerProfileCache()
 
-    async function detectUserSession() {
+    // If cached seeker already triggered redirect to /seeker, let /seeker run revalidation once
+    if (cached?.data && !stayOnHome) {
+      return
+    }
+
+    async function revalidateUserSession() {
       try {
-        const me = await seekerApi.getMe()
+        const res = await seekerApi.getMeConditional(cached?.etag)
         if (cancelled) return
-        setSeeker(me)
-        if (!stayOnHome && me) {
-          setRedirecting(true)
-          router.replace('/seeker')
+
+        if (res.status === 'not_modified') {
+          touchSeekerProfileEtag(res.etag)
           return
         }
-      } catch {
-        // Not signed in as a regular user — landing page is already visible
+
+        const diff = reconcileSeekerProfile(res.data, res.etag)
+        if (!cached?.data || diff.changed) {
+          setSeeker(diff.value)
+        }
+        if (!stayOnHome && diff.value) {
+          setRedirecting(true)
+          router.replace('/seeker')
+        }
+      } catch (e) {
+        if (cancelled) return
+        if (e instanceof SeekerApiError && (e.status === 401 || e.status === 403)) {
+          clearSeekerPrivateCache()
+          setSeeker(null)
+          setRedirecting(false)
+        }
       }
     }
 
-    void detectUserSession()
+    void revalidateUserSession()
+    const unsubscribe = subscribeSeekerCacheEvents({
+      onSignedOut: () => {
+        if (!cancelled) {
+          setSeeker(null)
+          setRedirecting(false)
+        }
+      },
+      onProfileUpdated: (profile) => {
+        if (!cancelled) setSeeker(profile)
+      },
+    })
+
     return () => {
       cancelled = true
+      unsubscribe()
     }
   }, [router])
 
@@ -345,10 +400,12 @@ export default function AppHome() {
             <div className="relative mx-auto w-full max-w-xl lg:max-w-none">
               <div className="relative overflow-hidden rounded-2xl sm:rounded-[26px] border border-[#E5DFF2] bg-white shadow-[0_14px_38px_rgba(59,45,92,0.09)]">
                 <img
-                  src="/hero-counseling.png"
+                  src="/hero-counseling.webp"
                   alt="Compassionate therapist listening warmly to a client in a sunlit private room"
                   width={768}
                   height={584}
+                  fetchPriority="high"
+                  decoding="async"
                   className="block w-full aspect-[16/11] sm:aspect-[4/3] object-cover object-center"
                 />
                 {/* Gentle subtle lavender veil along outer edges for seamless integration */}

@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import {
   AlertCircle,
@@ -33,6 +33,15 @@ import {
   type PractitionerTier,
 } from '@/lib/booking-api'
 import type { SeekerProfile } from '@/lib/seeker-api'
+import {
+  readPractitionerDirectoryCache,
+  readSeekerPrefsCache,
+  reconcilePractitionerDirectory,
+  touchPractitionerDirectoryEtag,
+  writeSeekerPrefsCache,
+} from '@/lib/seeker-local-cache'
+
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect
 
 interface BookingFlowProps {
   seeker: SeekerProfile | null
@@ -105,37 +114,131 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
   const [checkoutOpen, setCheckoutOpen] = useState(false)
   const [confirmedResult, setConfirmedResult] = useState<PaymentVerifyResult | null>(null)
   const [copiedLink, setCopiedLink] = useState(false)
+  const [prefsHydrated, setPrefsHydrated] = useState(false)
   const scheduleSectionRef = useRef<HTMLFormElement | null>(null)
+  const requestSeqRef = useRef(0)
 
   const effectiveTierFilter: 'all' | PractitionerTier =
     serviceMode === 'at_home' ? 'psychologist_gold' : tierFilter
 
-  const loadDirectory = useCallback(async () => {
-    setLoading(true)
-    setErr('')
-    try {
-      const data = await bookingApi.listPractitioners({
-        serviceMode,
-        tier: effectiveTierFilter === 'all' ? '' : effectiveTierFilter,
-        q: searchQuery,
-      })
-      setPractitioners(data.items)
-      if (data.catalog?.defaultAtHomeSurchargeInr) {
-        setDefaultSurcharge(data.catalog.defaultAtHomeSurchargeInr)
-      }
-      setSelected((prev) =>
-        prev && data.items.some((p) => p.practitionerId === prev.practitionerId) ? prev : null,
-      )
-    } catch (e) {
-      setErr((e as Error).message)
-    } finally {
+  // Pre-paint hydrate saved basic booking mode/tier & cached directory so reload renders instantly
+  useIsomorphicLayoutEffect(() => {
+    const prefs = readSeekerPrefsCache()
+    const initialMode: ClientServiceMode =
+      prefs.serviceMode === 'online' || prefs.serviceMode === 'offline' || prefs.serviceMode === 'at_home'
+        ? prefs.serviceMode
+        : 'online'
+    const initialTier: 'all' | PractitionerTier =
+      initialMode === 'at_home'
+        ? 'psychologist_gold'
+        : prefs.tierFilter === 'psychologist' || prefs.tierFilter === 'psychologist_gold' || prefs.tierFilter === 'all'
+          ? prefs.tierFilter
+          : 'all'
+
+    setServiceMode(initialMode)
+    setTierFilter(initialTier)
+
+    const cached = readPractitionerDirectoryCache({
+      serviceMode: initialMode,
+      tier: initialTier,
+      q: '',
+    })
+    if (cached?.data) {
+      setPractitioners(cached.data.items)
+      setDefaultSurcharge(cached.data.defaultAtHomeSurchargeInr)
       setLoading(false)
+    }
+    setPrefsHydrated(true)
+  }, [])
+
+  const loadDirectory = useCallback(async () => {
+    const seq = ++requestSeqRef.current
+    const cacheParams = {
+      serviceMode,
+      tier: effectiveTierFilter,
+      q: searchQuery,
+    }
+    const cached = readPractitionerDirectoryCache(cacheParams)
+
+    if (cached?.data) {
+      // Serve cached practitioners immediately without blocking spinner
+      setPractitioners((prev) => (prev === cached.data.items ? prev : cached.data.items))
+      setDefaultSurcharge((prev) =>
+        prev === cached.data.defaultAtHomeSurchargeInr ? prev : cached.data.defaultAtHomeSurchargeInr,
+      )
+      setLoading(false)
+    } else {
+      setLoading(true)
+    }
+    setErr('')
+
+    try {
+      const res = await bookingApi.listPractitionersConditional(
+        {
+          serviceMode,
+          tier: effectiveTierFilter === 'all' ? '' : effectiveTierFilter,
+          q: searchQuery,
+        },
+        cached?.etag,
+      )
+      if (seq !== requestSeqRef.current) return
+
+      if (res.status === 'not_modified') {
+        touchPractitionerDirectoryEtag(cacheParams, res.etag)
+        setLoading(false)
+        return
+      }
+
+      const nextSurcharge =
+        res.data.catalog?.defaultAtHomeSurchargeInr ?? cached?.data?.defaultAtHomeSurchargeInr ?? 1000
+      const diff = reconcilePractitionerDirectory(
+        cacheParams,
+        {
+          items: res.data.items,
+          total: res.data.total,
+          defaultAtHomeSurchargeInr: nextSurcharge,
+        },
+        res.etag,
+      )
+
+      if (!cached || diff.itemsDiff.changed) {
+        setPractitioners(diff.value.items)
+      }
+      if (!cached || diff.surchargeChanged) {
+        setDefaultSurcharge(diff.value.defaultAtHomeSurchargeInr)
+      }
+      setSelected((prev) => {
+        if (!prev) return null
+        const match = diff.value.items.find((p) => p.practitionerId === prev.practitionerId)
+        if (!match) return null
+        // Preserve exact reference when selected practitioner didn't change
+        return match === prev ? prev : match
+      })
+    } catch (e) {
+      if (seq !== requestSeqRef.current) return
+      // Only show hard error if there is no locally cached data to display
+      if (!cached?.data) {
+        setErr((e as Error).message)
+      }
+    } finally {
+      if (seq === requestSeqRef.current) {
+        setLoading(false)
+      }
     }
   }, [serviceMode, effectiveTierFilter, searchQuery])
 
   useEffect(() => {
-    void loadDirectory()
-  }, [loadDirectory])
+    if (!prefsHydrated) return
+    const delay = searchQuery.trim() ? 180 : 0
+    if (delay === 0) {
+      void loadDirectory()
+      return
+    }
+    const timer = setTimeout(() => {
+      void loadDirectory()
+    }, delay)
+    return () => clearTimeout(timer)
+  }, [prefsHydrated, loadDirectory, searchQuery])
 
   const selectedPricing = useMemo(() => {
     if (!selected) return null
@@ -157,9 +260,17 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
     setServiceMode(nextMode)
     if (nextMode === 'at_home') {
       setTierFilter('psychologist_gold')
+      writeSeekerPrefsCache({ serviceMode: nextMode, tierFilter: 'psychologist_gold' })
+    } else {
+      writeSeekerPrefsCache({ serviceMode: nextMode })
     }
     setConfirmedResult(null)
     setErr('')
+  }
+
+  function handleSelectTierFilter(nextTier: 'all' | PractitionerTier) {
+    setTierFilter(nextTier)
+    writeSeekerPrefsCache({ tierFilter: nextTier })
   }
 
   async function handleStartBooking(e: React.FormEvent) {
@@ -419,7 +530,7 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
               <button
                 type="button"
                 disabled={serviceMode === 'at_home'}
-                onClick={() => setTierFilter('all')}
+                onClick={() => handleSelectTierFilter('all')}
                 className={`inline-flex min-h-10 sm:min-h-9 items-center justify-center whitespace-nowrap rounded-lg px-2 sm:px-3 py-1.5 font-medium transition-colors disabled:opacity-40 ${
                   effectiveTierFilter === 'all' ? 'bg-white text-[#231B38] shadow-xs' : 'text-[#6B6285]'
                 }`}
@@ -430,7 +541,7 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
               <button
                 type="button"
                 disabled={serviceMode === 'at_home'}
-                onClick={() => setTierFilter('psychologist')}
+                onClick={() => handleSelectTierFilter('psychologist')}
                 className={`inline-flex min-h-10 sm:min-h-9 items-center justify-center whitespace-nowrap rounded-lg px-2 sm:px-3 py-1.5 font-medium transition-colors disabled:opacity-40 ${
                   effectiveTierFilter === 'psychologist' ? 'bg-white text-[#231B38] shadow-xs' : 'text-[#6B6285]'
                 }`}
@@ -440,7 +551,7 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
               </button>
               <button
                 type="button"
-                onClick={() => setTierFilter('psychologist_gold')}
+                onClick={() => handleSelectTierFilter('psychologist_gold')}
                 className={`inline-flex min-h-10 sm:min-h-9 items-center justify-center gap-1 whitespace-nowrap rounded-lg px-2 sm:px-3 py-1.5 font-medium transition-colors ${
                   effectiveTierFilter === 'psychologist_gold'
                     ? 'bg-[#FFFBEB] text-[#92400E] shadow-xs border border-[#FDE68A]'

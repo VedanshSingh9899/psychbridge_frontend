@@ -17,7 +17,16 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import OtpBoxes from '@/components/professional-otp'
 import { proMono, proSans } from '@/lib/pro-fonts'
-import { ProApiError, professionalRegistrationApi } from '@/lib/professional-registration-api'
+import {
+  clearProPrivateCache,
+  readProProfileCache,
+  reconcileProProfile,
+} from '@/lib/professional-local-cache'
+import {
+  ProApiError,
+  professionalRegistrationApi,
+  warmBackend,
+} from '@/lib/professional-registration-api'
 
 type LoginView =
   | 'signin'
@@ -58,12 +67,17 @@ export default function ProfessionalLoginPage() {
 
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
+  const [slowWakeHint, setSlowWakeHint] = useState(false)
 
   // Keep automatic sign-in active for both temporary (provisional) and verified professional sessions
+  // while pre-warming the backend so password/OTP submit is snappy even after a Render cold start.
   useEffect(() => {
     let cancelled = false
+    warmBackend()
+
     const params = new URLSearchParams(window.location.search)
     if (params.get('reason') === 'session_required') {
+      clearProPrivateCache()
       setNotice('Please sign in to access your practitioner workspace.')
     }
 
@@ -71,10 +85,14 @@ export default function ProfessionalLoginPage() {
       .getMe()
       .then((me) => {
         if (!cancelled && me) {
+          reconcileProProfile(me, null)
           router.replace(me.verificationStage === 'draft' ? '/professional/register' : '/professional/dashboard')
         }
       })
-      .catch(() => {
+      .catch((e) => {
+        if (e instanceof ProApiError && (e.status === 401 || e.status === 403)) {
+          clearProPrivateCache()
+        }
         // No active session — login form is already visible
       })
 
@@ -82,6 +100,15 @@ export default function ProfessionalLoginPage() {
       cancelled = true
     }
   }, [router])
+
+  useEffect(() => {
+    if (!busy) {
+      setSlowWakeHint(false)
+      return
+    }
+    const t = setTimeout(() => setSlowWakeHint(true), 3500)
+    return () => clearTimeout(t)
+  }, [busy])
 
   useEffect(() => {
     if (resendIn <= 0) return
@@ -126,6 +153,16 @@ export default function ProfessionalLoginPage() {
         identifier: clean,
         password,
       })
+      if (readProProfileCache()?.data?.accountId !== res.user.accountId) {
+        clearProPrivateCache()
+      }
+      // Pre-warm full profile during the 450ms welcome animation so /dashboard renders immediately
+      if (res.user.verificationStage !== 'draft') {
+        void professionalRegistrationApi
+          .getMe({ force: true })
+          .then((me) => reconcileProProfile(me, null))
+          .catch(() => {})
+      }
       setGrantedSubtitle('Opening your workspace…')
       setView('granted')
       const dest = res.user.verificationStage === 'draft' ? '/professional/register' : '/professional/dashboard'
@@ -189,6 +226,15 @@ export default function ProfessionalLoginPage() {
         code: entered,
         channel: deliveryChannel,
       })
+      if (readProProfileCache()?.data?.accountId !== res.user.accountId) {
+        clearProPrivateCache()
+      }
+      if (res.user.verificationStage !== 'draft') {
+        void professionalRegistrationApi
+          .getMe({ force: true })
+          .then((me) => reconcileProProfile(me, null))
+          .catch(() => {})
+      }
       setGrantedSubtitle('Opening your workspace…')
       setView('granted')
       const dest = res.user.verificationStage === 'draft' ? '/professional/register' : '/professional/dashboard'
@@ -294,6 +340,15 @@ export default function ProfessionalLoginPage() {
         newPassword,
         confirmPassword,
       })
+      if (readProProfileCache()?.data?.accountId !== res.user.accountId) {
+        clearProPrivateCache()
+      }
+      if (res.user.verificationStage !== 'draft') {
+        void professionalRegistrationApi
+          .getMe({ force: true })
+          .then((me) => reconcileProProfile(me, null))
+          .catch(() => {})
+      }
       setGrantedSubtitle(
         res.hadPassword ? 'Password updated — opening your workspace…' : 'Password saved — opening your workspace…',
       )
@@ -328,6 +383,13 @@ export default function ProfessionalLoginPage() {
           {notice && !err && view === 'signin' && (
             <div className="mt-3 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2 text-xs text-[#1D4ED8]">
               {notice}
+            </div>
+          )}
+
+          {slowWakeHint && busy && (
+            <div className="mt-3 flex items-center gap-2 rounded-lg border border-[#E8DFEE] bg-[#FAF6FB] px-3 py-2 text-xs text-[#584787]">
+              <Loader2 className="size-3.5 shrink-0 animate-spin" />
+              <span>Waking secure server — first connection can take a few seconds…</span>
             </div>
           )}
 

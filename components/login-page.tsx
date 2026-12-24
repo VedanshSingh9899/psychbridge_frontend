@@ -11,11 +11,23 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import GoogleSignInButton from '@/components/google-signin-button'
 import OtpBoxes from '@/components/otp-boxes'
 import { getDeviceUuid } from '@/lib/api'
-import { getOAuthErrorMessage, seekerApi } from '@/lib/seeker-api'
+import { getOAuthErrorMessage, seekerApi, SeekerApiError } from '@/lib/seeker-api'
+import {
+  clearSeekerPrivateCache,
+  patchSeekerProfileCache,
+  readGoogleStatusCache,
+  readSeekerProfileCache,
+  reconcileGoogleStatus,
+  reconcileSeekerProfile,
+  touchGoogleStatusEtag,
+  touchSeekerProfileEtag,
+} from '@/lib/seeker-local-cache'
+
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect
 
 function safeUserNextPath(raw: string | null): string {
   if (!raw || !raw.startsWith('/') || raw.startsWith('//')) return '/seeker'
@@ -46,6 +58,13 @@ export default function LoginPage() {
   const [digits, setDigits] = useState<string[]>(Array(6).fill(''))
   const [resendIn, setResendIn] = useState(0)
 
+  useIsomorphicLayoutEffect(() => {
+    const cachedGoogle = readGoogleStatusCache()
+    if (cachedGoogle?.data) {
+      setGoogleConfigured(cachedGoogle.data.configured)
+    }
+  }, [])
+
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
     const rawNext = params.get('next')
@@ -60,25 +79,45 @@ export default function LoginPage() {
     }
 
     let cancelled = false
+    const cachedGoogle = readGoogleStatusCache()
     seekerApi
-      .getGoogleStatus()
-      .then((status) => {
-        if (!cancelled) setGoogleConfigured(status.configured)
+      .getGoogleStatusConditional(cachedGoogle?.etag)
+      .then((res) => {
+        if (cancelled) return
+        if (res.status === 'not_modified') {
+          touchGoogleStatusEtag(res.etag)
+          return
+        }
+        const diff = reconcileGoogleStatus(res.data, res.etag)
+        if (!cachedGoogle || diff.changedFields.includes('configured')) {
+          setGoogleConfigured(diff.value.configured)
+        }
       })
       .catch(() => {
-        // Leave unknown so button remains clickable
+        // Leave cached or unknown so button remains clickable
       })
 
     async function checkExistingUserSession() {
       if (oauthError) return
+      const cachedMe = readSeekerProfileCache()
       try {
-        const seeker = await seekerApi.getMe()
-        if (!cancelled && seeker) {
-          router.replace(safeUserNextPath(rawNext))
+        const res = await seekerApi.getMeConditional(cachedMe?.etag)
+        if (cancelled) return
+        if (res.status === 'not_modified') {
+          touchSeekerProfileEtag(res.etag)
+          if (cachedMe?.data) {
+            router.replace(safeUserNextPath(rawNext))
+          }
           return
         }
-      } catch {
-        // No active user session — login form is already visible
+        const diff = reconcileSeekerProfile(res.data, res.etag)
+        if (diff.value) {
+          router.replace(safeUserNextPath(rawNext))
+        }
+      } catch (e) {
+        if (e instanceof SeekerApiError && (e.status === 401 || e.status === 403)) {
+          clearSeekerPrivateCache()
+        }
       }
     }
 
@@ -134,11 +173,14 @@ export default function LoginPage() {
     setErr('')
     try {
       const deviceUuid = getDeviceUuid()
-      await seekerApi.verifyLoginOtp({
+      const verified = await seekerApi.verifyLoginOtp({
         identifier: identifier.trim(),
         code,
         deviceUuid: deviceUuid && deviceUuid !== 'ssr' ? deviceUuid : undefined,
       })
+      if (verified?.user) {
+        patchSeekerProfileCache(verified.user)
+      }
       setStage('granted')
       router.replace(safeUserNextPath(nextParam))
     } catch (e) {

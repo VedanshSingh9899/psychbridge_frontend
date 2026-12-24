@@ -61,6 +61,10 @@ export function getOAuthErrorMessage(code: string | null | undefined): string {
 
 let refreshInFlight: Promise<boolean> | null = null
 
+export async function refreshSeekerSession(): Promise<boolean> {
+  return tryRefreshSession()
+}
+
 async function tryRefreshSession(): Promise<boolean> {
   if (refreshInFlight) return refreshInFlight
   refreshInFlight = (async () => {
@@ -126,6 +130,55 @@ async function seekerFetch<T>(path: string, opts: RequestInit = {}, retried = fa
     memoryCsrfToken = payload.data.csrfToken
   }
   return payload.data as T
+}
+
+export type ConditionalFetchResult<T> =
+  | { status: 'not_modified'; etag: string | null }
+  | { status: 'modified'; data: T; etag: string | null }
+
+async function seekerFetchConditional<T>(
+  path: string,
+  etag?: string | null,
+  retried = false,
+): Promise<ConditionalFetchResult<T>> {
+  const headers: Record<string, string> = {}
+  if (etag) {
+    headers['If-None-Match'] = etag
+  }
+
+  const res = await fetch(`${SEEKER_BASE}${path}`, {
+    method: 'GET',
+    credentials: 'include',
+    cache: 'no-store',
+    headers,
+  })
+
+  if (res.status === 401 && !retried && path !== '/auth/refresh') {
+    const refreshed = await tryRefreshSession()
+    if (refreshed) {
+      return seekerFetchConditional<T>(path, etag, true)
+    }
+  }
+
+  const nextEtag = res.headers.get('etag') || etag || null
+  if (res.status === 304) {
+    return { status: 'not_modified', etag: nextEtag }
+  }
+
+  const payload = await res.json().catch(() => ({}))
+  if (!res.ok || payload?.success === false) {
+    const errObj = payload?.error || {}
+    throw new SeekerApiError(
+      errObj.message || `Request failed (${res.status})`,
+      res.status,
+      errObj.code || 'REQUEST_FAILED',
+    )
+  }
+
+  if (payload?.data?.csrfToken) {
+    memoryCsrfToken = payload.data.csrfToken
+  }
+  return { status: 'modified', data: payload.data as T, etag: nextEtag }
 }
 
 export interface SeekerGoogleStatus {
@@ -228,6 +281,33 @@ export const seekerApi = {
     return payload.data as SeekerGoogleStatus
   },
 
+  async getGoogleStatusConditional(
+    etag?: string | null,
+  ): Promise<ConditionalFetchResult<SeekerGoogleStatus>> {
+    const headers: Record<string, string> = {}
+    if (etag) headers['If-None-Match'] = etag
+    const res = await fetch(`${OAUTH_BASE}/google/status`, {
+      method: 'GET',
+      credentials: 'include',
+      cache: 'no-store',
+      headers,
+    })
+    const nextEtag = res.headers.get('etag') || etag || null
+    if (res.status === 304) {
+      return { status: 'not_modified', etag: nextEtag }
+    }
+    const payload = await res.json().catch(() => ({}))
+    if (!res.ok || payload?.success === false) {
+      const errObj = payload?.error || {}
+      throw new SeekerApiError(
+        errObj.message || `Request failed (${res.status})`,
+        res.status,
+        errObj.code || 'REQUEST_FAILED',
+      )
+    }
+    return { status: 'modified', data: payload.data as SeekerGoogleStatus, etag: nextEtag }
+  },
+
   /**
    * Builds the one-click browser navigation URL handled 100% server-side by
    * `/api/v1/oauth/google/start` (strictly regular user / seeker accounts).
@@ -280,6 +360,13 @@ export const seekerApi = {
 
   async getMe(): Promise<SeekerProfile> {
     return seekerFetch<SeekerProfile>('/me')
+  },
+
+  async getMeConditional(etag?: string | null): Promise<ConditionalFetchResult<SeekerProfile>> {
+    // Only send If-None-Match when CSRF token is already available (cookie on same-origin
+    // or memory fallback); if absent on a cross-origin reload, fetch 200 once to hydrate CSRF.
+    const effectiveEtag = etag && getSeekerCsrfToken() ? etag : null
+    return seekerFetchConditional<SeekerProfile>('/me', effectiveEtag)
   },
 
   async updateProfile(patch: {
