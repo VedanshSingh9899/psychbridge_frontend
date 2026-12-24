@@ -460,25 +460,25 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F9F5FA] text-[#231B38]">
+    <div className="min-h-dvh bg-[#F9F5FA] text-[#231B38]">
       <header className="sticky top-0 z-20 border-b border-[#E8DFEE] bg-white">
-        <div className="mx-auto flex h-15 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <Link href="/admin/dashboard" className="flex items-center gap-2.5 text-[#231B38] no-underline">
+        <div className="mx-auto flex min-h-14 sm:min-h-15 max-w-7xl items-center justify-between gap-2.5 sm:gap-4 px-3.5 sm:px-6 py-2">
+          <div className="flex items-center gap-3 min-w-0">
+            <Link href="/admin/dashboard" className="flex min-h-10 items-center gap-2 sm:gap-2.5 text-[#231B38] no-underline min-w-0">
               <img src="/psycbridge-logo.png" alt="psycBridge" width={32} height={32} className="size-8 shrink-0 rounded-lg object-cover" />
-              <span>
+              <span className="min-w-0">
                 <strong className="block text-sm font-semibold leading-tight">psycBridge</strong>
-                <span className="block text-[11px] text-[#6B6285]">Admin &amp; Verification Console</span>
+                <span className="block truncate text-[11px] text-[#6B6285]">Admin Console</span>
               </span>
             </Link>
 
-            <nav className="flex items-center gap-1 ml-2 sm:ml-4 border-l border-[#E8DFEE] pl-2 sm:pl-4 text-xs font-medium overflow-x-auto">
+            <nav className="hidden md:flex items-center gap-1 ml-2 lg:ml-4 border-l border-[#E8DFEE] pl-2 lg:pl-4 text-xs font-medium">
               <button
                 type="button"
                 onClick={() => setActiveTab('registrations')}
-                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 whitespace-nowrap ${
+                className={`inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 whitespace-nowrap ${
                   activeTab === 'registrations'
-                    ? 'bg-[#FCEBF0] text-[#584787]'
+                    ? 'bg-[#FCEBF0] text-[#584787] font-semibold'
                     : 'text-[#52496B] hover:bg-[#FAF6FB]'
                 }`}
               >
@@ -487,8 +487,8 @@ export default function AdminDashboard() {
               <button
                 type="button"
                 onClick={() => setActiveTab('queue')}
-                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 whitespace-nowrap ${
-                  activeTab === 'queue' ? 'bg-[#FCEBF0] text-[#584787]' : 'text-[#52496B] hover:bg-[#FAF6FB]'
+                className={`inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 whitespace-nowrap ${
+                  activeTab === 'queue' ? 'bg-[#FCEBF0] text-[#584787] font-semibold' : 'text-[#52496B] hover:bg-[#FAF6FB]'
                 }`}
               >
                 <MessageSquare className="size-3.5" /> Queue ({queueLen})
@@ -496,8 +496,8 @@ export default function AdminDashboard() {
               <button
                 type="button"
                 onClick={() => setActiveTab('audit')}
-                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 whitespace-nowrap ${
-                  activeTab === 'audit' ? 'bg-[#FCEBF0] text-[#584787]' : 'text-[#52496B] hover:bg-[#FAF6FB]'
+                className={`inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 whitespace-nowrap ${
+                  activeTab === 'audit' ? 'bg-[#FCEBF0] text-[#584787] font-semibold' : 'text-[#52496B] hover:bg-[#FAF6FB]'
                 }`}
               >
                 <History className="size-3.5" /> Audit Trail
@@ -505,7 +505,7 @@ export default function AdminDashboard() {
             </nav>
           </div>
 
-          <div className="flex items-center gap-3 text-xs shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 text-xs shrink-0">
             <span className="hidden lg:inline-flex items-center gap-1.5 rounded-md bg-[#FAF6FB] border border-[#E8DFEE] px-2.5 py-1 text-[#3B2D5C]">
               <ShieldCheck className="size-3.5 text-[#584787]" />
               <span>{admin.email}</span>
@@ -514,12 +514,55 @@ export default function AdminDashboard() {
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#D8CBE6] bg-white px-3 py-1.5 font-medium text-[#3B2D5C] hover:bg-[#FAF6FB]"
+              className="inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#D8CBE6] bg-white px-3 font-medium text-[#3B2D5C] hover:bg-[#FAF6FB]"
             >
-              <Lock className="size-3.5" /> Sign out
+              <Lock className="size-3.5 shrink-0" /> Sign out
             </button>
           </div>
         </div>
+
+        {/* Mobile Tab Switcher */}
+        <nav
+          aria-label="Admin sections"
+          className="grid grid-cols-3 gap-1.5 border-t border-[#E8DFEE] bg-[#FAF6FB] px-3 py-1.5 md:hidden"
+        >
+          <button
+            type="button"
+            onClick={() => setActiveTab('registrations')}
+            className={`inline-flex min-h-10 items-center justify-center gap-1 rounded-lg px-2 text-xs font-medium ${
+              activeTab === 'registrations'
+                ? 'bg-[#584787] text-white font-semibold'
+                : 'bg-white border border-[#E8DFEE] text-[#52496B]'
+            }`}
+          >
+            <UserCheck className="size-3.5 shrink-0" />
+            <span className="truncate">Review ({summary.pendingReview})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('queue')}
+            className={`inline-flex min-h-10 items-center justify-center gap-1 rounded-lg px-2 text-xs font-medium ${
+              activeTab === 'queue'
+                ? 'bg-[#584787] text-white font-semibold'
+                : 'bg-white border border-[#E8DFEE] text-[#52496B]'
+            }`}
+          >
+            <MessageSquare className="size-3.5 shrink-0" />
+            <span className="truncate">Queue ({queueLen})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('audit')}
+            className={`inline-flex min-h-10 items-center justify-center gap-1 rounded-lg px-2 text-xs font-medium ${
+              activeTab === 'audit'
+                ? 'bg-[#584787] text-white font-semibold'
+                : 'bg-white border border-[#E8DFEE] text-[#52496B]'
+            }`}
+          >
+            <History className="size-3.5 shrink-0" />
+            <span className="truncate">Audit</span>
+          </button>
+        </nav>
       </header>
 
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 space-y-6">
@@ -549,7 +592,7 @@ export default function AdminDashboard() {
             </div>
 
             {/* Clickable KPI Filter Cards */}
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3 sm:grid-cols-3 lg:grid-cols-5">
               <button
                 type="button"
                 onClick={clearFilters}
@@ -635,8 +678,8 @@ export default function AdminDashboard() {
             )}
 
             {/* Search & Filters */}
-            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[#E8DFEE] bg-white p-3.5">
-              <div className="relative flex-1 min-w-[220px]">
+            <div className="grid grid-cols-1 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3 rounded-xl border border-[#E8DFEE] bg-white p-3.5">
+              <div className="relative flex-1 min-w-0 sm:min-w-[220px]">
                 <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-4 text-[#8D84A6]" />
                 <input
                   type="text"
@@ -645,8 +688,8 @@ export default function AdminDashboard() {
                     setSearchQuery(e.target.value);
                     setPage(1);
                   }}
-                  placeholder="Search name, email, phone, PB-PROV ID, or license no…"
-                  className="h-9.5 w-full rounded-lg border border-[#D8CBE6] bg-white pl-9 pr-3 text-xs text-[#231B38] outline-none focus:border-[#584787]"
+                  placeholder="Search name, email, phone, PB-PROV ID, or license…"
+                  className="h-11 sm:h-10 w-full rounded-lg border border-[#D8CBE6] bg-white pl-9 pr-3 text-xs text-[#231B38] outline-none focus:border-[#584787]"
                 />
               </div>
               <select
@@ -656,7 +699,7 @@ export default function AdminDashboard() {
                   setStageFilter(e.target.value);
                   setPage(1);
                 }}
-                className="h-9.5 rounded-lg border border-[#D8CBE6] bg-white px-3 text-xs text-[#231B38] outline-none focus:border-[#584787]"
+                className="h-11 sm:h-10 w-full sm:w-auto rounded-lg border border-[#D8CBE6] bg-white px-3 text-xs text-[#231B38] outline-none focus:border-[#584787]"
               >
                 <option value="all">All stages</option>
                 <option value="submitted">Submitted</option>
@@ -674,7 +717,7 @@ export default function AdminDashboard() {
                   setEmailFilter(e.target.value);
                   setPage(1);
                 }}
-                className="h-9.5 rounded-lg border border-[#D8CBE6] bg-white px-3 text-xs text-[#231B38] outline-none focus:border-[#584787]"
+                className="h-11 sm:h-10 w-full sm:w-auto rounded-lg border border-[#D8CBE6] bg-white px-3 text-xs text-[#231B38] outline-none focus:border-[#584787]"
               >
                 <option value="all">All email statuses</option>
                 <option value="true">Email verified only</option>
@@ -684,16 +727,18 @@ export default function AdminDashboard() {
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="h-9.5 rounded-lg border border-[#D8CBE6] bg-[#FAF6FB] px-3 text-xs font-medium text-[#52496B] hover:text-[#231B38]"
+                  className="min-h-11 sm:min-h-10 w-full sm:w-auto rounded-lg border border-[#D8CBE6] bg-[#FAF6FB] px-3 text-xs font-medium text-[#52496B] hover:text-[#231B38]"
                 >
                   Clear Filters
                 </button>
               )}
             </div>
 
-            {/* Split View: Registrations Table + Inspector Panel */}
+            {/* Split View on Desktop, Clean Master-Detail Navigation on Mobile */}
             <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr] items-start">
-              <section className="rounded-xl border border-[#E8DFEE] bg-white overflow-hidden">
+              <section
+                className={`${selectedId ? 'hidden lg:block' : 'block'} rounded-xl border border-[#E8DFEE] bg-white overflow-hidden`}
+              >
                 <div className="border-b border-[#E8DFEE] px-4 py-3 flex items-center justify-between">
                   <h2 className="text-sm font-semibold text-[#231B38]">
                     Registered Users ({totalItems})
@@ -798,7 +843,21 @@ export default function AdminDashboard() {
               </section>
 
               {/* Detail & Verification Inspector */}
-              <section className="rounded-xl border border-[#E8DFEE] bg-white overflow-hidden">
+              <section
+                className={`${selectedId ? 'block' : 'hidden lg:block'} rounded-xl border border-[#E8DFEE] bg-white overflow-hidden`}
+              >
+                {selectedId && (
+                  <div className="flex items-center justify-between border-b border-[#E8DFEE] bg-[#FAF6FB] px-4 py-2.5 lg:hidden">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedId(null)}
+                      className="inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold text-[#584787]"
+                    >
+                      <ChevronLeft className="size-4" /> Back to Registrations
+                    </button>
+                    <span className="text-[11px] text-[#6B6285]">Applicant Dossier</span>
+                  </div>
+                )}
                 {!selectedId ? (
                   <div className="px-6 py-16 text-center space-y-2">
                     <FolderLock className="mx-auto size-8 text-[#8D84A6]" />
@@ -810,19 +869,19 @@ export default function AdminDashboard() {
                 ) : detailLoading || !detail ? (
                   <div className="px-6 py-16 text-center text-xs text-[#6B6285]">Loading applicant dossier…</div>
                 ) : (
-                  <div className="divide-y divide-[#E8DFEE] max-h-[820px] overflow-y-auto">
+                  <div className="divide-y divide-[#E8DFEE] lg:max-h-[820px] lg:overflow-y-auto">
                     {/* Header */}
-                    <div className="p-5 space-y-2">
+                    <div className="p-4 sm:p-5 space-y-2">
                       <div className="flex items-start justify-between gap-2">
-                        <div>
+                        <div className="min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <h2 className="text-base font-semibold text-[#231B38]">{detail.profile.fullLegalName}</h2>
+                            <h2 className="text-base font-semibold text-[#231B38] break-words">{detail.profile.fullLegalName}</h2>
                             <StageBadge stage={detail.verificationStage} />
                             <span className="font-pro-mono rounded bg-[#F3ECF8] px-1.5 py-0.5 text-[10px] uppercase text-[#52496B]">
                               acct: {detail.accountStatus}
                             </span>
                           </div>
-                          <p className="font-pro-mono mt-1 text-[11px] text-[#6B6285]">
+                          <p className="font-pro-mono mt-1 text-[11px] text-[#6B6285] break-all">
                             {detail.applicationId || 'Not submitted'} · {detail.temporaryLoginId || 'No temp ID'} · Folder:{' '}
                             {detail.folderName}
                           </p>
@@ -830,14 +889,14 @@ export default function AdminDashboard() {
                         <button
                           type="button"
                           onClick={() => void loadDetail(detail.accountId, true)}
-                          className="inline-flex h-7 items-center gap-1 rounded border border-[#D8CBE6] bg-white px-2 text-[11px] font-medium text-[#3B2D5C] hover:bg-[#FAF6FB]"
+                          className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-lg border border-[#D8CBE6] bg-white px-2.5 text-xs font-medium text-[#3B2D5C] hover:bg-[#FAF6FB]"
                         >
                           <RefreshCw className={`size-3 ${detailLoading ? 'animate-spin' : ''}`} /> Reload
                         </button>
                       </div>
 
                       {/* Verification Status Strip */}
-                      <div className="grid grid-cols-2 gap-2 pt-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
                         <div
                           className={`rounded-lg border px-3 py-2 text-xs ${
                             detail.contact.emailVerified
@@ -873,9 +932,9 @@ export default function AdminDashboard() {
                     </div>
 
                     {/* Credentials & Addresses */}
-                    <div className="p-5 space-y-2.5 text-xs">
+                    <div className="p-4 sm:p-5 space-y-2.5 text-xs">
                       <h3 className="font-semibold text-[#231B38]">Credentials &amp; Location</h3>
-                      <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[#52496B]">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-[#52496B]">
                         <div>
                           <span className="text-[#6B6285]">Category:</span>{' '}
                           <strong className="text-[#231B38]">{detail.profile.category || '—'}</strong>
@@ -1060,31 +1119,32 @@ export default function AdminDashboard() {
                                 </div>
 
                                 {doc.processingStatus === 'stored' && (
-                                  <div className="flex items-center gap-1 shrink-0">
+                                  <div className="flex items-center gap-1.5 shrink-0">
                                     <button
                                       type="button"
                                       disabled={busyDocId === doc.id}
                                       onClick={() => void handleOpenDoc(doc, 'inline')}
                                       title="Preview in new tab"
-                                      className="inline-flex h-7 items-center gap-1 rounded border border-[#D8CBE6] bg-white px-2 text-[11px] font-medium text-[#231B38] hover:bg-[#F3ECF8] disabled:opacity-50"
+                                      className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-[#D8CBE6] bg-white px-2.5 text-xs font-medium text-[#231B38] hover:bg-[#F3ECF8] disabled:opacity-50"
                                     >
-                                      <ExternalLink className="size-3" /> View
+                                      <ExternalLink className="size-3.5" /> View
                                     </button>
                                     <button
                                       type="button"
                                       disabled={busyDocId === doc.id}
                                       onClick={() => void handleOpenDoc(doc, 'attachment')}
                                       title="Download file"
-                                      className="inline-flex h-7 items-center gap-1 rounded border border-[#D8CBE6] bg-white px-2 text-[11px] font-medium text-[#231B38] hover:bg-[#F3ECF8] disabled:opacity-50"
+                                      aria-label="Download file"
+                                      className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg border border-[#D8CBE6] bg-white px-2 text-xs font-medium text-[#231B38] hover:bg-[#F3ECF8] disabled:opacity-50"
                                     >
-                                      <Download className="size-3" />
+                                      <Download className="size-3.5" />
                                     </button>
                                   </div>
                                 )}
                               </div>
 
                               {doc.processingStatus === 'stored' && (
-                                <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-[#E8DFEE]">
+                                <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 pt-2 border-t border-[#E8DFEE]">
                                   <input
                                     type="text"
                                     value={docRejectNotes[doc.id] || ''}
@@ -1092,24 +1152,26 @@ export default function AdminDashboard() {
                                       setDocRejectNotes((prev) => ({ ...prev, [doc.id]: e.target.value }))
                                     }
                                     placeholder="Rejection reason (emailed to applicant if rejecting)…"
-                                    className="h-7 flex-1 min-w-[140px] rounded border border-[#D8CBE6] bg-white px-2 text-[11px] outline-none focus:border-[#584787]"
+                                    className="h-10 sm:h-8.5 flex-1 min-w-0 sm:min-w-[140px] rounded-lg border border-[#D8CBE6] bg-white px-2.5 text-xs outline-none focus:border-[#584787]"
                                   />
-                                  <button
-                                    type="button"
-                                    disabled={actionBusy || busyDocId === doc.id}
-                                    onClick={() => void handleDocReview(doc, 'approved')}
-                                    className="inline-flex h-7 items-center gap-1 rounded bg-[#ECFDF5] border border-[#A7F3D0] px-2 text-[11px] font-medium text-[#047857] hover:bg-[#D1FAE5] disabled:opacity-50"
-                                  >
-                                    <FileCheck2 className="size-3" /> {busyDocId === doc.id ? 'Saving…' : 'Approve doc'}
-                                  </button>
-                                  <button
-                                    type="button"
-                                    disabled={actionBusy || busyDocId === doc.id}
-                                    onClick={() => void handleDocReview(doc, 'rejected')}
-                                    className="inline-flex h-7 items-center gap-1 rounded bg-[#FEF2F2] border border-[#FECACA] px-2 text-[11px] font-medium text-[#B91C1C] hover:bg-[#FEE2E2] disabled:opacity-50"
-                                  >
-                                    <XCircle className="size-3" /> Reject doc
-                                  </button>
+                                  <div className="grid grid-cols-2 sm:flex items-center gap-2">
+                                    <button
+                                      type="button"
+                                      disabled={actionBusy || busyDocId === doc.id}
+                                      onClick={() => void handleDocReview(doc, 'approved')}
+                                      className="inline-flex min-h-10 sm:min-h-8.5 items-center justify-center gap-1 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] px-2.5 text-xs font-medium text-[#047857] hover:bg-[#D1FAE5] disabled:opacity-50"
+                                    >
+                                      <FileCheck2 className="size-3.5" /> {busyDocId === doc.id ? 'Saving…' : 'Approve doc'}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={actionBusy || busyDocId === doc.id}
+                                      onClick={() => void handleDocReview(doc, 'rejected')}
+                                      className="inline-flex min-h-10 sm:min-h-8.5 items-center justify-center gap-1 rounded-lg bg-[#FEF2F2] border border-[#FECACA] px-2.5 text-xs font-medium text-[#B91C1C] hover:bg-[#FEE2E2] disabled:opacity-50"
+                                    >
+                                      <XCircle className="size-3.5" /> Reject doc
+                                    </button>
+                                  </div>
                                 </div>
                               )}
                             </div>
@@ -1254,12 +1316,12 @@ export default function AdminDashboard() {
                         className="h-9 w-full rounded-lg border border-[#D8CBE6] bg-white px-3 text-xs text-[#231B38] outline-none focus:border-[#584787]"
                       />
 
-                      <div className="flex flex-wrap items-center gap-2">
+                      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
                         <button
                           type="button"
                           disabled={actionBusy || !detail.canApprove || (detail.verificationStage === 'verified' && detail.accountStatus === 'active')}
                           onClick={() => void handleDecision('approve')}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#059669] px-3.5 text-xs font-medium text-white hover:bg-[#047857] disabled:opacity-45"
+                          className="col-span-2 sm:col-span-1 inline-flex min-h-10.5 items-center justify-center gap-1.5 rounded-lg bg-[#059669] px-3.5 text-xs font-medium text-white hover:bg-[#047857] disabled:opacity-45"
                         >
                           <CheckCircle2 className="size-3.5" />{' '}
                           {detail.verificationStage === 'verified' && detail.accountStatus === 'active'
@@ -1272,15 +1334,15 @@ export default function AdminDashboard() {
                           type="button"
                           disabled={actionBusy}
                           onClick={() => void handleDecision('in_review')}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#D8CBE6] bg-white px-3 text-xs font-medium text-[#231B38] hover:bg-[#F3ECF8] disabled:opacity-45"
+                          className="inline-flex min-h-10.5 items-center justify-center gap-1.5 rounded-lg border border-[#D8CBE6] bg-white px-3 text-xs font-medium text-[#231B38] hover:bg-[#F3ECF8] disabled:opacity-45"
                         >
-                          <Clock3 className="size-3.5" /> Mark In Review
+                          <Clock3 className="size-3.5" /> In Review
                         </button>
                         <button
                           type="button"
                           disabled={actionBusy}
                           onClick={() => void handleDecision('call_scheduled')}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#DDD6FE] bg-[#F5F3FF] px-3 text-xs font-medium text-[#6D28D9] hover:bg-[#EDE9FE] disabled:opacity-45"
+                          className="inline-flex min-h-10.5 items-center justify-center gap-1.5 rounded-lg border border-[#DDD6FE] bg-[#F5F3FF] px-3 text-xs font-medium text-[#6D28D9] hover:bg-[#EDE9FE] disabled:opacity-45"
                         >
                           <CalendarClock className="size-3.5" /> Schedule Call
                         </button>
@@ -1288,7 +1350,7 @@ export default function AdminDashboard() {
                           type="button"
                           disabled={actionBusy}
                           onClick={() => void handleDecision('request_changes')}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#FED7AA] bg-[#FFF7ED] px-3 text-xs font-medium text-[#C2410C] hover:bg-[#FFEDD5] disabled:opacity-45"
+                          className="inline-flex min-h-10.5 items-center justify-center gap-1.5 rounded-lg border border-[#FED7AA] bg-[#FFF7ED] px-3 text-xs font-medium text-[#C2410C] hover:bg-[#FFEDD5] disabled:opacity-45"
                         >
                           Request Changes
                         </button>
@@ -1296,7 +1358,7 @@ export default function AdminDashboard() {
                           type="button"
                           disabled={actionBusy}
                           onClick={() => void handleDecision('decline')}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#DC2626] px-3.5 text-xs font-medium text-white hover:bg-[#B91C1C] disabled:opacity-45"
+                          className="inline-flex min-h-10.5 items-center justify-center gap-1.5 rounded-lg bg-[#DC2626] px-3.5 text-xs font-medium text-white hover:bg-[#B91C1C] disabled:opacity-45"
                         >
                           <XCircle className="size-3.5" /> Decline
                         </button>
@@ -1305,7 +1367,7 @@ export default function AdminDashboard() {
                             type="button"
                             disabled={actionBusy}
                             onClick={() => void handleDecision('suspend')}
-                            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 text-xs font-medium text-[#991B1B] hover:bg-[#FEE2E2] disabled:opacity-45"
+                            className="col-span-2 sm:col-span-1 inline-flex min-h-10.5 items-center justify-center gap-1.5 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 text-xs font-medium text-[#991B1B] hover:bg-[#FEE2E2] disabled:opacity-45"
                           >
                             <Ban className="size-3.5" /> Suspend Account
                           </button>
@@ -1348,7 +1410,7 @@ export default function AdminDashboard() {
               </div>
             )}
 
-            <div className="grid gap-4 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-4">
               <div className="rounded-xl border border-[#E8DFEE] bg-white p-5">
                 <div className="flex items-center justify-between text-xs text-[#6B6285]">
                   <span>Waiting now</span>

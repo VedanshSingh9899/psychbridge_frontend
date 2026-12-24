@@ -1,7 +1,7 @@
 // psycBridge Client PWA Service Worker
 // Enables installable WebApp on mobile & desktop, fast asset caching, and graceful offline fallback.
 // Strictly skips /api/* (including OAuth redirects), Next.js internals, and separate portal routes.
-const CACHE = 'psycbridge-v3'
+const CACHE = 'psycbridge-v4'
 const SHELL = [
   '/',
   '/login',

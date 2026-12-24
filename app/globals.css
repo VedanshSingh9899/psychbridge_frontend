@@ -79,6 +79,14 @@ body {
 }
 
 button,
+a,
+input,
+textarea,
+select {
+  touch-action: manipulation;
+}
+
+button,
 input,
 textarea,
 select {
@@ -142,9 +150,19 @@ button {
 /* ---- Mobile Web & Installed PWA WebApp basics ---- */
 html,
 body {
-  overflow-x: hidden;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
+}
+
+/* Hide scrollbars cleanly for touch horizontal pill bars */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @media (display-mode: standalone) {

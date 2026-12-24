@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import {
   AlertCircle,
@@ -105,6 +105,7 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
   const [checkoutOpen, setCheckoutOpen] = useState(false)
   const [confirmedResult, setConfirmedResult] = useState<PaymentVerifyResult | null>(null)
   const [copiedLink, setCopiedLink] = useState(false)
+  const scheduleSectionRef = useRef<HTMLFormElement | null>(null)
 
   const effectiveTierFilter: 'all' | PractitionerTier =
     serviceMode === 'at_home' ? 'psychologist_gold' : tierFilter
@@ -412,39 +413,43 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
             </h2>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 w-full sm:w-auto">
-            {/* Tier filter chips */}
-            <div className="flex items-center overflow-x-auto rounded-xl border border-[#E6E0F3] bg-[#F5F1FC] p-0.5 text-xs">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
+            {/* Tier filter chips — responsive 3-col grid on mobile so nothing clips at 320px */}
+            <div className="grid grid-cols-3 sm:inline-flex items-center rounded-xl border border-[#E6E0F3] bg-[#F5F1FC] p-1 gap-1 text-[11.5px] sm:text-xs">
               <button
                 type="button"
                 disabled={serviceMode === 'at_home'}
                 onClick={() => setTierFilter('all')}
-                className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 font-medium transition-colors disabled:opacity-40 ${
+                className={`inline-flex min-h-10 sm:min-h-9 items-center justify-center whitespace-nowrap rounded-lg px-2 sm:px-3 py-1.5 font-medium transition-colors disabled:opacity-40 ${
                   effectiveTierFilter === 'all' ? 'bg-white text-[#231B38] shadow-xs' : 'text-[#6B6285]'
                 }`}
               >
-                All Tiers
+                <span className="min-[375px]:hidden">All</span>
+                <span className="hidden min-[375px]:inline">All Tiers</span>
               </button>
               <button
                 type="button"
                 disabled={serviceMode === 'at_home'}
                 onClick={() => setTierFilter('psychologist')}
-                className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 font-medium transition-colors disabled:opacity-40 ${
+                className={`inline-flex min-h-10 sm:min-h-9 items-center justify-center whitespace-nowrap rounded-lg px-2 sm:px-3 py-1.5 font-medium transition-colors disabled:opacity-40 ${
                   effectiveTierFilter === 'psychologist' ? 'bg-white text-[#231B38] shadow-xs' : 'text-[#6B6285]'
                 }`}
               >
-                Psychologist
+                <span className="min-[375px]:hidden">Standard</span>
+                <span className="hidden min-[375px]:inline">Psychologist</span>
               </button>
               <button
                 type="button"
                 onClick={() => setTierFilter('psychologist_gold')}
-                className={`whitespace-nowrap inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-medium transition-colors ${
+                className={`inline-flex min-h-10 sm:min-h-9 items-center justify-center gap-1 whitespace-nowrap rounded-lg px-2 sm:px-3 py-1.5 font-medium transition-colors ${
                   effectiveTierFilter === 'psychologist_gold'
                     ? 'bg-[#FFFBEB] text-[#92400E] shadow-xs border border-[#FDE68A]'
                     : 'text-[#6B6285]'
                 }`}
               >
-                <Crown className="size-3 text-[#D97706]" /> Gold / Premium
+                <Crown className="size-3 shrink-0 text-[#D97706]" />
+                <span className="min-[400px]:hidden">Gold</span>
+                <span className="hidden min-[400px]:inline">Gold / Premium</span>
               </button>
             </div>
 
@@ -455,7 +460,7 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search name, city, focus…"
-                className="h-10 sm:h-9 w-full rounded-xl border border-[#D4CBE6] bg-white pl-8.5 pr-3 text-xs text-[#231B38] outline-none focus:border-[#584787]"
+                className="h-11 sm:h-10 w-full rounded-xl border border-[#D4CBE6] bg-white pl-8.5 pr-3 text-xs text-[#231B38] outline-none focus:border-[#584787]"
               />
             </div>
           </div>
@@ -509,6 +514,11 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
                     setSelected(p)
                     if (!homeCity && p.city) setHomeCity(p.city)
                     setErr('')
+                    if (window.innerWidth < 768) {
+                      setTimeout(() => {
+                        scheduleSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                      }, 80)
+                    }
                   }}
                   className={`flex flex-col justify-between rounded-2xl border p-4 text-left transition-all ${
                     isSelected
@@ -593,8 +603,9 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
       {/* Step 3: Schedule, Optional At-Home Address & Checkout Trigger */}
       {selected && selectedPricing && (
         <form
+          ref={scheduleSectionRef}
           onSubmit={handleStartBooking}
-          className="rounded-2xl border border-[#D4CBE6] bg-white/95 p-4 sm:p-6 shadow-[0_6px_24px_rgba(35,27,56,0.06)] space-y-5"
+          className="scroll-mt-20 rounded-2xl border border-[#D4CBE6] bg-white/95 p-4 sm:p-6 shadow-[0_6px_24px_rgba(35,27,56,0.06)] space-y-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E0F3] pb-3">
             <div>
@@ -636,13 +647,13 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
 
             <div>
               <label className="mb-1.5 block text-xs font-medium text-[#2E2448]">Time Slot (IST)</label>
-              <div className="grid grid-cols-3 gap-1.5">
+              <div className="grid grid-cols-3 gap-2">
                 {TIME_SLOTS.map((slot) => (
                   <button
                     key={slot}
                     type="button"
                     onClick={() => setTimeSlot(slot)}
-                    className={`h-9 rounded-lg border font-pro-mono text-xs font-medium transition-colors ${
+                    className={`min-h-11 rounded-xl border font-pro-mono text-xs font-medium transition-colors ${
                       timeSlot === slot
                         ? 'border-[#584787] bg-[#584787] text-white'
                         : 'border-[#D4CBE6] bg-white text-[#3B2D5C] hover:bg-[#F5F1FC]'
@@ -656,13 +667,13 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
 
             <div>
               <label className="mb-1.5 block text-xs font-medium text-[#2E2448]">Duration</label>
-              <div className="grid grid-cols-3 gap-1.5">
+              <div className="grid grid-cols-3 gap-2">
                 {([30, 45, 60] as const).map((mins) => (
                   <button
                     key={mins}
                     type="button"
                     onClick={() => setDurationMin(mins)}
-                    className={`inline-flex h-10.5 items-center justify-center gap-1 rounded-xl border text-xs font-medium ${
+                    className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-xl border text-xs font-medium ${
                       durationMin === mins
                         ? 'border-2 border-[#584787] bg-[#F3EFFB] text-[#3F3068]'
                         : 'border-[#D4CBE6] bg-white text-[#52496B]'
@@ -797,8 +808,8 @@ export default function BookingFlow({ seeker, onBookingConfirmed }: BookingFlowP
                 <span>Sign in to lock your slot &amp; receive your booking link</span>
               </div>
               <Link
-                href="/login?next=/seeker"
-                className="inline-flex h-10 w-full sm:w-auto items-center justify-center gap-1.5 rounded-xl bg-[#584787] px-4 text-xs font-semibold text-white hover:bg-[#473772] no-underline shrink-0"
+                href="/login?next=%2Fseeker%3Ftab%3Dbook"
+                className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-1.5 rounded-xl bg-[#584787] px-4 text-xs font-semibold text-white hover:bg-[#473772] no-underline shrink-0"
               >
                 Sign in <ArrowRight className="size-3.5" />
               </Link>

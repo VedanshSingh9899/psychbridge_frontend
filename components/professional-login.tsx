@@ -29,7 +29,6 @@ type LoginView =
 
 export default function ProfessionalLoginPage() {
   const router = useRouter()
-  const [checkingSession, setCheckingSession] = useState(true)
   const [notice, setNotice] = useState('')
 
   // Default sign-in method is Password; OTP is the second option
@@ -76,7 +75,7 @@ export default function ProfessionalLoginPage() {
         }
       })
       .catch(() => {
-        if (!cancelled) setCheckingSession(false)
+        // No active session — login form is already visible
       })
 
     return () => {
@@ -310,21 +309,10 @@ export default function ProfessionalLoginPage() {
     }
   }
 
-  if (checkingSession) {
-    return (
-      <div className={`${proSans.className} min-h-screen bg-[#F9F5FA] text-[#231B38] grid place-items-center px-4`}>
-        <div className="flex items-center gap-2 text-sm text-[#52496B]">
-          <Loader2 className="size-4 animate-spin text-[#584787]" />
-          <span>Checking practitioner session…</span>
-        </div>
-      </div>
-    )
-  }
-
   return (
-    <div className={`${proSans.className} min-h-screen bg-[#F9F5FA] text-[#231B38] flex flex-col justify-center px-4 py-10`}>
+    <div className={`${proSans.className} min-h-dvh bg-[#F9F5FA] text-[#231B38] flex flex-col justify-center px-3.5 sm:px-4 py-6 sm:py-10`}>
       <div className="mx-auto w-full max-w-md">
-        <Link href="/professional" className="mb-7 flex items-center gap-2.5 text-[#231B38] no-underline">
+        <Link href="/professional" className="mb-5 sm:mb-7 inline-flex min-h-11 items-center gap-2.5 text-[#231B38] no-underline">
           <img src="/psycbridge-logo.png" alt="psycBridge" width={32} height={32} className="size-8 shrink-0 rounded-lg object-cover" />
           <span>
             <strong className="block text-sm font-semibold leading-tight">psycBridge</strong>
@@ -332,7 +320,7 @@ export default function ProfessionalLoginPage() {
           </span>
         </Link>
 
-        <main className="rounded-xl border border-[#E8DFEE] bg-white p-6 sm:p-8 shadow-[0_1px_3px_rgba(10,37,64,0.06)]">
+        <main className="rounded-2xl border border-[#E8DFEE] bg-white p-5 sm:p-8 shadow-[0_1px_3px_rgba(10,37,64,0.06)]">
           <p className={`${proMono.className} text-[11px] font-medium uppercase tracking-wider text-[#584787]`}>
             {view.startsWith('forgot_') ? 'Password Setup & Recovery' : 'Practitioner Sign-In'}
           </p>
@@ -387,20 +375,20 @@ export default function ProfessionalLoginPage() {
                 {busy ? 'Verifying…' : 'Verify & continue'} <ArrowRight className="size-4" />
               </button>
 
-              <div className="mt-4 flex items-center justify-between text-xs">
+              <div className="mt-4 flex items-center justify-between gap-2 text-xs">
                 <button
                   type="button"
-                  className="text-[#6B6285] hover:text-[#231B38]"
+                  className="inline-flex min-h-10 items-center px-1 text-[#6B6285] hover:text-[#231B38]"
                   onClick={() => returnToSignIn('otp')}
                 >
                   ← Change ID / email
                 </button>
                 {resendIn > 0 ? (
-                  <span className="text-[#6B6285]">Resend in {resendIn}s</span>
+                  <span className="inline-flex min-h-10 items-center text-[#6B6285]">Resend in {resendIn}s</span>
                 ) : (
                   <button
                     type="button"
-                    className="font-semibold text-[#584787] hover:underline"
+                    className="inline-flex min-h-10 items-center px-1 font-semibold text-[#584787] hover:underline"
                     onClick={() => void sendLoginCode()}
                   >
                     Resend code
@@ -571,7 +559,7 @@ export default function ProfessionalLoginPage() {
                       type="button"
                       aria-label={showNewPassword ? 'Hide password' : 'Show password'}
                       onClick={() => setShowNewPassword((v) => !v)}
-                      className="text-[#6B6285] hover:text-[#231B38]"
+                      className="grid size-10 -mr-2 shrink-0 place-items-center rounded-lg text-[#6B6285] hover:bg-[#FAF6FB] hover:text-[#231B38]"
                     >
                       {showNewPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                     </button>
@@ -634,7 +622,7 @@ export default function ProfessionalLoginPage() {
 
               {/* 2 Sign-in options: Password (default) or OTP */}
               <div
-                className="mt-4 grid grid-cols-2 gap-1 rounded-lg border border-[#E8DFEE] bg-[#FAF6FB] p-1"
+                className="mt-4 grid grid-cols-2 gap-1 rounded-xl border border-[#E8DFEE] bg-[#FAF6FB] p-1"
                 role="tablist"
                 aria-label="Sign-in method"
               >
@@ -646,13 +634,13 @@ export default function ProfessionalLoginPage() {
                     setAuthMethod('password')
                     clearFeedback()
                   }}
-                  className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-md text-xs font-semibold transition-colors ${
+                  className={`inline-flex min-h-10.5 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-2 text-xs font-semibold transition-colors ${
                     authMethod === 'password'
                       ? 'bg-white text-[#231B38] shadow-xs ring-1 ring-[#E8DFEE]'
                       : 'text-[#6B6285] hover:text-[#231B38]'
                   }`}
                 >
-                  <Lock className="size-3.5" /> Password
+                  <Lock className="size-3.5 shrink-0" /> Password
                 </button>
                 <button
                   type="button"
@@ -662,13 +650,15 @@ export default function ProfessionalLoginPage() {
                     setAuthMethod('otp')
                     clearFeedback()
                   }}
-                  className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-md text-xs font-semibold transition-colors ${
+                  className={`inline-flex min-h-10.5 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-2 text-xs font-semibold transition-colors ${
                     authMethod === 'otp'
                       ? 'bg-white text-[#231B38] shadow-xs ring-1 ring-[#E8DFEE]'
                       : 'text-[#6B6285] hover:text-[#231B38]'
                   }`}
                 >
-                  <KeyRound className="size-3.5" /> Sign in with OTP
+                  <KeyRound className="size-3.5 shrink-0" />
+                  <span className="min-[360px]:hidden">OTP</span>
+                  <span className="hidden min-[360px]:inline">Sign in with OTP</span>
                 </button>
               </div>
 
@@ -702,19 +692,19 @@ export default function ProfessionalLoginPage() {
                   </div>
 
                   <div>
-                    <div className="mb-1.5 flex items-center justify-between gap-2">
+                    <div className="mb-1 flex items-center justify-between gap-2">
                       <label htmlFor="login-password" className="block text-[13px] font-medium text-[#2E2448]">
                         Password
                       </label>
                       <button
                         type="button"
                         onClick={() => openForgotPassword(false)}
-                        className="text-xs font-semibold text-[#584787] hover:underline"
+                        className="inline-flex min-h-10 items-center px-1 text-xs font-semibold text-[#584787] hover:underline"
                       >
                         Forgot password?
                       </button>
                     </div>
-                    <div className="flex h-11 items-center gap-2.5 rounded-lg border border-[#D8CBE6] bg-white px-3 focus-within:border-[#584787] focus-within:ring-3 focus-within:ring-[#584787]/12">
+                    <div className="flex h-11.5 items-center gap-2 rounded-lg border border-[#D8CBE6] bg-white px-3 focus-within:border-[#584787] focus-within:ring-3 focus-within:ring-[#584787]/12">
                       <Lock className="size-4 shrink-0 text-[#6B6285]" />
                       <input
                         id="login-password"
@@ -726,13 +716,13 @@ export default function ProfessionalLoginPage() {
                           if (err) clearFeedback()
                         }}
                         placeholder="Enter your password"
-                        className="h-full w-full bg-transparent text-sm text-[#231B38] outline-none placeholder:text-[#8D84A6]"
+                        className="h-full w-full min-w-0 bg-transparent text-sm text-[#231B38] outline-none placeholder:text-[#8D84A6]"
                       />
                       <button
                         type="button"
                         aria-label={showPassword ? 'Hide password' : 'Show password'}
                         onClick={() => setShowPassword((v) => !v)}
-                        className="text-[#6B6285] hover:text-[#231B38]"
+                        className="grid size-10 -mr-2 shrink-0 place-items-center rounded-lg text-[#6B6285] hover:bg-[#FAF6FB] hover:text-[#231B38]"
                       >
                         {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                       </button>
@@ -832,7 +822,10 @@ export default function ProfessionalLoginPage() {
 
           <div className="mt-6 border-t border-[#E8DFEE] pt-4 text-center text-xs text-[#52496B]">
             New to psycBridge?{' '}
-            <Link href="/professional/register" className="font-semibold text-[#584787] hover:underline no-underline">
+            <Link
+              href="/professional/register"
+              className="inline-flex min-h-10 items-center px-1 font-semibold text-[#584787] hover:underline no-underline"
+            >
               Register your practice
             </Link>
           </div>

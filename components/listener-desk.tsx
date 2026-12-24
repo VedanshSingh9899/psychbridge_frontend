@@ -444,27 +444,19 @@ export function ListenerDesk() {
       {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Topbar */}
-        <header className="sticky top-0 z-10 border-b border-[#E8DFEE] bg-white px-4 sm:px-6">
-          <div className="mx-auto flex h-15 max-w-6xl items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-xs text-[#6B6285]">
-              <span className="font-semibold text-[#231B38] md:hidden">psycBridge</span>
+        <header className="sticky top-0 z-10 border-b border-[#E8DFEE] bg-white">
+          <div className="mx-auto flex min-h-14 sm:min-h-15 max-w-6xl items-center justify-between gap-2 sm:gap-3 px-3.5 sm:px-6 py-1.5">
+            <div className="flex items-center gap-1.5 sm:gap-2 text-xs text-[#6B6285] min-w-0">
+              <span className="font-semibold text-[#231B38] md:hidden truncate">psycBridge</span>
               <span className="hidden md:inline">Listener Desk</span>
-              <ChevronRight className="size-3.5" />
-              <strong className="text-[#231B38]">{activeNav}</strong>
+              <ChevronRight className="size-3.5 shrink-0" />
+              <strong className="text-[#231B38] truncate">{activeNav}</strong>
             </div>
 
-            <div className="flex items-center gap-2 sm:gap-3">
-              <button
-                type="button"
-                onClick={() => void handleSignOut()}
-                className="inline-flex h-8.5 items-center gap-1 rounded-lg border border-[#D8CBE6] bg-white px-2.5 text-xs font-medium text-[#52496B] hover:text-[#231B38]"
-              >
-                <LogOut className="size-3.5" /> Sign out
-              </button>
-
+            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
               {showSearch && (
                 <input
-                  className="h-8.5 w-36 rounded-lg border border-[#D8CBE6] bg-white px-2.5 text-xs text-[#231B38] outline-none focus:border-[#584787]"
+                  className="hidden sm:block h-9 w-36 rounded-lg border border-[#D8CBE6] bg-white px-2.5 text-xs text-[#231B38] outline-none focus:border-[#584787]"
                   placeholder="Search…"
                   autoFocus
                   onChange={(e) => e.target.value && announce(`Searching "${e.target.value}"`)}
@@ -474,7 +466,7 @@ export function ListenerDesk() {
                 type="button"
                 aria-label="Search"
                 onClick={() => setShowSearch((s) => !s)}
-                className="grid size-8 place-items-center rounded-lg border border-[#E8DFEE] bg-white text-[#52496B] hover:bg-[#FAF6FB]"
+                className="grid size-10 sm:size-9 place-items-center rounded-lg border border-[#E8DFEE] bg-white text-[#52496B] hover:bg-[#FAF6FB]"
               >
                 <Search className="size-4" />
               </button>
@@ -482,32 +474,65 @@ export function ListenerDesk() {
                 type="button"
                 aria-label="Notifications"
                 onClick={() => announce('No new notifications')}
-                className="grid size-8 place-items-center rounded-lg border border-[#E8DFEE] bg-white text-[#52496B] hover:bg-[#FAF6FB]"
+                className="grid size-10 sm:size-9 place-items-center rounded-lg border border-[#E8DFEE] bg-white text-[#52496B] hover:bg-[#FAF6FB]"
               >
                 <Bell className="size-4" />
               </button>
+              <button
+                type="button"
+                onClick={() => void handleSignOut()}
+                className="inline-flex min-h-10 sm:min-h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#D8CBE6] bg-white px-2.5 sm:px-3 text-xs font-medium text-[#52496B] hover:text-[#231B38]"
+              >
+                <LogOut className="size-3.5 shrink-0" /> <span className="hidden min-[380px]:inline">Sign out</span>
+              </button>
             </div>
           </div>
-        </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 space-y-6">
-          {/* Mobile Section Pills */}
-          <div className="flex flex-wrap gap-1.5 md:hidden">
-            {navItems.map(([label]) => (
+          {/* Mobile Search Input Row */}
+          {showSearch && (
+            <div className="border-t border-[#E8DFEE] bg-[#FAF6FB] px-3.5 py-2 sm:hidden">
+              <input
+                className="h-10 w-full rounded-lg border border-[#D8CBE6] bg-white px-3 text-xs text-[#231B38] outline-none focus:border-[#584787]"
+                placeholder="Search queue or clients…"
+                autoFocus
+                onChange={(e) => e.target.value && announce(`Searching "${e.target.value}"`)}
+              />
+            </div>
+          )}
+
+          {/* Mobile Scrollable Section Navigation */}
+          <nav
+            aria-label="Listener sections"
+            className="flex items-center gap-1.5 overflow-x-auto border-t border-[#E8DFEE] bg-[#FAF6FB] px-3.5 py-2 no-scrollbar md:hidden"
+          >
+            {navItems.map(([label, Icon, badge]) => (
               <button
                 key={label}
                 type="button"
                 onClick={() => setActiveNav(label)}
-                className={`rounded-md border px-2.5 py-1 text-xs font-medium ${
+                className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-xs font-medium transition-colors ${
                   activeNav === label
-                    ? 'border-[#584787] bg-[#584787] text-white'
+                    ? 'border-[#584787] bg-[#584787] text-white font-semibold'
                     : 'border-[#D8CBE6] bg-white text-[#3B2D5C]'
                 }`}
               >
-                {label}
+                <Icon className="size-3.5 shrink-0" />
+                <span>{label}</span>
+                {badge && (
+                  <span
+                    className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                      activeNav === label ? 'bg-white/20 text-white' : 'bg-[#584787] text-white'
+                    }`}
+                  >
+                    {badge}
+                  </span>
+                )}
               </button>
             ))}
-          </div>
+          </nav>
+        </header>
+
+        <main className="mx-auto w-full max-w-6xl flex-1 px-3.5 py-5 sm:px-6 sm:py-6 space-y-5 sm:space-y-6">
 
           {activeNav === 'Desk' && (
             <>
@@ -555,7 +580,7 @@ export function ListenerDesk() {
                   </div>
                 </div>
 
-                <div className="flex gap-2">
+                <div className="grid w-full grid-cols-3 gap-2 sm:flex sm:w-auto">
                   {(['Available', 'Paused', 'Full'] as const).map((st) => {
                     const active = availability === st
                     return (
@@ -563,7 +588,7 @@ export function ListenerDesk() {
                         key={st}
                         type="button"
                         onClick={() => setAvailability(st)}
-                        className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors ${
+                        className={`inline-flex min-h-11 sm:min-h-9.5 items-center justify-center gap-1.5 rounded-lg border px-2.5 sm:px-3.5 py-2 text-xs font-medium transition-colors ${
                           active
                             ? st === 'Available'
                               ? 'border-[#584787] bg-[#584787] text-white'
@@ -670,11 +695,11 @@ export function ListenerDesk() {
                   ) : (
                     <div className="divide-y divide-[#E8DFEE]">
                       {activeQueue.map((person, index) => (
-                        <article key={person.id} className="flex items-center justify-between gap-3 px-5 py-3.5 hover:bg-[#FAF6FB]">
+                        <article key={person.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-5 py-3.5 hover:bg-[#FAF6FB]">
                           <div className="flex items-center gap-3 min-w-0">
                             <span className="font-pro-mono text-xs text-[#8D84A6]">{String(index + 1).padStart(2, '0')}</span>
                             <div className="min-w-0">
-                              <div className="flex items-center gap-2">
+                              <div className="flex flex-wrap items-center gap-2">
                                 <strong className="text-sm font-semibold text-[#231B38]">{person.nickname}</strong>
                                 <RiskBadge risk={person.risk} />
                                 <span className="text-[11px] text-[#6B6285]">{kindOf(person.nickname)}</span>
@@ -687,7 +712,7 @@ export function ListenerDesk() {
                           <button
                             type="button"
                             onClick={() => acceptCase(person.id)}
-                            className="shrink-0 rounded-lg bg-[#584787] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#473772]"
+                            className="min-h-10.5 w-full sm:w-auto shrink-0 rounded-lg bg-[#584787] px-4 py-2 text-xs font-medium text-white hover:bg-[#473772]"
                           >
                             Accept
                           </button>
@@ -775,15 +800,17 @@ export function ListenerDesk() {
                 </aside>
               </div>
 
-              <div className="flex items-center justify-between rounded-xl border border-[#E8DFEE] bg-white px-4 py-3 text-xs text-[#52496B]">
-                <span className="flex items-center gap-2">
-                  <ShieldCheck className="size-4 text-[#059669]" />
-                  <strong>Listener boundaries:</strong> Support and escalate safety risks; no medical diagnosis or prescribing.
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl border border-[#E8DFEE] bg-white px-4 py-3 text-xs text-[#52496B]">
+                <span className="flex items-start sm:items-center gap-2">
+                  <ShieldCheck className="size-4 shrink-0 text-[#059669] mt-0.5 sm:mt-0" />
+                  <span>
+                    <strong>Listener boundaries:</strong> Support and escalate safety risks; no medical diagnosis or prescribing.
+                  </span>
                 </span>
                 <button
                   type="button"
                   onClick={() => announce('Boundaries: listen without diagnosing and escalate safety risks.')}
-                  className="font-semibold text-[#584787] hover:underline"
+                  className="inline-flex min-h-9 shrink-0 items-center font-semibold text-[#584787] hover:underline"
                 >
                   Read boundaries
                 </button>
@@ -944,9 +971,16 @@ export function ListenerDesk() {
 
       {/* Client History Modal */}
       {selectedClient && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" role="dialog" aria-modal="true">
-          <div className="w-full max-w-lg rounded-xl border border-[#E8DFEE] bg-white p-6 shadow-xl space-y-4">
-            <div className="flex items-start justify-between">
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-0 sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSelectedClient(null)
+          }}
+        >
+          <div className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl sm:rounded-xl border border-[#E8DFEE] bg-white p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 shadow-xl space-y-4">
+            <div className="flex items-start justify-between gap-2">
               <div>
                 <p className="font-pro-mono text-[11px] uppercase tracking-wider text-[#6B6285]">Client History</p>
                 <h2 className="mt-0.5 text-xl font-semibold text-[#231B38]">{selectedClient.alias}</h2>
@@ -956,8 +990,9 @@ export function ListenerDesk() {
               </div>
               <button
                 type="button"
+                aria-label="Close client history"
                 onClick={() => setSelectedClient(null)}
-                className="rounded-lg p-1 text-[#6B6285] hover:bg-[#F3ECF8]"
+                className="grid size-10 place-items-center rounded-lg text-[#6B6285] hover:bg-[#F3ECF8]"
               >
                 <X className="size-4" />
               </button>
@@ -977,16 +1012,17 @@ export function ListenerDesk() {
 
       {/* Live Listening Session Modal */}
       {session && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/45 p-4" role="dialog" aria-modal="true">
-          <div className="w-full max-w-lg overflow-hidden rounded-xl border border-[#E8DFEE] bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-[#E8DFEE] px-5 py-3.5">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#059669]">
-                <span className="size-2 rounded-full bg-[#059669]" /> Live Session · {session.alias} ({session.lang})
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/45 p-0 sm:p-4" role="dialog" aria-modal="true">
+          <div className="flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl sm:rounded-xl border border-[#E8DFEE] bg-white shadow-xl">
+            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#E8DFEE] px-4 sm:px-5 py-3.5">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#059669] min-w-0">
+                <span className="size-2 shrink-0 rounded-full bg-[#059669]" />
+                <span className="truncate">Live Session · {session.alias} ({session.lang})</span>
               </div>
-              <span className="font-pro-mono text-sm font-semibold text-[#231B38]">{minsLeft.toFixed(0)}m left</span>
+              <span className="font-pro-mono shrink-0 text-sm font-semibold text-[#231B38]">{minsLeft.toFixed(0)}m left</span>
             </div>
 
-            <div className="flex h-72 flex-col gap-2.5 overflow-y-auto bg-[#FAF6FB] p-4">
+            <div className="flex h-[min(50dvh,380px)] min-h-[220px] sm:h-72 flex-col gap-2.5 overflow-y-auto overscroll-contain bg-[#FAF6FB] p-3.5 sm:p-4">
               {messages.length === 0 && (
                 <p className="my-auto text-center text-xs text-[#6B6285]">No messages yet — greet gently.</p>
               )}

@@ -7,7 +7,6 @@ import { adminApi } from '@/lib/admin-api'
 
 export default function AdminLogin() {
   const router = useRouter()
-  const [checkingSession, setCheckingSession] = useState(true)
   const [emailInput, setEmailInput] = useState('')
   const [passwordInput, setPasswordInput] = useState('')
   const [loginErr, setLoginErr] = useState('')
@@ -23,7 +22,7 @@ export default function AdminLogin() {
         }
       })
       .catch(() => {
-        if (!cancelled) setCheckingSession(false)
+        // Not signed in — form is already visible
       })
     return () => {
       cancelled = true
@@ -45,19 +44,8 @@ export default function AdminLogin() {
     }
   }
 
-  if (checkingSession) {
-    return (
-      <div className="min-h-screen bg-[#F9F5FA] text-[#231B38] grid place-items-center px-4">
-        <div className="flex items-center gap-2 text-sm text-[#52496B]">
-          <Loader2 className="size-4 animate-spin text-[#584787]" />
-          <span>Checking admin session…</span>
-        </div>
-      </div>
-    )
-  }
-
   return (
-    <div className="min-h-screen bg-[#F9F5FA] text-[#231B38] flex flex-col justify-center px-4">
+    <div className="min-h-dvh bg-[#F9F5FA] text-[#231B38] flex flex-col justify-center px-3.5 sm:px-4 py-8">
       <div className="mx-auto mb-5 flex items-center justify-center gap-2.5 text-[#231B38]">
         <img src="/psycbridge-logo.png" alt="psycBridge" width={32} height={32} className="size-8 shrink-0 rounded-lg object-cover" />
         <span>
@@ -66,7 +54,7 @@ export default function AdminLogin() {
         </span>
       </div>
 
-      <main className="mx-auto w-full max-w-md rounded-xl border border-[#E8DFEE] bg-white p-6 sm:p-8 shadow-[0_1px_3px_rgba(10,37,64,0.06)]">
+      <main className="mx-auto w-full max-w-md rounded-2xl border border-[#E8DFEE] bg-white p-5 sm:p-8 shadow-[0_1px_3px_rgba(10,37,64,0.06)]">
         <div className="flex items-center gap-2.5 text-[#584787]">
           <ShieldCheck className="size-5" />
           <span className="font-pro-mono text-xs font-medium uppercase tracking-wider">Admin Verification Portal</span>

@@ -111,6 +111,16 @@ export default function SeekerHome() {
 
   const inFlow = step !== 'idle'
 
+  function selectView(next: PortalView) {
+    setView(next)
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href)
+      if (next === 'home') url.searchParams.delete('tab')
+      else url.searchParams.set('tab', next)
+      window.history.replaceState({}, '', url.pathname + url.search)
+    }
+  }
+
   useEffect(() => {
     setIsStandalone(
       window.matchMedia('(display-mode: standalone)').matches ||
@@ -124,12 +134,19 @@ export default function SeekerHome() {
       /* ignore */
     }
 
-    const params = new URLSearchParams(window.location.search)
-    const tabParam = params.get('tab')
-    if (tabParam === 'book' || tabParam === 'sessions' || tabParam === 'resources') {
-      setView(tabParam)
+    const syncTabFromUrl = () => {
+      const params = new URLSearchParams(window.location.search)
+      const tabParam = params.get('tab')
+      if (tabParam === 'book' || tabParam === 'sessions' || tabParam === 'resources') {
+        setView(tabParam)
+      } else {
+        setView('home')
+      }
     }
+    syncTabFromUrl()
+    window.addEventListener('popstate', syncTabFromUrl)
 
+    const params = new URLSearchParams(window.location.search)
     const authParam = params.get('auth')
     const oauthErr = params.get('oauth_error')
     if (authParam === 'google_success') {
@@ -138,7 +155,10 @@ export default function SeekerHome() {
       setErr(getOAuthErrorMessage(oauthErr))
     }
     if (authParam || oauthErr) {
-      window.history.replaceState({}, '', window.location.pathname)
+      params.delete('auth')
+      params.delete('oauth_error')
+      const remaining = params.toString()
+      window.history.replaceState({}, '', window.location.pathname + (remaining ? `?${remaining}` : ''))
     }
 
     let cancelled = false
@@ -174,6 +194,7 @@ export default function SeekerHome() {
       })
     return () => {
       cancelled = true
+      window.removeEventListener('popstate', syncTabFromUrl)
     }
   }, [])
 
@@ -476,21 +497,21 @@ export default function SeekerHome() {
   return (
     <div className="min-h-dvh lavender-paper-bg text-[#231B38] flex flex-col">
       {/* Top 24x7 Crisis Helpline Strip */}
-      <div className="border-b border-[#DFD6F1] bg-[#EDE7F8] px-3 py-1.5 text-center text-[11px] font-medium text-[#362857]">
+      <div className="border-b border-[#DFD6F1] bg-[#EDE7F8] px-3 py-1 text-center text-[11px] font-medium text-[#362857]">
         <a
           href="tel:14416"
-          className="inline-flex items-center justify-center gap-1.5 text-[#362857] hover:text-[#231B38] no-underline"
+          className="inline-flex min-h-10 items-center justify-center gap-1.5 py-1 leading-snug text-[#362857] hover:text-[#231B38] no-underline"
         >
           <PhoneCall className="size-3 shrink-0 text-[#584787]" />
           <span>
-            In immediate crisis? Call <strong className="font-semibold">Tele-MANAS 24×7 (14416)</strong> anytime
+            In crisis? Call <strong className="font-semibold whitespace-nowrap">Tele-MANAS 24×7 (14416)</strong>
           </span>
         </a>
       </div>
 
-      <header className="sticky top-0 z-20 border-b border-[#E6E0F3] bg-[#F8F6FC]/92 backdrop-blur-md">
-        <div className="mx-auto flex h-14 sm:h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
-          <Link href="/?portal=1" className="flex items-center gap-2.5 text-[#231B38] no-underline min-w-0">
+      <header className="sticky top-0 z-20 border-b border-[#E6E0F3] bg-[#F8F6FC]/95 backdrop-blur-md">
+        <div className="mx-auto flex min-h-14 sm:min-h-16 max-w-5xl items-center justify-between gap-2.5 sm:gap-3 px-3.5 sm:px-6 py-1.5">
+          <Link href="/?home=1" className="flex min-h-11 items-center gap-2 sm:gap-2.5 text-[#231B38] no-underline min-w-0">
             <img
               src="/psycbridge-logo.png"
               alt="psycBridge"
@@ -515,7 +536,7 @@ export default function SeekerHome() {
                 key={id}
                 type="button"
                 onClick={() => {
-                  setView(id)
+                  selectView(id)
                   if (inFlow) leaveFlow()
                 }}
                 className={`whitespace-nowrap rounded-xl px-3.5 py-2 transition-colors ${
@@ -535,9 +556,10 @@ export default function SeekerHome() {
                 type="button"
                 onClick={openInstallGuide}
                 title="Install psycBridge Web App"
-                className="hidden sm:inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#DDD4F0] bg-[#F3EFFB] px-2.5 font-medium text-[#4D3C7A] hover:bg-[#EAE2F9]"
+                aria-label="Install psycBridge Web App"
+                className="inline-flex min-h-10.5 min-w-10.5 items-center justify-center gap-1.5 rounded-xl border border-[#DDD4F0] bg-[#F3EFFB] px-2.5 font-medium text-[#4D3C7A] hover:bg-[#EAE2F9]"
               >
-                <Download className="size-3.5" />
+                <Download className="size-4 sm:size-3.5" />
                 <span className="hidden lg:inline">App</span>
               </button>
             )}
@@ -565,7 +587,7 @@ export default function SeekerHome() {
                   type="button"
                   onClick={() => void handleSignOut()}
                   disabled={signingOut}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#D4CBE6] bg-white px-2.5 sm:px-3 font-medium text-[#3B2D5C] hover:bg-[#F3EFFB] disabled:opacity-50"
+                  className="inline-flex min-h-10.5 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#D4CBE6] bg-white px-3 font-medium text-[#3B2D5C] hover:bg-[#F3EFFB] disabled:opacity-50"
                 >
                   <LogOut className="size-3.5" /> {signingOut ? 'Signing out…' : 'Sign out'}
                 </button>
@@ -573,7 +595,7 @@ export default function SeekerHome() {
             ) : (
               <Link
                 href="/login"
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#584787] px-3.5 text-xs font-semibold text-white hover:bg-[#473772] no-underline"
+                className="inline-flex min-h-10.5 items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#584787] px-4 text-xs font-semibold text-white hover:bg-[#473772] no-underline"
               >
                 Sign in
               </Link>
@@ -609,25 +631,25 @@ export default function SeekerHome() {
                   <p className="mt-1.5 text-sm text-[#52496B]">
                     This helps us connect you directly to 24×7 crisis helplines if needed.
                   </p>
-                  <div className="mt-5 flex flex-wrap gap-2.5">
+                  <div className="mt-5 grid grid-cols-1 sm:flex sm:flex-wrap gap-2.5">
                     <button
                       type="button"
                       onClick={() => answerTriage('yes')}
-                      className="h-10.5 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 text-sm font-medium text-[#B91C1C] hover:bg-[#FEE2E2]"
+                      className="min-h-11 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 text-sm font-medium text-[#B91C1C] hover:bg-[#FEE2E2]"
                     >
                       Yes, need urgent help
                     </button>
                     <button
                       type="button"
                       onClick={() => answerTriage('no')}
-                      className="h-10.5 rounded-xl border border-[#D4CBE6] bg-white px-4 text-sm font-medium text-[#231B38] hover:bg-[#F5F1FC]"
+                      className="min-h-11 rounded-xl border border-[#D4CBE6] bg-white px-4 text-sm font-medium text-[#231B38] hover:bg-[#F5F1FC]"
                     >
                       No
                     </button>
                     <button
                       type="button"
                       onClick={() => answerTriage('skip')}
-                      className="h-10.5 rounded-xl bg-[#584787] px-5 text-sm font-semibold text-white hover:bg-[#473772]"
+                      className="min-h-11 rounded-xl bg-[#584787] px-5 text-sm font-semibold text-white hover:bg-[#473772]"
                     >
                       Skip →
                     </button>
@@ -690,29 +712,29 @@ export default function SeekerHome() {
               )}
 
               {step === 'chat' && (
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between border-b border-[#E6E0F3] pb-3">
-                    <div>
+                <div className="space-y-3.5 sm:space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E0F3] pb-3">
+                    <div className="min-w-0">
                       <p className="font-pro-mono text-xs font-semibold text-[#584787]">
                         {minsLeft <= 2
                           ? `WRAPPING UP · ${minsLeft.toFixed(0)} MIN LEFT`
                           : `${minsLeft.toFixed(0)} MIN LEFT · ${activePaidPassLabel ? activePaidPassLabel.toUpperCase() : 'FREE SESSION'}`}
                       </p>
-                      <h2 className="font-editorial text-xl font-semibold text-[#231B38]">
+                      <h2 className="font-editorial text-lg sm:text-xl font-semibold text-[#231B38] truncate">
                         Private anonymous chat ({alias})
                       </h2>
                     </div>
                     <button
                       type="button"
                       onClick={() => endChat(undefined)}
-                      className="h-9 rounded-xl border border-[#D4CBE6] bg-white px-3 text-xs font-medium text-[#3B2D5C] hover:bg-[#F5F1FC]"
+                      className="min-h-10 shrink-0 rounded-xl border border-[#D4CBE6] bg-white px-3.5 text-xs font-medium text-[#3B2D5C] hover:bg-[#F5F1FC]"
                     >
                       End chat
                     </button>
                   </div>
 
                   <div
-                    className="flex h-[calc(100dvh-19rem)] min-h-[260px] max-h-[460px] sm:h-72 flex-col gap-2.5 overflow-y-auto rounded-xl border border-[#E5DFF2] bg-[#F8F6FC] p-3.5 sm:p-4"
+                    className="flex h-[min(52dvh,420px)] min-h-[220px] sm:h-80 flex-col gap-2.5 overflow-y-auto overscroll-contain rounded-xl border border-[#E5DFF2] bg-[#F8F6FC] p-3.5 sm:p-4"
                     ref={chatRef}
                   >
                     {messages.length === 0 && (
@@ -723,7 +745,7 @@ export default function SeekerHome() {
                     {messages.map((m, i) => (
                       <div
                         key={m.id ?? i}
-                        className={`max-w-[85%] sm:max-w-[78%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
+                        className={`max-w-[85%] sm:max-w-[78%] break-words rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
                           m.sender === 'seeker'
                             ? 'self-end rounded-br-sm bg-[#584787] text-white shadow-xs'
                             : 'self-start rounded-bl-sm border border-[#E5DFF2] bg-white text-[#231B38]'
@@ -735,7 +757,7 @@ export default function SeekerHome() {
                   </div>
 
                   <form
-                    className="flex gap-2"
+                    className="flex items-center gap-2"
                     onSubmit={(e) => {
                       e.preventDefault()
                       send()
@@ -746,11 +768,11 @@ export default function SeekerHome() {
                       onChange={(e) => setDraft(e.target.value)}
                       placeholder="Write how you're feeling…"
                       maxLength={2000}
-                      className="h-11 flex-1 rounded-xl border border-[#D4CBE6] bg-white px-3.5 text-sm text-[#231B38] outline-none focus:border-[#584787] focus:ring-3 focus:ring-[#584787]/12"
+                      className="min-h-11.5 flex-1 min-w-0 rounded-xl border border-[#D4CBE6] bg-white px-3.5 text-sm text-[#231B38] outline-none focus:border-[#584787] focus:ring-3 focus:ring-[#584787]/12"
                     />
                     <button
                       type="submit"
-                      className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-[#584787] px-4 text-sm font-semibold text-white hover:bg-[#473772]"
+                      className="inline-flex min-h-11.5 shrink-0 items-center gap-1.5 rounded-xl bg-[#584787] px-4 text-sm font-semibold text-white hover:bg-[#473772]"
                     >
                       Send <ArrowRight className="size-4" />
                     </button>
@@ -835,9 +857,13 @@ export default function SeekerHome() {
               </div>
             )}
 
-            {/* Summary Strip */}
-            <section className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-4 sm:grid-cols-4 rounded-2xl border border-[#E5DFF2] bg-white/95 p-4 shadow-[0_4px_18px_rgba(35,27,56,0.04)]">
-              <div className="border-r border-[#ECE7F6] pr-3 last:border-0">
+            {/* Summary Strip — always shown on sm+, shown on mobile home tab so Book/Bookings/Guides open directly at the top */}
+            <section
+              className={`${
+                view === 'home' ? 'grid' : 'hidden sm:grid'
+              } grid-cols-2 gap-x-3 gap-y-4 sm:gap-4 sm:grid-cols-4 rounded-2xl border border-[#E5DFF2] bg-white/95 p-3.5 sm:p-4 shadow-[0_4px_18px_rgba(35,27,56,0.04)]`}
+            >
+              <div className="border-r border-[#ECE7F6] pr-2.5 sm:pr-3 last:border-0 min-w-0">
                 <span className="text-[11px] font-medium uppercase tracking-wider text-[#6B6285]">
                   {seeker ? 'Signed-in Alias' : 'Alias Mode'}
                 </span>
@@ -847,20 +873,20 @@ export default function SeekerHome() {
                       value={aliasInput}
                       onChange={(e) => setAliasInput(e.target.value)}
                       maxLength={32}
-                      className="h-7 w-full min-w-0 rounded-lg border border-[#D4CBE6] px-2 text-xs text-[#231B38] outline-none focus:border-[#584787]"
+                      className="h-9 w-full min-w-0 rounded-lg border border-[#D4CBE6] px-2 text-xs text-[#231B38] outline-none focus:border-[#584787]"
                       autoFocus
                     />
                     <button
                       type="submit"
                       disabled={savingAlias}
-                      className="h-7 shrink-0 rounded-lg bg-[#584787] px-2 text-[11px] font-medium text-white"
+                      className="h-9 shrink-0 rounded-lg bg-[#584787] px-2.5 text-xs font-medium text-white"
                     >
                       Save
                     </button>
                   </form>
                 ) : (
-                  <div className="mt-1 flex items-center gap-1.5">
-                    <strong className="block truncate text-base font-semibold text-[#231B38]">{alias}</strong>
+                  <div className="mt-1 flex items-center gap-1">
+                    <strong className="block truncate text-[15px] sm:text-base font-semibold text-[#231B38]">{alias}</strong>
                     {seeker && (
                       <button
                         type="button"
@@ -869,7 +895,8 @@ export default function SeekerHome() {
                           setEditingAlias(true)
                         }}
                         title="Edit display alias"
-                        className="text-[#766E8F] hover:text-[#584787]"
+                        aria-label="Edit display alias"
+                        className="grid size-9 shrink-0 place-items-center rounded-lg text-[#766E8F] hover:bg-[#F3EFFB] hover:text-[#584787]"
                       >
                         <Pencil className="size-3.5" />
                       </button>
@@ -880,29 +907,31 @@ export default function SeekerHome() {
                   {seeker ? 'Synced across devices' : 'Zero-PII session'}
                 </span>
               </div>
-              <div className="sm:border-r border-[#ECE7F6] pr-3">
+              <div className="sm:border-r border-[#ECE7F6] pr-1 sm:pr-3 min-w-0">
                 <span className="text-[11px] font-medium uppercase tracking-wider text-[#6B6285]">Talk Hours</span>
-                <strong className="font-pro-mono mt-1 block text-base font-semibold text-[#231B38]">7–11 PM IST</strong>
+                <strong className="font-pro-mono mt-1 block text-[15px] sm:text-base font-semibold text-[#231B38]">7–11 PM IST</strong>
                 <span className="text-xs text-[#6B6285]">Free 8–10 min support</span>
               </div>
-              <div className="border-r border-[#ECE7F6] pr-3">
+              <div className="border-r border-[#ECE7F6] pr-2.5 sm:pr-3 min-w-0">
                 <span className="text-[11px] font-medium uppercase tracking-wider text-[#6B6285]">Auto-Purge</span>
-                <strong className="font-pro-mono mt-1 block text-base font-semibold text-[#231B38]">48 hours</strong>
-                <span className="text-xs text-[#6B6285]">Nothing saved unless asked</span>
+                <strong className="font-pro-mono mt-1 block text-[15px] sm:text-base font-semibold text-[#231B38]">48 hours</strong>
+                <span className="text-xs text-[#6B6285]">Auto-deleted unless saved</span>
               </div>
-              <div>
+              <div className="min-w-0">
                 <span className="text-[11px] font-medium uppercase tracking-wider text-[#6B6285]">
                   {seeker ? 'Account' : 'Privacy Status'}
                 </span>
-                <strong className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-[#059669]">
-                  <span className="size-2 rounded-full bg-[#059669]" />
-                  {seeker
-                    ? seeker.authProvider === 'google'
-                      ? 'Google Verified'
-                      : seeker.phoneVerified
-                        ? 'Phone Verified'
-                        : 'Email Verified'
-                    : 'Protected'}
+                <strong className="mt-1 flex items-center gap-1.5 text-[13.5px] sm:text-sm font-semibold text-[#059669]">
+                  <span className="size-2 shrink-0 rounded-full bg-[#059669]" />
+                  <span className="truncate">
+                    {seeker
+                      ? seeker.authProvider === 'google'
+                        ? 'Google Verified'
+                        : seeker.phoneVerified
+                          ? 'Phone Verified'
+                          : 'Email Verified'
+                      : 'Protected'}
+                  </span>
                 </strong>
                 <span className="block truncate text-xs text-[#6B6285]">
                   {seeker
@@ -936,7 +965,7 @@ export default function SeekerHome() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setView('book')}
+                        onClick={() => selectView('book')}
                         className="inline-flex h-11.5 w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-[#CFC4E6] bg-[#F3EFFB] px-4 text-sm font-semibold text-[#4D3C7A] transition-colors hover:bg-[#E8E0F9]"
                       >
                         <Calendar className="size-4" /> Book Psychologist
@@ -977,7 +1006,7 @@ export default function SeekerHome() {
                         </span>
                         <Link
                           href="/login"
-                          className="inline-flex h-9 w-full sm:w-auto shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#584787] px-4 text-xs font-semibold text-white hover:bg-[#473772] no-underline"
+                          className="inline-flex min-h-10.5 w-full sm:w-auto shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#584787] px-4 text-xs font-semibold text-white hover:bg-[#473772] no-underline"
                         >
                           Sign in <ArrowRight className="size-3.5" />
                         </Link>
@@ -1057,7 +1086,7 @@ export default function SeekerHome() {
                             </div>
                             <p className="mt-1 text-xs text-[#52496B] leading-relaxed">{plan.description}</p>
                           </div>
-                          <div className="mt-4 flex items-center justify-between border-t border-[#E6E0F3] pt-3">
+                          <div className="mt-4 flex flex-col gap-2.5 border-t border-[#E6E0F3] pt-3 sm:flex-row sm:items-center sm:justify-between">
                             <strong className="font-pro-mono text-base font-bold text-[#4D3C7A]">
                               ₹{plan.amountInr.toLocaleString('en-IN')}
                             </strong>
@@ -1065,10 +1094,10 @@ export default function SeekerHome() {
                               type="button"
                               disabled={creatingTalkOrder === plan.id}
                               onClick={() => void startPaidTalkAnonymously(plan)}
-                              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#584787] px-3.5 text-xs font-semibold text-white hover:bg-[#473772] disabled:opacity-60"
+                              className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#584787] px-4 py-2 text-xs font-semibold text-white hover:bg-[#473772] disabled:opacity-60"
                             >
                               {creatingTalkOrder === plan.id ? 'Opening checkout…' : 'Pay & Talk Anonymously'}{' '}
-                              <ArrowRight className="size-3.5" />
+                              <ArrowRight className="size-3.5 shrink-0" />
                             </button>
                           </div>
                         </div>
@@ -1078,12 +1107,12 @@ export default function SeekerHome() {
                 )}
 
                 <section>
-                  <div className="mb-3 flex items-center justify-between">
+                  <div className="mb-3 flex items-center justify-between gap-3">
                     <h2 className="font-editorial text-lg font-semibold text-[#231B38]">Gentle Grounding Resources</h2>
                     <button
                       type="button"
-                      onClick={() => setView('resources')}
-                      className="text-xs font-semibold text-[#584787] hover:underline"
+                      onClick={() => selectView('resources')}
+                      className="inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-lg px-2 text-xs font-semibold text-[#584787] hover:bg-[#F3EFFB] hover:underline"
                     >
                       View all →
                     </button>
@@ -1132,8 +1161,8 @@ export default function SeekerHome() {
                     </div>
                     <button
                       type="button"
-                      onClick={() => setView('book')}
-                      className="inline-flex h-9.5 items-center gap-1.5 rounded-xl bg-[#584787] px-3.5 text-xs font-semibold text-white hover:bg-[#473772]"
+                      onClick={() => selectView('book')}
+                      className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-1.5 rounded-xl bg-[#584787] px-4 text-xs font-semibold text-white hover:bg-[#473772]"
                     >
                       <Calendar className="size-3.5" /> Book New Session
                     </button>
@@ -1146,8 +1175,8 @@ export default function SeekerHome() {
                       </p>
                       <div className="flex justify-center">
                         <Link
-                          href="/login"
-                          className="inline-flex h-9.5 items-center gap-1.5 rounded-xl bg-[#584787] px-5 text-xs font-semibold text-white hover:bg-[#473772] no-underline"
+                          href="/login?next=%2Fseeker%3Ftab%3Dsessions"
+                          className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-1.5 rounded-xl bg-[#584787] px-5 text-xs font-semibold text-white hover:bg-[#473772] no-underline"
                         >
                           Sign in <ArrowRight className="size-3.5" />
                         </Link>
@@ -1221,17 +1250,17 @@ export default function SeekerHome() {
 
                           {/* Online Internal Video Call Action */}
                           {b.serviceMode === 'online' && b.status === 'confirmed' && b.videoCallPath && (
-                            <div className="flex flex-wrap items-center gap-2 border-t border-[#E6E0F3] pt-2.5">
+                            <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2 border-t border-[#E6E0F3] pt-2.5">
                               <Link
                                 href={b.videoCallPath}
-                                className="inline-flex h-8.5 items-center gap-1.5 rounded-xl bg-[#584787] px-3 text-xs font-semibold text-white hover:bg-[#473772] no-underline"
+                                className="inline-flex min-h-10.5 items-center justify-center gap-1.5 rounded-xl bg-[#584787] px-3.5 text-xs font-semibold text-white hover:bg-[#473772] no-underline"
                               >
                                 <Video className="size-3.5" /> Join Video Call <ExternalLink className="size-3" />
                               </Link>
                               <button
                                 type="button"
                                 onClick={() => void handleCopyBookingVideoLink(b)}
-                                className="inline-flex h-8.5 items-center gap-1 rounded-xl border border-[#D4CBE6] bg-white px-2.5 text-xs font-medium text-[#231B38] hover:bg-[#F3EFFB]"
+                                className="inline-flex min-h-10.5 items-center justify-center gap-1.5 rounded-xl border border-[#D4CBE6] bg-white px-3 text-xs font-medium text-[#231B38] hover:bg-[#F3EFFB]"
                               >
                                 {copiedBookingId === b.id ? (
                                   <Check className="size-3.5 text-[#059669]" />
@@ -1248,7 +1277,7 @@ export default function SeekerHome() {
                               <button
                                 type="button"
                                 onClick={() => void resumeBookingPayment(b)}
-                                className="inline-flex h-8.5 items-center gap-1.5 rounded-xl bg-[#584787] px-3 text-xs font-semibold text-white hover:bg-[#473772]"
+                                className="inline-flex min-h-10.5 w-full sm:w-auto items-center justify-center gap-1.5 rounded-xl bg-[#584787] px-4 text-xs font-semibold text-white hover:bg-[#473772]"
                               >
                                 Complete Payment (₹{b.totalFeeInr.toLocaleString('en-IN')}) <ArrowRight className="size-3.5" />
                               </button>
@@ -1275,8 +1304,8 @@ export default function SeekerHome() {
                       <p className="text-sm text-[#52496B]">No completed anonymous sessions yet.</p>
                       <button
                         type="button"
-                        onClick={() => setView('home')}
-                        className="inline-flex h-9.5 items-center gap-1.5 rounded-xl bg-[#584787] px-4 text-xs font-semibold text-white hover:bg-[#473772]"
+                        onClick={() => selectView('home')}
+                        className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-1.5 rounded-xl bg-[#584787] px-4 text-xs font-semibold text-white hover:bg-[#473772]"
                       >
                         <MessageCircle className="size-3.5" /> Start Talk Anonymously
                       </button>
@@ -1399,7 +1428,7 @@ export default function SeekerHome() {
           aria-label="Mobile navigation"
           className="fixed bottom-0 left-0 right-0 z-30 border-t border-[#E5DFF2] bg-white/96 backdrop-blur-md md:hidden pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(35,27,56,0.06)]"
         >
-          <div className="grid grid-cols-4 h-15">
+          <div className="grid grid-cols-4 h-16">
             {(
               [
                 { id: 'home', label: 'Talk', icon: MessageCircle },
@@ -1414,7 +1443,11 @@ export default function SeekerHome() {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setView(item.id)}
+                  aria-current={active ? 'page' : undefined}
+                  onClick={() => {
+                    selectView(item.id)
+                    window.scrollTo({ top: 0, behavior: 'smooth' })
+                  }}
                   className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
                     active ? 'text-[#584787] font-semibold' : 'text-[#766E8F]'
                   }`}

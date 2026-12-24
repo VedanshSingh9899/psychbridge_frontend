@@ -69,7 +69,6 @@ const TRUST_POINTS = [
 
 export default function AppHome() {
   const router = useRouter()
-  const [checking, setChecking] = useState(true)
   const [redirecting, setRedirecting] = useState(false)
   const [seeker, setSeeker] = useState<SeekerProfile | null>(null)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -83,7 +82,7 @@ export default function AppHome() {
 
     let cancelled = false
     const params = new URLSearchParams(window.location.search)
-    const stayOnHome = params.get('portal') === '1'
+    const stayOnHome = params.get('portal') === '1' || params.get('home') === '1'
 
     async function detectUserSession() {
       try {
@@ -96,9 +95,7 @@ export default function AppHome() {
           return
         }
       } catch {
-        // Not signed in as a regular user
-      } finally {
-        if (!cancelled) setChecking(false)
+        // Not signed in as a regular user — landing page is already visible
       }
     }
 
@@ -108,6 +105,20 @@ export default function AppHome() {
     }
   }, [router])
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [mobileMenuOpen])
+
   function openInstallGuide() {
     setMobileMenuOpen(false)
     if (typeof window !== 'undefined') {
@@ -115,7 +126,7 @@ export default function AppHome() {
     }
   }
 
-  if (checking || redirecting) {
+  if (redirecting) {
     return (
       <div className="min-h-dvh lavender-paper-bg text-[#231B38] grid place-items-center px-4">
         <div className="flex flex-col items-center gap-3 text-center">
@@ -128,7 +139,7 @@ export default function AppHome() {
           />
           <div className="flex items-center gap-2 text-sm font-medium text-[#52496B]">
             <Loader2 className="size-4 animate-spin text-[#584787]" />
-            <span>{redirecting ? 'Opening your quiet space…' : 'Loading psycBridge…'}</span>
+            <span>Opening your quiet space…</span>
           </div>
         </div>
       </div>
@@ -138,22 +149,22 @@ export default function AppHome() {
   return (
     <div className="min-h-dvh lavender-paper-bg text-[#231B38] flex flex-col">
       {/* Top 24x7 Crisis Helpline Bar (Desktop + Mobile) */}
-      <div className="border-b border-[#DFD6F1] bg-[#EDE7F8] px-3 py-2 text-center text-[11px] sm:text-xs font-medium text-[#362857]">
+      <div className="border-b border-[#DFD6F1] bg-[#EDE7F8] px-3 py-1 text-center text-[11px] sm:text-xs font-medium text-[#362857]">
         <a
           href="tel:14416"
-          className="inline-flex items-center justify-center gap-1.5 text-[#362857] hover:text-[#231B38] no-underline"
+          className="inline-flex min-h-10 items-center justify-center gap-1.5 py-1 leading-snug text-[#362857] hover:text-[#231B38] no-underline"
         >
           <PhoneCall className="size-3.5 shrink-0 text-[#584787]" />
           <span>
-            In immediate crisis? Call <strong className="font-semibold underline decoration-[#9B8AC4] underline-offset-2">Tele-MANAS 24×7 (14416)</strong> anytime
+            In crisis? Call <strong className="font-semibold underline decoration-[#9B8AC4] underline-offset-2 whitespace-nowrap">Tele-MANAS 24×7 (14416)</strong>
           </span>
         </a>
       </div>
 
       {/* Editorial Navigation Header */}
-      <header className="sticky top-0 z-30 border-b border-[#E6E0F3]/90 bg-[#F8F6FC]/92 backdrop-blur-md">
-        <div className="mx-auto flex h-15 sm:h-17 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="flex items-center gap-2.5 text-[#231B38] no-underline min-w-0">
+      <header className="sticky top-0 z-30 border-b border-[#E6E0F3]/90 bg-[#F8F6FC]/95 backdrop-blur-md">
+        <div className="mx-auto flex min-h-15 sm:min-h-17 max-w-6xl items-center justify-between gap-2 sm:gap-3 px-3.5 sm:px-6 lg:px-8 py-2">
+          <Link href="/" className="flex min-h-11 items-center gap-2 sm:gap-2.5 text-[#231B38] no-underline min-w-0">
             <img
               src="/psycbridge-logo.png"
               alt="psycBridge"
@@ -165,7 +176,7 @@ export default function AppHome() {
               <strong className="block text-[15px] sm:text-base font-semibold tracking-tight leading-tight text-[#231B38]">
                 psycBridge
               </strong>
-              <span className="block truncate text-[10.5px] sm:text-[11px] text-[#6B6285]">
+              <span className="hidden min-[380px]:block truncate text-[10.5px] sm:text-[11px] text-[#6B6285]">
                 Clinical Support &amp; Private Care
               </span>
             </span>
@@ -195,7 +206,7 @@ export default function AppHome() {
               <button
                 type="button"
                 onClick={openInstallGuide}
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#DDD4F0] bg-[#F3EFFB] px-3 text-xs font-medium text-[#4D3C7A] transition-colors hover:bg-[#EAE2F9]"
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[#DDD4F0] bg-[#F3EFFB] px-3 text-xs font-medium text-[#4D3C7A] transition-colors hover:bg-[#EAE2F9]"
               >
                 <Download className="size-3.5" />
                 Install App
@@ -204,7 +215,7 @@ export default function AppHome() {
             {seeker ? (
               <Link
                 href="/seeker"
-                className="inline-flex h-9.5 items-center gap-1.5 rounded-xl bg-[#584787] px-4 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#473772] no-underline"
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#584787] px-4 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#473772] no-underline"
               >
                 <span className="max-w-[140px] truncate">Open Portal ({seeker.displayAlias})</span>
                 <ArrowRight className="size-3.5" />
@@ -212,91 +223,98 @@ export default function AppHome() {
             ) : (
               <Link
                 href="/login"
-                className="inline-flex h-9.5 items-center justify-center rounded-xl border border-[#CFC4E6] bg-white px-4 text-xs font-semibold text-[#231B38] shadow-2xs transition-colors hover:border-[#584787] hover:bg-[#F5F1FC] no-underline"
+                className="inline-flex h-10 items-center justify-center rounded-xl border border-[#CFC4E6] bg-white px-4 text-xs font-semibold text-[#231B38] shadow-2xs transition-colors hover:border-[#584787] hover:bg-[#F5F1FC] no-underline"
               >
                 Sign In
               </Link>
             )}
           </div>
 
-          {/* Mobile Right Controls (matches mobile mockup: Hamburger + Talk Now pill) */}
+          {/* Mobile Right Controls (44px+ touch targets) */}
           <div className="flex md:hidden items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileMenuOpen}
-              className="grid size-9.5 place-items-center rounded-xl border border-[#E5DFF2] bg-white/90 text-[#3B2D5C] hover:bg-[#F2EEFA]"
+              className="grid size-11 place-items-center rounded-xl border border-[#E5DFF2] bg-white/95 text-[#3B2D5C] hover:bg-[#F2EEFA]"
             >
-              {mobileMenuOpen ? <X className="size-4.5" /> : <Menu className="size-4.5" />}
+              {mobileMenuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
             </button>
             <Link
               href="/seeker"
-              className="inline-flex h-9.5 items-center justify-center rounded-xl border border-[#584787] bg-white px-3.5 text-xs font-semibold text-[#4D3C7A] shadow-2xs hover:bg-[#F2EEFA] no-underline"
+              className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-xl border border-[#584787] bg-white px-3.5 text-xs font-semibold text-[#4D3C7A] shadow-2xs hover:bg-[#F2EEFA] no-underline"
             >
               {seeker ? 'Portal' : 'Talk Now'}
             </Link>
           </div>
         </div>
 
-        {/* Mobile Slide-Down Drawer */}
+        {/* Mobile Slide-Down Drawer with Backdrop */}
         {mobileMenuOpen && (
-          <div className="border-t border-[#E6E0F3] bg-white/98 px-4 py-4 shadow-lg backdrop-blur-md md:hidden">
-            <nav className="flex flex-col gap-1 text-sm font-medium text-[#231B38]" aria-label="Mobile menu">
-              <Link
-                href="/seeker"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-between rounded-xl px-3 py-2.5 hover:bg-[#F3EFFB] no-underline text-[#231B38]"
-              >
-                <span>Talk Now (Anonymous)</span>
-                <ArrowRight className="size-4 text-[#584787]" />
-              </Link>
-              <Link
-                href="/seeker?tab=book"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-between rounded-xl px-3 py-2.5 hover:bg-[#F3EFFB] no-underline text-[#231B38]"
-              >
-                <span>Book a Psychologist</span>
-                <ArrowRight className="size-4 text-[#584787]" />
-              </Link>
-              <a
-                href="#how-it-works"
-                onClick={() => setMobileMenuOpen(false)}
-                className="rounded-xl px-3 py-2.5 hover:bg-[#F3EFFB] no-underline text-[#52496B]"
-              >
-                How It Works
-              </a>
-              <a
-                href="#privacy-ethics"
-                onClick={() => setMobileMenuOpen(false)}
-                className="rounded-xl px-3 py-2.5 hover:bg-[#F3EFFB] no-underline text-[#52496B]"
-              >
-                Privacy &amp; Ethics
-              </a>
-              <div className="my-2 border-t border-[#ECE7F6]" />
-              <div className="flex flex-col gap-2 pt-1">
-                {!seeker && (
-                  <Link
-                    href="/login"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="inline-flex h-10.5 items-center justify-center rounded-xl border border-[#CFC4E6] bg-white text-sm font-semibold text-[#231B38] no-underline"
-                  >
-                    Sign In
-                  </Link>
-                )}
-                {!isStandalone && (
-                  <button
-                    type="button"
-                    onClick={openInstallGuide}
-                    className="inline-flex h-10.5 items-center justify-center gap-2 rounded-xl bg-[#F2EEFA] text-sm font-semibold text-[#4D3C7A]"
-                  >
-                    <Download className="size-4" />
-                    Install psycBridge Web App
-                  </button>
-                )}
-              </div>
-            </nav>
-          </div>
+          <>
+            <div
+              aria-hidden="true"
+              onClick={() => setMobileMenuOpen(false)}
+              className="fixed inset-0 top-[60px] z-20 bg-[#231B38]/30 backdrop-blur-[1px] md:hidden"
+            />
+            <div className="relative z-30 border-t border-[#E6E0F3] bg-white px-4 py-4 shadow-xl md:hidden">
+              <nav className="flex flex-col gap-1 text-sm font-medium text-[#231B38]" aria-label="Mobile menu">
+                <Link
+                  href="/seeker"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex min-h-11 items-center justify-between rounded-xl px-3 py-2.5 hover:bg-[#F3EFFB] no-underline text-[#231B38]"
+                >
+                  <span>Talk Now (Anonymous)</span>
+                  <ArrowRight className="size-4 text-[#584787]" />
+                </Link>
+                <Link
+                  href="/seeker?tab=book"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex min-h-11 items-center justify-between rounded-xl px-3 py-2.5 hover:bg-[#F3EFFB] no-underline text-[#231B38]"
+                >
+                  <span>Book a Psychologist</span>
+                  <ArrowRight className="size-4 text-[#584787]" />
+                </Link>
+                <a
+                  href="#how-it-works"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex min-h-11 items-center rounded-xl px-3 py-2.5 hover:bg-[#F3EFFB] no-underline text-[#52496B]"
+                >
+                  How It Works
+                </a>
+                <a
+                  href="#privacy-ethics"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex min-h-11 items-center rounded-xl px-3 py-2.5 hover:bg-[#F3EFFB] no-underline text-[#52496B]"
+                >
+                  Privacy &amp; Ethics
+                </a>
+                <div className="my-2 border-t border-[#ECE7F6]" />
+                <div className="flex flex-col gap-2 pt-1">
+                  {!seeker && (
+                    <Link
+                      href="/login"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#CFC4E6] bg-white text-sm font-semibold text-[#231B38] no-underline"
+                    >
+                      Sign In
+                    </Link>
+                  )}
+                  {!isStandalone && (
+                    <button
+                      type="button"
+                      onClick={openInstallGuide}
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#F2EEFA] text-sm font-semibold text-[#4D3C7A]"
+                    >
+                      <Download className="size-4" />
+                      Install psycBridge Web App
+                    </button>
+                  )}
+                </div>
+              </nav>
+            </div>
+          </>
         )}
       </header>
 
@@ -368,7 +386,7 @@ export default function AppHome() {
                 <div className="relative flex w-full items-center justify-center sm:w-auto">
                   <Link
                     href="/seeker"
-                    className="inline-flex h-12.5 w-full sm:w-auto items-center justify-center gap-2.5 rounded-xl bg-[#584787] px-6 text-[14.5px] font-semibold text-white shadow-[0_8px_22px_rgba(88,71,135,0.28)] transition-all hover:-translate-y-0.5 hover:bg-[#473772] active:translate-y-0 no-underline"
+                    className="inline-flex min-h-12.5 w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#584787] px-4 sm:px-6 py-3 text-center text-[13.5px] sm:text-[14.5px] font-semibold leading-snug text-white shadow-[0_8px_22px_rgba(88,71,135,0.28)] transition-all hover:-translate-y-0.5 hover:bg-[#473772] active:translate-y-0 no-underline"
                   >
                     <MessageCircle className="size-4.5 shrink-0" />
                     <span>Start Anonymous Talk Now (Free)</span>
@@ -399,20 +417,20 @@ export default function AppHome() {
               </div>
 
               {/* Secondary Quick Actions (Book Psychologist & Sign In) */}
-              <div className="mt-3.5 flex w-full flex-wrap items-center justify-center gap-2.5 sm:w-auto lg:justify-start">
+              <div className="mt-3.5 grid w-full grid-cols-1 min-[360px]:grid-cols-2 sm:flex sm:w-auto sm:flex-wrap items-center justify-center gap-2.5 lg:justify-start">
                 <Link
                   href="/seeker?tab=book"
-                  className="inline-flex h-10 flex-1 sm:flex-none items-center justify-center gap-1.5 rounded-xl border border-[#D4C6EE] bg-white/90 px-4 text-xs font-semibold text-[#4D3C7A] transition-colors hover:bg-[#F2EEFA] no-underline"
+                  className="inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#D4C6EE] bg-white/90 px-4 py-2 text-xs font-semibold text-[#4D3C7A] transition-colors hover:bg-[#F2EEFA] no-underline"
                 >
-                  <CalendarCheck2 className="size-3.5" />
+                  <CalendarCheck2 className="size-3.5 shrink-0" />
                   Book Psychologist
                 </Link>
                 {!seeker && (
                   <Link
                     href="/login"
-                    className="inline-flex h-10 flex-1 sm:flex-none items-center justify-center gap-1.5 rounded-xl border border-[#E5DFF2] bg-white/75 px-4 text-xs font-medium text-[#52496B] transition-colors hover:border-[#CFC4E6] hover:text-[#231B38] no-underline"
+                    className="inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#E5DFF2] bg-white/75 px-4 py-2 text-xs font-medium text-[#52496B] transition-colors hover:border-[#CFC4E6] hover:text-[#231B38] no-underline"
                   >
-                    Sign In <ArrowRight className="size-3.5" />
+                    Sign In <ArrowRight className="size-3.5 shrink-0" />
                   </Link>
                 )}
               </div>
@@ -609,35 +627,35 @@ export default function AppHome() {
                   Begin with a free anonymous conversation, or schedule a structured consultation
                   with verified psychologists across three focused service modes.
                 </p>
-                <div className="mt-4 grid grid-cols-3 gap-2">
-                  <div className="rounded-xl border border-[#E6E0F3] bg-[#F8F6FC] p-2.5 text-center">
+                <div className="mt-4 grid grid-cols-3 gap-1.5 sm:gap-2">
+                  <div className="rounded-xl border border-[#E6E0F3] bg-[#F8F6FC] px-1.5 py-2.5 sm:p-2.5 text-center">
                     <Video className="mx-auto size-4 text-[#584787]" />
                     <strong className="mt-1.5 block text-xs font-semibold text-[#231B38]">Online</strong>
-                    <span className="block text-[10.5px] text-[#6B6285]">In-app video</span>
+                    <span className="block text-[10.5px] leading-tight text-[#6B6285]">In-app video</span>
                   </div>
-                  <div className="rounded-xl border border-[#E6E0F3] bg-[#F8F6FC] p-2.5 text-center">
+                  <div className="rounded-xl border border-[#E6E0F3] bg-[#F8F6FC] px-1.5 py-2.5 sm:p-2.5 text-center">
                     <Building2 className="mx-auto size-4 text-[#584787]" />
                     <strong className="mt-1.5 block text-xs font-semibold text-[#231B38]">Offline</strong>
-                    <span className="block text-[10.5px] text-[#6B6285]">Private clinic</span>
+                    <span className="block text-[10.5px] leading-tight text-[#6B6285]">Private clinic</span>
                   </div>
-                  <div className="rounded-xl border border-[#F5E0A3] bg-[#FFFBEB]/85 p-2.5 text-center">
+                  <div className="rounded-xl border border-[#F5E0A3] bg-[#FFFBEB]/85 px-1.5 py-2.5 sm:p-2.5 text-center">
                     <Home className="mx-auto size-4 text-[#B45309]" />
                     <strong className="mt-1.5 block text-xs font-semibold text-[#78350F]">At Home</strong>
-                    <span className="block text-[10.5px] text-[#92400E]">Gold Premium</span>
+                    <span className="block text-[10.5px] leading-tight text-[#92400E]">Gold Premium</span>
                   </div>
                 </div>
               </div>
 
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#ECE7F6] pt-4 text-xs">
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-2.5 border-t border-[#ECE7F6] pt-4 text-xs">
                 <Link
                   href="/seeker?tab=book"
-                  className="inline-flex items-center gap-1.5 font-semibold text-[#584787] hover:underline no-underline"
+                  className="inline-flex min-h-10 items-center gap-1.5 font-semibold text-[#584787] hover:underline no-underline"
                 >
-                  Explore Verified Psychologists <ArrowRight className="size-3.5" />
+                  Explore Verified Psychologists <ArrowRight className="size-3.5 shrink-0" />
                 </Link>
                 <Link
                   href="/seeker"
-                  className="inline-flex h-8.5 items-center gap-1.5 rounded-xl bg-[#F2EEFA] px-3 font-semibold text-[#4D3C7A] hover:bg-[#E7DDF9] no-underline"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-[#F2EEFA] px-3.5 font-semibold text-[#4D3C7A] hover:bg-[#E7DDF9] no-underline"
                 >
                   Talk Free Now
                 </Link>
@@ -679,24 +697,24 @@ export default function AppHome() {
                 </ul>
               </div>
 
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#ECE7F6] pt-4 text-xs">
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-2.5 border-t border-[#ECE7F6] pt-4 text-xs">
                 {!isStandalone ? (
                   <button
                     type="button"
                     onClick={openInstallGuide}
-                    className="inline-flex h-8.5 items-center gap-1.5 rounded-xl bg-[#584787] px-3.5 font-semibold text-white transition-colors hover:bg-[#473772]"
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-[#584787] px-3.5 py-2 font-semibold text-white transition-colors hover:bg-[#473772]"
                   >
-                    <Download className="size-3.5" />
+                    <Download className="size-3.5 shrink-0" />
                     Install Mobile / Desktop App
                   </button>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-[#059669]">
+                  <span className="inline-flex min-h-10 items-center gap-1.5 font-semibold text-[#059669]">
                     <CheckCircle2 className="size-3.5" /> Running as Installed Web App
                   </span>
                 )}
                 <a
                   href="tel:14416"
-                  className="font-pro-mono text-[11px] font-semibold text-[#4D3C7A] hover:underline no-underline"
+                  className="inline-flex min-h-10 items-center font-pro-mono text-[11px] font-semibold text-[#4D3C7A] hover:underline no-underline"
                 >
                   SOS · 14416
                 </a>

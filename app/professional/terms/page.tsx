@@ -11,15 +11,15 @@ export default function ProfessionalTermsPage() {
   return (
     <div className={`${proSans.className} min-h-screen bg-[#F9F5FA] text-[#231B38]`}>
       <header className="border-b border-[#E8DFEE] bg-white">
-        <div className="mx-auto flex h-15 max-w-3xl items-center justify-between px-4 sm:px-6">
-          <Link href="/professional/register" className="flex items-center gap-2 text-xs font-semibold text-[#584787] hover:underline no-underline">
-            <ArrowLeft className="size-4" /> Back to Registration
+        <div className="mx-auto flex min-h-14 max-w-3xl flex-wrap items-center justify-between gap-2 px-3.5 sm:px-6 py-2">
+          <Link href="/professional/register" className="inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-[#584787] hover:underline no-underline">
+            <ArrowLeft className="size-4 shrink-0" /> Back to Registration
           </Link>
-          <div className="flex items-center gap-4 text-xs">
-            <Link href="/professional/field-guide" className="text-[#52496B] hover:text-[#231B38] no-underline">
+          <div className="flex items-center gap-3 text-xs">
+            <Link href="/professional/field-guide" className="inline-flex min-h-10 items-center whitespace-nowrap text-[#52496B] hover:text-[#231B38] no-underline">
               Required vs Optional
             </Link>
-            <Link href="/professional/login" className="font-semibold text-[#584787] hover:underline no-underline">
+            <Link href="/professional/login" className="inline-flex min-h-10 items-center whitespace-nowrap rounded-lg border border-[#D8CBE6] bg-[#FAF6FB] px-3 font-semibold text-[#584787] hover:bg-[#F3ECF8] no-underline">
               Sign in
             </Link>
           </div>

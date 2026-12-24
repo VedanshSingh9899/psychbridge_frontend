@@ -88,34 +88,61 @@ function renderBlock(block: PolicyBlock, idx: number) {
 
   if (block.type === 'table') {
     return (
-      <div key={idx} className="my-3 overflow-x-auto">
-        <table className="w-full border-collapse border border-neutral-200 text-left text-xs text-neutral-700">
-          <thead>
-            <tr className="bg-neutral-50 text-neutral-900">
-              {block.table.headers.map((h, i) => (
-                <th key={i} className="border border-neutral-200 px-3 py-2 font-semibold">
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {block.table.rows.map((row, rIdx) => (
-              <tr key={rIdx}>
-                {row.map((cell, cIdx) => (
-                  <td
-                    key={cIdx}
-                    className={`border border-neutral-200 px-3 py-2 align-top leading-5 ${
-                      cIdx === 0 ? 'font-medium text-neutral-900' : ''
+      <div key={idx} className="my-4 space-y-1">
+        {/* Stacked mobile cards for small viewports, crisp table on sm+ */}
+        <div className="space-y-2.5 sm:hidden">
+          {block.table.rows.map((row, rIdx) => (
+            <div
+              key={rIdx}
+              className="rounded-xl border border-neutral-200 bg-neutral-50/70 p-3.5 text-xs space-y-2"
+            >
+              {row.map((cell, cIdx) => (
+                <div key={cIdx} className={cIdx === 0 ? 'border-b border-neutral-200 pb-1.5' : ''}>
+                  <span className="block text-[10.5px] font-semibold uppercase tracking-wide text-neutral-500">
+                    {block.table.headers[cIdx]}
+                  </span>
+                  <span
+                    className={`mt-0.5 block leading-5 ${
+                      cIdx === 0 ? 'font-semibold text-neutral-900' : 'text-neutral-700'
                     }`}
                   >
                     {cell}
-                  </td>
+                  </span>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+
+        <div className="hidden sm:block overflow-x-auto rounded-lg border border-neutral-200">
+          <table className="w-full border-collapse text-left text-xs text-neutral-700">
+            <thead>
+              <tr className="bg-neutral-50 text-neutral-900">
+                {block.table.headers.map((h, i) => (
+                  <th key={i} className="border-b border-r last:border-r-0 border-neutral-200 px-3 py-2.5 font-semibold">
+                    {h}
+                  </th>
                 ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {block.table.rows.map((row, rIdx) => (
+                <tr key={rIdx} className="border-b last:border-b-0 border-neutral-200">
+                  {row.map((cell, cIdx) => (
+                    <td
+                      key={cIdx}
+                      className={`border-r last:border-r-0 border-neutral-200 px-3 py-2.5 align-top leading-5 ${
+                        cIdx === 0 ? 'font-medium text-neutral-900' : ''
+                      }`}
+                    >
+                      {cell}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     )
   }
@@ -175,36 +202,42 @@ export default function PolicyCenter({
 
   return (
     <div className="min-h-dvh bg-white text-neutral-800">
-      <div className="mx-auto max-w-3xl px-5 py-8 sm:px-8 sm:py-12">
+      <div className="mx-auto max-w-3xl px-4 py-6 sm:px-8 sm:py-12">
         {/* Minimal Top Navigation */}
         <header className="border-b border-neutral-200 pb-4 mb-6">
-          <div className="flex items-center justify-between gap-4 text-xs text-neutral-500">
-            <Link href="/?portal=1" className="hover:text-neutral-900 no-underline text-neutral-600">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-500">
+            <Link
+              href="/?home=1"
+              className="inline-flex min-h-10 items-center rounded-lg pr-2 font-medium text-neutral-700 hover:text-neutral-900 no-underline"
+            >
               ← psycBridge
             </Link>
-            <div className="flex items-center gap-3">
-              <Link href="/login" className="hover:text-neutral-900 no-underline text-neutral-600">
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href="/login"
+                className="inline-flex min-h-10 items-center rounded-lg border border-neutral-200 bg-neutral-50 px-3 font-medium text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900 no-underline"
+              >
                 Sign In
               </Link>
               <Link
                 href="/professional/register"
-                className="hover:text-neutral-900 no-underline text-neutral-600"
+                className="inline-flex min-h-10 items-center rounded-lg border border-neutral-200 px-3 font-medium text-neutral-700 hover:bg-neutral-50 hover:text-neutral-900 no-underline"
               >
-                Practitioner Registration
+                Practitioner Sign Up
               </Link>
             </div>
           </div>
 
           <nav
             aria-label="Legal documents"
-            className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs"
+            className="mt-3 flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar sm:flex-wrap sm:overflow-visible text-xs"
           >
             <Link
               href="/policies"
-              className={`no-underline ${
+              className={`inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-lg border px-3 no-underline transition-colors ${
                 mode === 'hub'
-                  ? 'font-semibold text-neutral-900 underline underline-offset-4'
-                  : 'text-neutral-500 hover:text-neutral-900'
+                  ? 'border-neutral-900 bg-neutral-900 font-semibold text-white'
+                  : 'border-neutral-200 bg-white text-neutral-600 hover:border-neutral-400 hover:text-neutral-900'
               }`}
             >
               All Policies
@@ -212,21 +245,17 @@ export default function PolicyCenter({
             {DOC_NAV_LINKS.map((item) => {
               const isCurrent = mode === 'document' && activeNavKey === item.slug
               return (
-                <span key={item.href} className="inline-flex items-center gap-3">
-                  <span aria-hidden="true" className="text-neutral-300">
-                    /
-                  </span>
-                  <Link
-                    href={item.href}
-                    className={`no-underline ${
-                      isCurrent
-                        ? 'font-semibold text-neutral-900 underline underline-offset-4'
-                        : 'text-neutral-500 hover:text-neutral-900'
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                </span>
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-lg border px-3 no-underline transition-colors ${
+                    isCurrent
+                      ? 'border-neutral-900 bg-neutral-900 font-semibold text-white'
+                      : 'border-neutral-200 bg-white text-neutral-600 hover:border-neutral-400 hover:text-neutral-900'
+                  }`}
+                >
+                  {item.label}
+                </Link>
               )
             })}
           </nav>

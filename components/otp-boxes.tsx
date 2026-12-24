@@ -52,7 +52,7 @@ export default function OtpBoxes({
   }
 
   return (
-    <div className="grid grid-cols-6 gap-2 sm:gap-2.5">
+    <div className="grid grid-cols-6 gap-1.5 sm:gap-2.5">
       {digits.map((d, i) => (
         <input
           key={i}
@@ -63,9 +63,11 @@ export default function OtpBoxes({
           onChange={(e) => setAt(i, e.target.value)}
           onKeyDown={(e) => onKeyDown(i, e)}
           inputMode="numeric"
+          pattern="[0-9]*"
+          maxLength={6}
           autoComplete={i === 0 ? 'one-time-code' : 'off'}
           aria-label={`OTP digit ${i + 1}`}
-          className={`font-pro-mono h-12 w-full min-w-0 rounded-xl border bg-white text-center text-lg font-semibold text-[#231B38] outline-none transition-all focus:border-[#584787] focus:ring-3 focus:ring-[#584787]/15 ${
+          className={`font-pro-mono h-12 min-h-[48px] w-full min-w-0 rounded-xl border bg-white text-center text-base sm:text-lg font-semibold text-[#231B38] outline-none transition-all focus:border-[#584787] focus:ring-3 focus:ring-[#584787]/15 ${
             invalid ? 'border-[#DC2626] bg-[#FEF2F2]' : 'border-[#D4CBE6]'
           }`}
         />

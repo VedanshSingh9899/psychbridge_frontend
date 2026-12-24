@@ -67,7 +67,7 @@ export default function ListenerLogin() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F9F5FA] text-[#231B38] flex flex-col justify-center px-4 py-10">
+    <div className="min-h-dvh bg-[#F9F5FA] text-[#231B38] flex flex-col justify-center px-3.5 sm:px-4 py-8">
       <div className="mx-auto w-full max-w-md">
         <div className="mb-6 flex items-center justify-center gap-2.5 text-[#231B38]">
           <img src="/psycbridge-logo.png" alt="psycBridge" width={32} height={32} className="size-8 shrink-0 rounded-lg object-cover" />
@@ -77,7 +77,7 @@ export default function ListenerLogin() {
           </span>
         </div>
 
-        <main className="rounded-xl border border-[#E8DFEE] bg-white p-6 sm:p-8 shadow-[0_1px_3px_rgba(10,37,64,0.06)]">
+        <main className="rounded-2xl border border-[#E8DFEE] bg-white p-5 sm:p-8 shadow-[0_1px_3px_rgba(10,37,64,0.06)]">
           <div className="flex items-center gap-2 text-[#584787]">
             <Headphones className="size-4.5" />
             <p className="font-pro-mono text-[11px] font-medium uppercase tracking-wider">
@@ -191,7 +191,7 @@ export default function ListenerLogin() {
                   setOtp('')
                   setErr('')
                 }}
-                className="text-xs text-[#6B6285] hover:text-[#231B38]"
+                className="inline-flex min-h-10 items-center text-xs text-[#6B6285] hover:text-[#231B38]"
               >
                 ← Wrong number? Go back
               </button>

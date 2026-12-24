@@ -146,9 +146,25 @@ export default function PwaClient() {
     }
   }
 
+  // Lock scroll & support Escape while install sheet is open
+  useEffect(() => {
+    if (!showInstallModal) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowInstallModal(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [showInstallModal])
+
   const blockedRoute = isOtherPortalPath(pathname) || Boolean(pathname && pathname.startsWith('/video-call'))
   const onSeekerPortal = Boolean(pathname && pathname.startsWith('/seeker'))
 
+  // Never float over mobile bottom-nav CTAs on /seeker (Install is accessible from header/menu instead)
   const showFloatingBanner =
     !standalone && !dismissed && !blockedRoute && !showInstallModal && (Boolean(deferredPrompt) || iosSafari)
 
@@ -173,16 +189,14 @@ export default function PwaClient() {
         </div>
       )}
 
-      {/* Non-intrusive Install WebApp / PWA banner (Android, Desktop Chrome/Edge, and iOS Safari) */}
+      {/* Non-intrusive Install WebApp / PWA banner (hidden on mobile /seeker so it never covers CTAs or bottom nav) */}
       {showFloatingBanner && (
         <div
-          className={`fixed left-3 right-3 z-40 mx-auto max-w-md rounded-2xl border border-[#DDD4F0] bg-white/95 p-3 shadow-[0_10px_30px_rgba(35,27,56,0.12)] backdrop-blur-md sm:left-auto sm:right-4 sm:w-92 ${
-            onSeekerPortal ? 'bottom-20 md:bottom-4' : 'bottom-4'
-          }`}
+          className={`${onSeekerPortal ? 'hidden md:block' : 'block'} fixed bottom-3 left-3 right-3 z-40 mx-auto max-w-md rounded-2xl border border-[#DDD4F0] bg-white/97 p-3 shadow-[0_10px_30px_rgba(35,27,56,0.14)] backdrop-blur-md pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:bottom-4 sm:left-auto sm:right-4 sm:w-96 sm:pb-3`}
           role="region"
           aria-label="Install psycBridge web app"
         >
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3">
             <img
               src="/icon-192x192.png"
               alt="psycBridge"
@@ -191,13 +205,11 @@ export default function PwaClient() {
               className="size-9.5 shrink-0 rounded-xl object-cover ring-1 ring-[#E5DFF2]"
             />
             <div className="min-w-0 flex-1">
-              <strong className="block truncate text-xs font-semibold text-[#231B38]">
-                Install psycBridge Web App
+              <strong className="block text-xs font-semibold leading-snug text-[#231B38]">
+                psycBridge App
               </strong>
-              <span className="block truncate text-[11px] text-[#6B6285]">
-                {deferredPrompt
-                  ? 'One-tap access on mobile & desktop'
-                  : 'Add to Home Screen for app experience'}
+              <span className="block text-[11px] leading-snug text-[#6B6285]">
+                {deferredPrompt ? 'Quick one-tap access' : 'Add to Home Screen'}
               </span>
             </div>
             {deferredPrompt ? (
@@ -205,7 +217,7 @@ export default function PwaClient() {
                 type="button"
                 onClick={() => void handleInstall()}
                 disabled={installing}
-                className="inline-flex h-8.5 shrink-0 items-center gap-1.5 rounded-xl bg-[#584787] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#473772] disabled:opacity-60"
+                className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl bg-[#584787] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#473772] disabled:opacity-60"
               >
                 <Download className="size-3.5" />
                 {installing ? 'Installing…' : 'Install'}
@@ -214,17 +226,17 @@ export default function PwaClient() {
               <button
                 type="button"
                 onClick={() => setShowInstallModal(true)}
-                className="inline-flex h-8.5 shrink-0 items-center gap-1.5 rounded-xl bg-[#584787] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#473772]"
+                className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl bg-[#584787] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#473772]"
               >
                 <Share className="size-3.5" />
-                How to Add
+                Add App
               </button>
             )}
             <button
               type="button"
               onClick={handleDismiss}
               aria-label="Dismiss install prompt"
-              className="rounded-lg p-1 text-[#766E8F] transition-colors hover:bg-[#F2EEFA] hover:text-[#231B38]"
+              className="grid size-10 shrink-0 place-items-center rounded-xl text-[#766E8F] transition-colors hover:bg-[#F2EEFA] hover:text-[#231B38]"
             >
               <X className="size-4" />
             </button>
@@ -266,7 +278,7 @@ export default function PwaClient() {
                 type="button"
                 onClick={() => setShowInstallModal(false)}
                 aria-label="Close install instructions"
-                className="rounded-lg p-1.5 text-[#766E8F] hover:bg-[#F2EEFA] hover:text-[#231B38]"
+                className="grid size-10 shrink-0 place-items-center rounded-xl text-[#766E8F] hover:bg-[#F2EEFA] hover:text-[#231B38]"
               >
                 <X className="size-4" />
               </button>

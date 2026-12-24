@@ -355,22 +355,22 @@ export default function ProfessionalDashboard() {
 
   return (
     <div className="min-h-screen bg-[#F9F5FA] text-[#231B38]">
-      {/* Top Header */}
-      <header className="sticky top-0 z-20 border-b border-[#E8DFEE] bg-white px-4 sm:px-6">
-        <div className="mx-auto flex h-15 max-w-6xl items-center justify-between gap-4">
-          <Link href="/professional/dashboard" className="flex items-center gap-2.5 text-[#231B38] no-underline">
+      {/* Top Header — clean 2-row responsive toolbar on mobile so controls never overflow header height */}
+      <header className="sticky top-0 z-20 border-b border-[#E8DFEE] bg-white">
+        <div className="mx-auto flex min-h-14 sm:min-h-15 max-w-6xl items-center justify-between gap-2.5 px-3.5 sm:px-6 py-2">
+          <Link href="/professional/dashboard" className="flex min-h-10 items-center gap-2 sm:gap-2.5 text-[#231B38] no-underline min-w-0">
             <img src="/psycbridge-logo.png" alt="psycBridge" width={32} height={32} className="size-8 shrink-0 rounded-lg object-cover" />
-            <span>
+            <span className="min-w-0">
               <strong className="block text-sm font-semibold leading-tight">psycBridge</strong>
-              <span className="block text-[11px] text-[#6B6285]">Clinician Workspace</span>
+              <span className="hidden min-[360px]:block truncate text-[11px] text-[#6B6285]">Clinician Workspace</span>
             </span>
           </Link>
 
-          <div className="flex flex-wrap items-center gap-2 text-xs">
+          <div className="flex items-center gap-1.5 sm:gap-2 text-xs shrink-0">
             <button
               type="button"
               onClick={() => void loadProfile()}
-              className="inline-flex h-8.5 items-center gap-1.5 rounded-lg border border-[#D8CBE6] bg-white px-2.5 font-medium text-[#231B38] hover:bg-[#FAF6FB]"
+              className="hidden md:inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#D8CBE6] bg-white px-2.5 font-medium text-[#231B38] hover:bg-[#FAF6FB]"
             >
               <RefreshCw className={`size-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh status
             </button>
@@ -379,7 +379,7 @@ export default function ProfessionalDashboard() {
               disabled={availSaving || isSuspended || isRejected}
               value={availability}
               onChange={(e) => void handleAvailabilityChange(e.target.value as AvailMode)}
-              className="h-8.5 rounded-lg border border-[#D8CBE6] bg-white px-2.5 text-xs font-medium text-[#231B38] outline-none disabled:opacity-50"
+              className="hidden md:block h-9 rounded-lg border border-[#D8CBE6] bg-white px-2.5 text-xs font-medium text-[#231B38] outline-none disabled:opacity-50"
             >
               <option value="scheduled_only">Scheduled Only</option>
               <option value="available">Available for Walk-Ins{provisional ? ' (Verified only)' : ''}</option>
@@ -392,13 +392,13 @@ export default function ProfessionalDashboard() {
                 setPwMsg(null)
               }}
               aria-pressed={activeTab === 'settings'}
-              className={`relative inline-flex h-8.5 items-center gap-1.5 rounded-lg border px-2.5 font-medium transition-colors ${
+              className={`relative inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-2.5 sm:px-3 font-medium transition-colors ${
                 activeTab === 'settings'
                   ? 'border-[#584787] bg-[#584787] text-white'
                   : 'border-[#D8CBE6] bg-white text-[#231B38] hover:bg-[#FAF6FB]'
               }`}
             >
-              <Settings className="size-3.5" />
+              <Settings className="size-3.5 shrink-0" />
               <span>Settings</span>
               {me.hasPassword === false && activeTab !== 'settings' && (
                 <span
@@ -410,11 +410,34 @@ export default function ProfessionalDashboard() {
             <button
               type="button"
               onClick={() => void handleLogout()}
-              className="inline-flex h-8.5 items-center gap-1 rounded-lg border border-[#D8CBE6] bg-white px-2.5 font-medium text-[#52496B] hover:text-[#231B38]"
+              className="inline-flex min-h-10 items-center gap-1 whitespace-nowrap rounded-lg border border-[#D8CBE6] bg-white px-2.5 sm:px-3 font-medium text-[#52496B] hover:text-[#231B38]"
             >
-              <LogOut className="size-3.5" /> Sign out
+              <LogOut className="size-3.5 shrink-0" /> <span className="hidden min-[380px]:inline">Sign out</span>
             </button>
           </div>
+        </div>
+
+        {/* Mobile Secondary Toolbar (Availability + Refresh) */}
+        <div className="flex items-center gap-2 border-t border-[#E8DFEE] bg-[#FAF6FB] px-3.5 py-2 md:hidden">
+          <select
+            aria-label="Mobile availability status"
+            disabled={availSaving || isSuspended || isRejected}
+            value={availability}
+            onChange={(e) => void handleAvailabilityChange(e.target.value as AvailMode)}
+            className="h-10 min-w-0 flex-1 rounded-lg border border-[#D8CBE6] bg-white px-2.5 text-xs font-medium text-[#231B38] outline-none disabled:opacity-50"
+          >
+            <option value="scheduled_only">Scheduled Only</option>
+            <option value="available">Available for Walk-Ins{provisional ? ' (Verified only)' : ''}</option>
+            <option value="offline">Off Duty</option>
+          </select>
+          <button
+            type="button"
+            onClick={() => void loadProfile()}
+            aria-label="Refresh status"
+            className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border border-[#D8CBE6] bg-white px-3 text-xs font-medium text-[#231B38] hover:bg-[#F3ECF8]"
+          >
+            <RefreshCw className={`size-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
+          </button>
         </div>
       </header>
 
@@ -875,14 +898,14 @@ export default function ProfessionalDashboard() {
               {me.contact.maskedEmail} {me.contact.emailVerified ? '(Verified ✓)' : '(Unverified)'}
             </p>
           </div>
-          <div className="flex gap-3">
-            <div className="rounded-lg border border-[#E8DFEE] bg-[#FAF6FB] px-4 py-2 text-center">
+          <div className="grid w-full grid-cols-2 gap-3 sm:flex sm:w-auto">
+            <div className="rounded-lg border border-[#E8DFEE] bg-[#FAF6FB] px-4 py-2.5 text-center">
               <span className="block text-[11px] text-[#6B6285]">Session Fee</span>
               <strong className="font-pro-mono text-sm font-semibold text-[#584787]">
                 ₹{me.profile.sessionFeeInr ?? 0}
               </strong>
             </div>
-            <div className="rounded-lg border border-[#E8DFEE] bg-[#FAF6FB] px-4 py-2 text-center">
+            <div className="rounded-lg border border-[#E8DFEE] bg-[#FAF6FB] px-4 py-2.5 text-center">
               <span className="block text-[11px] text-[#6B6285]">KYC Docs</span>
               <strong className="font-pro-mono text-sm font-semibold text-[#231B38]">{storedDocsCount}</strong>
             </div>
@@ -990,12 +1013,12 @@ export default function ProfessionalDashboard() {
                   ))
                 ) : (
                   SAMPLE_SLOTS.map((a) => (
-                    <div key={a.time} className="flex items-center justify-between px-5 py-3.5">
-                      <div className="flex items-center gap-3">
-                        <span className="font-pro-mono rounded border border-[#E8DFEE] bg-[#FAF6FB] px-2.5 py-1 text-xs font-semibold text-[#231B38]">
+                    <div key={a.time} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-5 py-3.5">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="font-pro-mono shrink-0 rounded border border-[#E8DFEE] bg-[#FAF6FB] px-2.5 py-1 text-xs font-semibold text-[#231B38]">
                           {a.time}
                         </span>
-                        <div>
+                        <div className="min-w-0">
                           <strong className="block text-sm font-medium text-[#231B38]">{a.name}</strong>
                           <span className="text-xs text-[#6B6285]">{a.detail}</span>
                         </div>
@@ -1006,7 +1029,7 @@ export default function ProfessionalDashboard() {
                         onClick={() =>
                           setStatusMsg({ kind: 'ok', text: `Encrypted consultation room ready for ${a.time}.` })
                         }
-                        className="inline-flex h-8.5 items-center gap-1.5 rounded-lg bg-[#584787] px-3 text-xs font-medium text-white hover:bg-[#473772] disabled:bg-[#E8DFEE] disabled:text-[#6B6285]"
+                        className="inline-flex min-h-10 w-full sm:w-auto shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#584787] px-3.5 text-xs font-medium text-white hover:bg-[#473772] disabled:bg-[#E8DFEE] disabled:text-[#6B6285]"
                       >
                         <Video className="size-3.5" />
                         {provisional ? 'Locked' : 'Open Room'}
@@ -1015,12 +1038,12 @@ export default function ProfessionalDashboard() {
                   ))
                 )}
 
-                <div className="flex items-center justify-between bg-[#FAF6FB] px-5 py-3.5">
-                  <div className="flex items-center gap-3">
-                    <span className="font-pro-mono rounded border border-[#D8CBE6] bg-white px-2 py-1 text-[11px] font-semibold text-[#231B38]">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#FAF6FB] px-4 sm:px-5 py-3.5">
+                  <div className="flex items-start sm:items-center gap-3 min-w-0">
+                    <span className="font-pro-mono shrink-0 rounded border border-[#D8CBE6] bg-white px-2 py-1 text-[11px] font-semibold text-[#231B38]">
                       TALK NOW
                     </span>
-                    <div>
+                    <div className="min-w-0">
                       <strong className="block text-sm font-medium text-[#231B38]">Walk-in distress matching pool</strong>
                       <span className="text-xs text-[#6B6285]">
                         {provisional
@@ -1037,7 +1060,7 @@ export default function ProfessionalDashboard() {
                     onClick={() =>
                       void handleAvailabilityChange(availability === 'available' ? 'scheduled_only' : 'available')
                     }
-                    className={`h-8.5 rounded-lg border px-3 text-xs font-medium disabled:opacity-50 ${
+                    className={`min-h-10 w-full sm:w-auto shrink-0 rounded-lg border px-3.5 text-xs font-medium disabled:opacity-50 ${
                       availability === 'available' && !provisional
                         ? 'border-[#059669] bg-[#ECFDF5] text-[#047857]'
                         : 'border-[#D8CBE6] bg-white text-[#231B38] hover:bg-[#F3ECF8]'

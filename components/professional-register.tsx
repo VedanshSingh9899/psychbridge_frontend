@@ -1181,21 +1181,21 @@ export default function ProfessionalRegisterPage() {
     <div className={`${proSans.className} min-h-screen bg-[#F9F5FA] text-[#231B38]`}>
       {/* Clean Top Bar */}
       <header className="sticky top-0 z-20 border-b border-[#E8DFEE] bg-white">
-        <div className="mx-auto flex h-15 max-w-3xl items-center justify-between gap-3 px-4 sm:px-6">
-          <Link href="/professional" className="flex items-center gap-2.5 text-[#231B38] no-underline">
+        <div className="mx-auto flex min-h-14 sm:min-h-15 max-w-3xl items-center justify-between gap-2.5 px-3.5 sm:px-6 py-1.5">
+          <Link href="/professional" className="flex min-h-11 items-center gap-2 sm:gap-2.5 text-[#231B38] no-underline min-w-0">
             <img src="/psycbridge-logo.png" alt="psycBridge" width={32} height={32} className="size-8 shrink-0 rounded-lg object-cover" />
-            <span>
+            <span className="min-w-0">
               <strong className="block text-sm font-semibold leading-tight">psycBridge</strong>
-              <span className="block text-[11px] text-[#6B6285]">Practitioner Registration</span>
+              <span className="block truncate text-[11px] text-[#6B6285]">Practitioner Registration</span>
             </span>
           </Link>
 
-          <div className="flex items-center gap-3 text-xs">
+          <div className="flex items-center gap-2 sm:gap-3 text-xs shrink-0">
             <Link
               href="/professional/field-guide"
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:inline-block text-[11px] text-[#6B6285] hover:text-[#231B38] hover:underline no-underline"
+              className="hidden sm:inline-flex min-h-10 items-center text-[11px] text-[#6B6285] hover:text-[#231B38] hover:underline no-underline"
             >
               Required vs Optional ↗
             </Link>
@@ -1203,13 +1203,13 @@ export default function ProfessionalRegisterPage() {
               href="/professional/terms"
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:inline-block text-[11px] text-[#6B6285] hover:text-[#231B38] hover:underline no-underline"
+              className="hidden sm:inline-flex min-h-10 items-center text-[11px] text-[#6B6285] hover:text-[#231B38] hover:underline no-underline"
             >
               Terms ↗
             </Link>
             <Link
               href="/professional/login"
-              className="font-semibold text-[#584787] hover:underline no-underline"
+              className="inline-flex min-h-10 items-center whitespace-nowrap rounded-lg border border-[#D8CBE6] bg-[#FAF6FB] px-3 font-semibold text-[#584787] hover:bg-[#F3ECF8] no-underline"
             >
               Sign in
             </Link>
@@ -1217,18 +1217,19 @@ export default function ProfessionalRegisterPage() {
         </div>
       </header>
 
-      <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
-        {/* Horizontal Steps on Top */}
-        <nav aria-label="Registration steps" className="mb-6 rounded-xl border border-[#E8DFEE] bg-white px-4 py-3.5 sm:px-6 shadow-[0_1px_2px_rgba(10,37,64,0.04)]">
-          <ol className="flex items-center justify-between gap-2">
+      <div className="mx-auto max-w-3xl px-3.5 py-5 sm:px-6 sm:py-8">
+        {/* Horizontal Steps on Top — compact circles below lg so 768px tablet never overflows */}
+        <nav aria-label="Registration steps" className="mb-5 sm:mb-6 rounded-xl border border-[#E8DFEE] bg-white px-3.5 py-3.5 sm:px-5 shadow-[0_1px_2px_rgba(10,37,64,0.04)]">
+          <ol className="flex items-center justify-between gap-1.5 sm:gap-2">
             {STEPS.map((s, i) => {
               const done = i < step
               const active = i === step
               return (
-                <li key={s.title} className="flex flex-1 items-center gap-2 last:flex-none">
+                <li key={s.title} className="flex flex-1 min-w-0 items-center gap-1.5 sm:gap-2 last:flex-none">
                   <button
                     type="button"
                     disabled={i > step}
+                    aria-label={`Step ${i + 1}: ${s.title}`}
                     onClick={() => {
                       if (i < step) {
                         setErr('')
@@ -1236,12 +1237,12 @@ export default function ProfessionalRegisterPage() {
                         setStep(i)
                       }
                     }}
-                    className={`flex items-center gap-2 text-left transition-opacity ${
+                    className={`flex min-h-10 min-w-10 items-center justify-center lg:justify-start gap-2 rounded-lg text-left transition-opacity ${
                       i > step ? 'opacity-50 cursor-default' : 'cursor-pointer'
                     }`}
                   >
                     <span
-                      className={`grid size-6.5 shrink-0 place-items-center rounded-full text-xs font-semibold transition-colors ${
+                      className={`grid size-8 sm:size-7 shrink-0 place-items-center rounded-full text-xs font-semibold transition-colors ${
                         done
                           ? 'border border-[#A7F3D0] bg-[#ECFDF5] text-[#059669]'
                           : active
@@ -1251,7 +1252,7 @@ export default function ProfessionalRegisterPage() {
                     >
                       {done ? <Check className="size-3.5" /> : i + 1}
                     </span>
-                    <span className="hidden md:block whitespace-nowrap">
+                    <span className="hidden lg:block truncate">
                       <span className={`block text-xs font-semibold ${active ? 'text-[#231B38]' : done ? 'text-[#059669]' : 'text-[#6B6285]'}`}>
                         {s.title}
                       </span>
@@ -1264,7 +1265,7 @@ export default function ProfessionalRegisterPage() {
               )
             })}
           </ol>
-          <div className="mt-2 flex items-center justify-between text-[11px] text-[#6B6285] md:hidden">
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11px] text-[#6B6285] lg:hidden">
             <span className="font-medium text-[#231B38]">
               Step {step + 1} of {STEPS.length}: {STEPS[step].title}
             </span>
@@ -1431,7 +1432,7 @@ export default function ProfessionalRegisterPage() {
                         <button
                           type="button"
                           onClick={detectLocation}
-                          className="inline-flex items-center gap-1.5 rounded-md border border-[#D8CBE6] bg-white px-2.5 py-1.5 text-xs font-medium text-[#3B2D5C] hover:bg-[#F3ECF8]"
+                          className="inline-flex min-h-10.5 items-center gap-1.5 rounded-lg border border-[#D8CBE6] bg-white px-3.5 py-2 text-xs font-medium text-[#3B2D5C] hover:bg-[#F3ECF8]"
                         >
                           {geoBusy ? <Loader2 className="size-3.5 animate-spin" /> : <Navigation className="size-3.5" />}
                           {geoBusy ? 'Detecting…' : 'Attach GPS location (Optional)'}
@@ -1807,7 +1808,7 @@ export default function ProfessionalRegisterPage() {
                             <label className={LABEL} htmlFor="pf-reg">
                               {statutory.numberLabel}
                             </label>
-                            <div className="flex gap-2">
+                            <div className="flex flex-col min-[380px]:flex-row gap-2">
                               <input
                                 id="pf-reg"
                                 className={`${INPUT} ${proMono.className}`}
@@ -1819,7 +1820,7 @@ export default function ProfessionalRegisterPage() {
                                 type="button"
                                 onClick={runLicensePrecheck}
                                 disabled={busy}
-                                className="shrink-0 rounded-lg border border-[#D8CBE6] bg-white px-3.5 text-xs font-semibold text-[#584787] hover:bg-[#FAF6FB]"
+                                className="min-h-11 shrink-0 rounded-lg border border-[#D8CBE6] bg-white px-4 text-xs font-semibold text-[#584787] hover:bg-[#FAF6FB]"
                               >
                                 Pre-check
                               </button>
@@ -2020,7 +2021,7 @@ export default function ProfessionalRegisterPage() {
                       <div className="grid gap-4 sm:grid-cols-3">
                         <div className="sm:col-span-2">
                           <FieldLabel>Service modes offered (pick 1–3)</FieldLabel>
-                          <div className="grid grid-cols-3 gap-1.5">
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                             {SERVICE_MODE_OPTIONS.map((m) => {
                               const active = serviceModes.includes(m.key)
                               const locked = m.premium && practitionerTier !== 'psychologist_gold'
@@ -2038,7 +2039,7 @@ export default function ProfessionalRegisterPage() {
                                         : [...prev, m.key],
                                     )
                                   }}
-                                  className={`rounded-lg border px-2.5 py-2 text-xs font-medium transition-all disabled:opacity-45 ${
+                                  className={`min-h-11 rounded-lg border px-3 py-2 text-xs font-medium transition-all disabled:opacity-45 ${
                                     active
                                       ? m.premium
                                         ? 'border-2 border-[#D97706] bg-[#FFFBEB] text-[#92400E]'
@@ -2502,20 +2503,20 @@ export default function ProfessionalRegisterPage() {
                 </div>
               )}
 
-              {/* Persistent Card Footer (Stripe / Cal.com pattern) */}
-              <div className="mt-7 flex items-center justify-between gap-3 border-t border-[#E8DFEE] pt-5">
+              {/* Persistent Card Footer (stacked on small screens so primary button never clips) */}
+              <div className="mt-7 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-[#E8DFEE] pt-5">
                 {step > 0 ? (
                   <button
                     type="button"
                     onClick={back}
-                    className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-[#D8CBE6] bg-white px-4 text-sm font-medium text-[#3B2D5C] hover:bg-[#FAF6FB]"
+                    className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-1.5 rounded-lg border border-[#D8CBE6] bg-white px-4 text-sm font-medium text-[#3B2D5C] hover:bg-[#FAF6FB]"
                   >
                     <ArrowLeft className="size-4" /> Back
                   </button>
                 ) : (
                   <Link
                     href="/professional/login"
-                    className="text-sm font-medium text-[#52496B] hover:text-[#231B38] no-underline"
+                    className="inline-flex min-h-10 items-center justify-center sm:justify-start text-sm font-medium text-[#52496B] hover:text-[#231B38] no-underline"
                   >
                     Already registered? Sign in
                   </Link>
@@ -2525,9 +2526,9 @@ export default function ProfessionalRegisterPage() {
                   type="button"
                   onClick={continueStep}
                   disabled={busy}
-                  className="inline-flex h-10.5 items-center gap-2 rounded-lg bg-[#584787] px-5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-[#473772] disabled:opacity-50"
+                  className="inline-flex min-h-11.5 w-full sm:w-auto items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#584787] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-[#473772] disabled:opacity-50"
                 >
-                  {busy ? 'Saving…' : footerAction} <ArrowRight className="size-4" />
+                  {busy ? 'Saving…' : footerAction} <ArrowRight className="size-4 shrink-0" />
                 </button>
               </div>
             </div>
@@ -2649,7 +2650,7 @@ function DocDropzone({
         <button
           type="button"
           onClick={() => onPick(null)}
-          className={`shrink-0 rounded-md border px-3 py-1.5 text-xs font-medium ${
+          className={`min-h-10 w-full sm:w-auto shrink-0 rounded-lg border px-3.5 py-2 text-xs font-medium ${
             isFailed
               ? 'border-[#FECACA] bg-white text-[#B91C1C] hover:bg-[#FEF2F2]'
               : 'border-[#D8CBE6] bg-white text-[#3B2D5C] hover:bg-[#FAF6FB]'
@@ -2658,7 +2659,7 @@ function DocDropzone({
           {isFailed ? 'Remove & retry' : 'Remove'}
         </button>
       ) : (
-        <label className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#D8CBE6] bg-white px-3 py-1.5 text-xs font-medium text-[#231B38] hover:bg-[#F3ECF8] ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
+        <label className={`inline-flex min-h-10 w-full sm:w-auto shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#D8CBE6] bg-white px-3.5 py-2 text-xs font-medium text-[#231B38] hover:bg-[#F3ECF8] ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
           <UploadCloud className="size-3.5 text-[#584787]" />
           {uploading ? 'Uploading…' : 'Upload'}
           <input

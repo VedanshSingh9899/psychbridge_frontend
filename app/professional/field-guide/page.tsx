@@ -105,15 +105,15 @@ export default function ProfessionalFieldGuidePage() {
   return (
     <div className={`${proSans.className} min-h-screen bg-[#F9F5FA] text-[#231B38]`}>
       <header className="border-b border-[#E8DFEE] bg-white">
-        <div className="mx-auto flex h-15 max-w-4xl items-center justify-between px-4 sm:px-6">
-          <Link href="/professional/register" className="flex items-center gap-2 text-xs font-semibold text-[#584787] hover:underline no-underline">
-            <ArrowLeft className="size-4" /> Back to Registration
+        <div className="mx-auto flex min-h-14 max-w-4xl flex-wrap items-center justify-between gap-2 px-3.5 sm:px-6 py-2">
+          <Link href="/professional/register" className="inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-[#584787] hover:underline no-underline">
+            <ArrowLeft className="size-4 shrink-0" /> Back to Registration
           </Link>
-          <div className="flex items-center gap-4 text-xs">
-            <Link href="/professional/terms" className="text-[#52496B] hover:text-[#231B38] no-underline">
+          <div className="flex items-center gap-3 text-xs">
+            <Link href="/professional/terms" className="inline-flex min-h-10 items-center whitespace-nowrap text-[#52496B] hover:text-[#231B38] no-underline">
               Terms &amp; Compliance
             </Link>
-            <Link href="/professional/login" className="font-semibold text-[#584787] hover:underline no-underline">
+            <Link href="/professional/login" className="inline-flex min-h-10 items-center whitespace-nowrap rounded-lg border border-[#D8CBE6] bg-[#FAF6FB] px-3 font-semibold text-[#584787] hover:bg-[#F3ECF8] no-underline">
               Sign in
             </Link>
           </div>
@@ -132,7 +132,34 @@ export default function ProfessionalFieldGuidePage() {
             psycBridge follows Indian statutory rules (NMC, RCI Act 1992, NCAHP Act 2021) and KYC best practices so clinical practitioners can onboard with minimal friction while keeping seekers safe.
           </p>
 
-          <div className="mt-6 overflow-x-auto rounded-lg border border-[#E8DFEE]">
+          {/* Mobile Stacked Cards for Statutory Matrix */}
+          <div className="mt-5 space-y-3 sm:hidden">
+            {STATUTORY_ROWS.map((row) => (
+              <div key={row.role} className="rounded-xl border border-[#E8DFEE] bg-[#FAF6FB] p-4 text-xs space-y-2">
+                <div className="border-b border-[#E8DFEE] pb-2">
+                  <strong className="block text-sm font-semibold text-[#231B38]">{row.role}</strong>
+                  <span className="mt-0.5 inline-block rounded bg-[#FCEBF0] px-2 py-0.5 text-[11px] font-medium text-[#584787]">
+                    {row.regulator}
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-[10.5px] font-semibold uppercase tracking-wide text-[#6B6285]">
+                    Mandatory License Rule
+                  </span>
+                  <p className="mt-0.5 leading-relaxed text-[#3B2D5C]">{row.mandatory}</p>
+                </div>
+                <div>
+                  <span className="block text-[10.5px] font-semibold uppercase tracking-wide text-[#6B6285]">
+                    Verification Check
+                  </span>
+                  <p className="mt-0.5 leading-relaxed text-[#52496B]">{row.check}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop / Tablet Statutory Table */}
+          <div className="mt-6 hidden sm:block overflow-x-auto rounded-lg border border-[#E8DFEE]">
             <table className="w-full border-collapse text-left text-xs">
               <thead className="bg-[#FAF6FB] text-[#3B2D5C]">
                 <tr className="border-b border-[#E8DFEE]">
